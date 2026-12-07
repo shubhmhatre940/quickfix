@@ -1,0 +1,199 @@
+name: QuickFix CI
+
+on:
+  push:
+    branches:
+      - main
+      - "phase/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repo-hygiene:
+    name: Repository Hygiene & Governance
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify no secrets or forbidden files are tracked
+        shell: bash
+        run: |
+          set -euo pipefail
+          forbidden=$(git ls-files \
+            | grep -vE '(^|/)\.env\.example$' \
+            | grep -E '(^|/)(\.env(\..*)?|.*\.(pem|key|p12|pfx|jks|keystore)|application-(local|secrets)\.(ya?ml|properties))$' || true)
+          if [ -n "$forbidden" ]; then
+            echo "ERROR: Forbidden secret or environment files are tracked in Git:"
+            echo "$forbidden"
+            exit 1
+          fi
+          echo "OK: No forbidden secret or .env files tracked."
+
+      - name: Verify Section 10.2 monorepo structure and governance docs
+        shell: bash
+        run: |
+          set -euo pipefail
+          required_dirs=(
+            "backend/spring-boot"
+            "frontend/technician-portal"
+            "frontend/admin-dashboard"
+            "frontend/customer-tracking"
+            "database/migrations"
+            "database/seed"
+            "docs"
+            "docs/adr"
+            "docs/api-contracts"
+            "docs/phases"
+            "infrastructure/docker"
+            "infrastructure/deployment"
+          )
+          for dir in "${required_dirs[@]}"; do
+            if [ ! -d "$dir" ]; then
+              echo "ERROR: Missing required directory: $dir"
+              exit 1
+            fi
+          done
+
+          required_files=(
+            ".gitignore"
+            ".gitattributes"
+            ".editorconfig"
+            "LICENSE"
+            "README.md"
+            "CHANGELOG.md"
+            ".env.example"
+            "docs/ENGINEERING_RULES.md"
+            "docs/architecture.md"
+            "docs/assumptions.md"
+          )
+          for file in "${required_files[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "ERROR: Missing required file: $file"
+              exit 1
+            fi
+          done
+
+          for mod_dir in backend/spring-boot/src/main/java/com/quickfix/*; do
+            if [ -d "$mod_dir" ] && [ ! -f "$mod_dir/README.md" ]; then
+              echo "ERROR: Backend module missing README.md: $mod_dir"
+              exit 1
+            fi
+          done
+          echo "OK: Repository layout, governance docs, and module READMEs verified."
+
+  database-migrations:
+    name: Flyway Migration Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Flyway migration naming conventions
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          sql_files=(database/migrations/*.sql)
+          if [ ${#sql_files[@]} -eq 0 ]; then
+            echo "No Flyway SQL migrations present yet (expected prior to Phase 1)."
+            exit 0
+          fi
+
+          for f in "${sql_files[@]}"; do
+            base=$(basename "$f")
+            if [[ ! "$base" =~ ^V[0-9]+(\.[0-9]+)*__[a-z0-9_]+\.sql$ ]]; then
+              echo "ERROR: Migration does not match Flyway naming convention (V<version>__<snake_case>.sql): $base"
+              exit 1
+            fi
+          done
+          echo "OK: Verified ${#sql_files[@]} Flyway migration file(s)."
+
+  backend-spring-boot:
+    name: Backend (Spring Boot / Java 21)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Format, lint, build and test backend
+        working-directory: backend/spring-boot
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f "mvnw" ]; then
+            chmod +x mvnw
+            ./mvnw --batch-mode --no-transfer-progress spotless:check checkstyle:check verify
+          elif [ -f "pom.xml" ]; then
+            mvn --batch-mode --no-transfer-progress spotless:check checkstyle:check verify
+          elif [ -f "gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew --no-daemon spotlessCheck checkstyleMain checkstyleTest check
+          elif [ -f "build.gradle" ] || [ -f "build.gradle.kts" ]; then
+            gradle --no-daemon spotlessCheck checkstyleMain checkstyleTest check
+          else
+            echo "CI skeleton active: backend/spring-boot has no build file yet (scaffolding begins in Phase 1)."
+          fi
+
+  frontend-apps:
+    name: Frontend (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - technician-portal
+          - admin-dashboard
+          - customer-tracking
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Format, lint, typecheck, test and build frontend
+        working-directory: frontend/${{ matrix.app }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f "package.json" ]; then
+            echo "CI skeleton active: frontend/${{ matrix.app }} has no package.json yet (scaffolding begins in Phase 1)."
+            exit 0
+          fi
+
+          npm ci
+          npm run format:check --if-present
+          npm run lint --if-present
+          npm run typecheck --if-present
+          npm test --if-present
+          npm run build --if-present
+
+  ci-gate:
+    name: All Checks Passed
+    runs-on: ubuntu-latest
+    needs:
+      - repo-hygiene
+      - database-migrations
+      - backend-spring-boot
+      - frontend-apps
+    steps:
+      - name: Confirm all required jobs succeeded
+        run: echo "All QuickFix CI checks passed."

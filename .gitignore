@@ -1,0 +1,113 @@
+# =============================================================================
+# QuickFix Monorepo .gitignore
+# Never commit secrets, .env files, keys, KYC documents, or real personal data.
+# =============================================================================
+
+# --- Environment & Secrets ---
+.env
+.env.*
+*.env
+!.env.example
+!**/.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.truststore
+*.crt
+*.cer
+*.der
+*.secret
+application-local.yml
+application-local.yaml
+application-local.properties
+application-secrets.yml
+application-secrets.yaml
+application-secrets.properties
+
+# --- Uploads, KYC Documents, Local Object Storage & Backups ---
+uploads/
+kyc-uploads/
+local-storage/
+storage/private/
+backups/
+*.dump
+*.sql.gz
+*.bak
+
+# --- Java / Maven / Gradle ---
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+target/
+build/
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+dependency-reduced-pom.xml
+
+# --- Node / TypeScript / React / Vite ---
+node_modules/
+dist/
+dist-ssr/
+out/
+.vite/
+.cache/
+.turbo/
+.parcel-cache/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# --- Test & Tooling Output ---
+logs/
+*.log
+playwright-report/
+test-results/
+junit-reports/
+jacoco/
+tmp/
+temp/
+
+# --- IDEs & Editors ---
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.vscode/*
+!.vscode/extensions.json
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated/
+*.swp
+*.swo
+*~
+
+# --- Operating Systems ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
