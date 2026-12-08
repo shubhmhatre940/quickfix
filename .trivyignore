@@ -1,0 +1,12 @@
+# =============================================================================
+# QuickFix Trivy Vulnerability Exceptions (Strictly Scoped & Time-Bounded)
+# Tracked follow-up: docs/assumptions.md (A-008 — Spring Boot 4.x upgrade).
+# =============================================================================
+
+# Spring Framework 6.2.x XsltView path traversal RCE (fixed in Spring Framework 7.0.9 / Spring Boot 4.x).
+# Not reachable: QuickFix backend is a JSON REST API and does not configure or render XsltView templates.
+CVE-2026-47884 exp:2027-03-01
+
+# Spring Framework 6.2.x SSE stream corruption with view rendering (fixed in Spring Framework 7.0.9 / Spring Boot 4.x).
+# Not reachable: QuickFix backend does not use Server-Sent Events with view rendering.
+CVE-2026-47890 exp:2027-03-01
