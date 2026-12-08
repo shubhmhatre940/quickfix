@@ -2,7 +2,7 @@
 
 ## Responsibility
 
-Records direct customer-to-technician cash and UPI payments with separate technician-reported and customer-confirmed amounts/methods, optional UTR references, dual-confirmation state transitions (`NOT_REPORTED`, `TECHNICIAN_REPORTED`, `CUSTOMER_CONFIRMED`, `DISPUTED`, `RESOLVED`, `WAIVED/REFUNDED`), and mismatch alerts.
+Records direct customer-to-technician cash and UPI payments with separate technician-reported and customer-confirmed amounts/methods, mandatory UTR references as sole UPI proof (screenshots alone are never accepted), dual-confirmation state transitions (`NOT_REPORTED`, `TECHNICIAN_REPORTED`, `CUSTOMER_CONFIRMED`, `DISPUTED`, `RESOLVED`, `WAIVED/REFUNDED`), and mismatch alerts.
 
 ## Owned Data
 
