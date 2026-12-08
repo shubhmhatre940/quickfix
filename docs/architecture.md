@@ -189,7 +189,8 @@ flowchart LR
 | Customer Tracking | `frontend/customer-tracking` | Short-lived signed URL token | Single assigned technician (after acceptance) & booking status only; expires on job close |
 
 - Each application builds, tests, and deploys independently with separate environment variables and origins.
-- Backend OpenAPI contracts exported to `docs/api-contracts/` generate TypeScript types for all three frontends.
+- Backend OpenAPI 3.1 contracts exported to `docs/api-contracts/openapi.json` generate TypeScript types (`src/api/generated.ts`) via `openapi-typescript` for all three frontends; neutral CSS variables live in `frontend/design-tokens/tokens.css`.
+- Authentication architecture (channel-isolated `HttpOnly` cookies, Admin RFC 6238 TOTP MFA, SHA-256 refresh rotation with token-family reuse detection, SPA CSRF protection, account lockout, login rate limiting, and deny-by-default RBAC) is documented in [`docs/adr/0006-cookie-session-jwt-mfa-and-rbac-auth.md`](adr/0006-cookie-session-jwt-mfa-and-rbac-auth.md).
 
 ---
 
