@@ -1,0 +1,21 @@
+# Local development profile — all secrets/credentials must still come from .env / environment variables.
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+quickfix:
+  security:
+    cookie-secure: ${COOKIE_SECURE:false}
+  auth:
+    dev-seed-enabled: ${QUICKFIX_DEV_SEED_ENABLED:false}
+    dev-seed-admin-email: ${QUICKFIX_DEV_SEED_ADMIN_EMAIL:}
+    dev-seed-admin-password: ${QUICKFIX_DEV_SEED_ADMIN_PASSWORD:}
+    dev-seed-admin-totp-secret: ${QUICKFIX_DEV_SEED_ADMIN_TOTP_SECRET:}
+    dev-seed-tech-phone: ${QUICKFIX_DEV_SEED_TECH_PHONE:}
+    dev-seed-tech-password: ${QUICKFIX_DEV_SEED_TECH_PASSWORD:}
+
+logging:
+  level:
+    com.quickfix: INFO
