@@ -1,0 +1,23 @@
+# Production profile — strict fail-fast env config, HTTPS cookies, Swagger disabled, minimal actuator exposure.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  endpoint:
+    health:
+      show-details: never
+
+quickfix:
+  security:
+    cookie-secure: true
+    cookie-same-site: Strict
+  auth:
+    dev-seed-enabled: false
+
+logging:
+  level:
+    root: WARN
+    com.quickfix: INFO

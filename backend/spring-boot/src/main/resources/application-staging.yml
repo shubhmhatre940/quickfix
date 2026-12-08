@@ -1,0 +1,18 @@
+# Staging profile — strict HTTPS cookies, fail-fast secrets, OpenAPI enabled for contract verification.
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: false
+
+quickfix:
+  security:
+    cookie-secure: true
+    cookie-same-site: Lax
+  auth:
+    dev-seed-enabled: false
+
+logging:
+  level:
+    root: INFO
+    com.quickfix: INFO
