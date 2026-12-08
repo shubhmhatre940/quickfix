@@ -133,6 +133,8 @@ Exact commands will be updated as each service is scaffolded in Phase 1:
 
 ## Documentation Index
 
+- [Founder Decision Register (Binding)](docs/decision-register.md)
+- [Go-Live Blockers & Test-Mode Rules](docs/go-live-blockers.md)
 - [Engineering Rules](docs/ENGINEERING_RULES.md)
 - [System Architecture](docs/architecture.md)
 - [Assumptions & Open Decisions](docs/assumptions.md)

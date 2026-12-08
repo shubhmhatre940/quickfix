@@ -1,24 +1,26 @@
 # QuickFix System Architecture (V2.0)
 
-This document captures the technical architecture of QuickFix derived from [`docs/QuickFix_Updated_Implementation_Technical_Business_Plan_v2.docx`](QuickFix_Updated_Implementation_Technical_Business_Plan_v2.docx). It must be kept updated as each phase is implemented, with major decisions recorded in [`docs/adr/`](adr/README.md).
+This document captures the technical architecture of QuickFix derived from [`docs/QuickFix_Updated_Implementation_Technical_Business_Plan_v2.docx`](QuickFix_Updated_Implementation_Technical_Business_Plan_v2.docx) and aligned with the binding founder decisions in [`docs/decision-register.md`](decision-register.md) and pre-pilot guardrails in [`docs/go-live-blockers.md`](go-live-blockers.md). It must be kept updated as each phase is implemented, with major decisions recorded in [`docs/adr/`](adr/README.md).
+
+> **Configuration Rule**: All operational, commercial, dispatch, schedule, and tracking values below represent **seeded admin-configurable defaults** from [`docs/decision-register.md`](decision-register.md) and must never be hardcoded in application code.
 
 ---
 
 ## 1. High-Level System Context
 
-QuickFix uses a **Java 21 + Spring Boot modular monolith** backed by **PostgreSQL + PostGIS** and private object storage, serving four distinct user-facing channels:
+QuickFix uses a **Java 21 + Spring Boot modular monolith** backed by **PostgreSQL + PostGIS** and private object storage, serving four distinct user-facing channels (localised in **English, Hindi, and Marathi** for customer flows):
 
 ```mermaid
 flowchart TB
     subgraph Channels["Client & Messaging Channels"]
-        WA["Customer Channel<br/>WhatsApp Business Chatbot"]
+        WA["Customer Channel<br/>WhatsApp Business Chatbot (EN / HI / MR)"]
         TP["Technician Channel<br/>Responsive Web Portal (React + TS)"]
         CT["Customer Tracking Page<br/>Token-Scoped Web View (React + TS)"]
         AD["Admin Channel<br/>Separate Admin Dashboard (React + TS)"]
     end
 
     subgraph External["External Services"]
-        META["Meta WhatsApp Cloud API"]
+        META["Meta WhatsApp Cloud API<br/>(Dev: Test Number + Recipient List + Tunnel)"]
         TILES["Map Tile Provider (Leaflet)"]
     end
 
@@ -78,28 +80,44 @@ controller (DTOs, Bean Validation, RBAC, OpenAPI)
 | Module | Core Responsibility | Primary Tables |
 | --- | --- | --- |
 | `identity` | Auth, admin MFA, RBAC, sessions | `users`, `customers`, `technician_credentials` |
-| `whatsapp` | Meta webhooks, idempotency, bot state, outbox | `conversations`, `webhook_events` |
-| `catalogue` | Dynamic categories, services, service areas | `service_categories`, `services`, `service_areas` |
-| `pricing` | Effective-dated visit fees, commission & cancellation policies | `service_fee_configs`, `commission_rules`, `cancellation_policies` |
+| `whatsapp` | Meta webhooks, idempotency, EN/HI/MR bot state, off-hours scheduling, outbox | `conversations`, `webhook_events` |
+| `catalogue` | Dynamic categories (seeded: Electrician, Plumber, Carpenter), sub-services, service areas (seeded: Azad Nagar `400053`) | `service_categories`, `services`, `service_areas` |
+| `pricing` | Effective-dated visit fees (seeded test placeholders), commission rules (seeded `12%`, bounds `5%`–`25%`), cancellation policies (disabled by default) | `service_fee_configs`, `commission_rules`, `cancellation_policies` |
 | `technician` | Verification, skills, operating areas, KYC refs | `technicians`, `technician_skills`, `technician_service_areas` |
 | `presence` | Online/offline sessions & availability states | `technician_presence` |
-| `tracking` | Browser GPS ingestion, PostGIS snapshots, staleness, tokens | `technician_location_snapshots` |
-| `dispatch` | PostGIS eligibility, ranking, waves, atomic acceptance | `dispatch_rounds`, `technician_offers` |
-| `booking` | Requests, addresses, job lifecycle, arrival OTP | `customer_addresses`, `service_requests`, `jobs` |
+| `tracking` | Browser GPS ingestion, PostGIS snapshots, staleness (`45s` seeded), booking tokens | `technician_location_snapshots` |
+| `dispatch` | Operating-hours gate, PostGIS eligibility, dense-urban waves (`0–1`, `1–2`, `2–3`, max `5 km`, `15s`), atomic acceptance | `dispatch_rounds`, `technician_offers` |
+| `booking` | Requests, scheduled next-opening bookings, addresses, job lifecycle, arrival OTP | `customer_addresses`, `service_requests`, `jobs` |
 | `quotation` | Versioned quotes & immutable commission snapshots | `quotes`, `quote_items` |
-| `directpayment` | Cash/UPI dual confirmation & mismatch disputes | `customer_payment_records` |
-| `commissionledger` | Paise-exact commission accruals & audited adjustments | `commission_ledger_entries` |
-| `weeklyremittance` | Weekly statements, UTR submissions, manual verification | `weekly_commission_statements`, `commission_remittances` |
+| `directpayment` | Cash/UPI dual confirmation, UTR-only UPI proof & mismatch disputes | `customer_payment_records` |
+| `commissionledger` | Paise-exact labour-only commission accruals & audited adjustments | `commission_ledger_entries` |
+| `weeklyremittance` | Weekly statements (Sun/Mon/Wed, `3-day` grace), UTR submissions, manual verification, admin-reviewed undisputed pause | `weekly_commission_statements`, `commission_remittances` |
 | `warranty` | Workmanship warranty policies, coverage & claims | `warranties`, `warranty_claims` |
 | `retention` | Coupons, atomic redemptions, referrals, repeat eligibility | `coupons`, `coupon_redemptions`, `referrals` |
 | `admin` | Admin API facade, live map, technician summaries, overrides | *(delegates via module interfaces)* |
 | `audit` | Append-only audit log for config, finance & sensitive reads | `audit_logs` |
 
+### Operating Hours Gate & Dense-Urban Dispatch Architecture
+
+- **Pilot scope & time zone (`FD-01`, `FD-02`, `FD-04`)**: Seeded for **Azad Nagar, Andheri West, Mumbai (`400053`)** in **`Asia/Kolkata` (IST)** with starting services **Electrician**, **Plumber**, and **Carpenter** (sub-services managed via Admin Dashboard).
+- **Operating hours guardrail (`FD-02`)**: Seeded default **`09:00`–`21:00` IST** (admin-configurable).
+  - Outside operating hours, `whatsapp` informs the customer of configured operating hours (in English, Hindi, or Marathi) and offers scheduling for the next opening time.
+  - `dispatch` enforces a mandatory server-side operating-hours check and **never starts dispatch outside configured operating hours**.
+- **Dense-urban progressive dispatch defaults (`FD-12`)**: Superseding Plan V2.0 §6.3's wider planning example, seeded waves are **`0–1 km`**, **`1–2 km`**, **`2–3 km`**, **maximum `5 km`**, with a **`15 second` offer window** per wave (all admin-configurable).
+
 ---
 
 ## 3. Consent-Based Live Location Tracking Flow
 
-Browser geolocation (`navigator.geolocation.watchPosition`) requires HTTPS and explicit technician permission. It is best-effort while the portal tab is active and **not** guaranteed background tracking if the browser/OS suspends or closes the tab.
+Live tracking is **portal-based only** (`FD-05`): browser geolocation (`navigator.geolocation.watchPosition`) requires HTTPS and explicit technician permission. It is best-effort while the portal tab is active and **does not** guarantee background tracking if the browser/OS suspends or closes the tab (native app evaluation is deferred to a later review).
+
+- **Seeded admin-configurable tracking defaults (`FD-06`)**:
+  - Waiting (online): update every **`30 seconds`**
+  - En route: update every **`10 seconds`**
+  - Staleness threshold: mark **`STALE` after `45 seconds`** without a fresh update
+- **Visibility boundary (`FD-07`)**:
+  - Customer sees **only the assigned technician, after acceptance**, via a short-lived booking-scoped tracking link.
+  - Authorised Admin operational roles see **all online technicians** (with access logged in `audit_logs`).
 
 ```mermaid
 sequenceDiagram
@@ -111,15 +129,15 @@ sequenceDiagram
 
     Tech->>API: POST /api/technician/me/online (consent granted)
     API->>DB: Validate APPROVED/ACTIVE + start online session
-    loop Active portal & GPS permission granted
+    loop Active portal & GPS permission granted (30s waiting / 10s en route)
         Tech->>API: POST /api/technician/me/location (lat, lon, accuracy, ts)
         API->>DB: Validate active session + append GEOGRAPHY(POINT, 4326) snapshot
         API-->>Admin: /topic/admin/live-operations (LIVE + timestamp + accuracy)
-        opt Assigned active job
+        opt Assigned active job (after acceptance only)
             API-->>Cust: /topic/booking/{id}/technician-location (assigned tech only)
         end
     end
-    Note over API,Cust: If no update within staleness threshold (e.g. 45s en route), mark STALE and show LAST UPDATED.
+    Note over API,Cust: No update for 45s (seeded configurable threshold) -> mark STALE & display LAST UPDATED.
     Tech->>API: POST /api/technician/me/offline (or job closed)
     API->>DB: Stop session & revoke customer tracking token
 ```
@@ -130,22 +148,34 @@ sequenceDiagram
 
 In V2.0, QuickFix **does not** hold customer funds, operate an escrow/wallet, or receive customer-to-technician UPI gateway webhooks.
 
+- **Seeded commercial policy defaults (`FD-08`, `FD-09`, `FD-14`)**:
+  - Global commission default **`12%`** (`1200` bps), admin-validated allowed range **`5%`–`25%`** (`500`–`2500` bps), **no overrides at the start** (hierarchy supported for future admin configuration).
+  - Commission basis: **labour only**; materials excluded; visiting fee excluded by default with per-service admin toggle kept.
+  - Visiting fee: paid directly by customer to technician, shown before booking confirmation, non-commissionable by default; per-service amounts seeded as **placeholders for testing** and admin-configurable.
+  - Cancellation fees: **disabled by default** (admin-configurable).
+- **UPI proof rule (`FD-11`)**: For direct UPI payments, **UPI proof is the UTR only** (screenshots alone are never accepted as proof).
+- **Weekly remittance cycle & overdue guardrail (`FD-10`)**:
+  - Seeded configurable cycle: cut-off **Sunday**, statement **Monday**, due **Wednesday**, grace period **`3 days`**.
+  - **Pause new offers ONLY after explicit admin review and ONLY if the balance is unpaid AND undisputed.** Disputed lines never trigger an offer pause.
+
 ```mermaid
 flowchart LR
-    Q["Quote Approved<br/>(Locks rate_bps & base snapshot)"]
+    Q["Quote Approved<br/>(Locks 12% seeded rate_bps & labour base)"]
     W["Work Completed"]
     P["Customer Pays Technician Directly<br/>(Cash or UPI)"]
-    TR["Technician Reports Payment<br/>(amount, method, optional UTR)"]
+    TR["Technician Reports Payment<br/>(amount, method; UTR only for UPI)"]
     CC["Customer Confirms via WhatsApp<br/>(YES or REPORT MISMATCH)"]
-    DISP["Status: DISPUTED<br/>(Admin Alert & Review)"]
-    LED["Commission Ledger Accrual<br/>round(base_paise * rate_bps / 10000)"]
-    STMT["Weekly Statement Generated<br/>(opening + accrued + adj - remitted)"]
-    REM["Technician Remits to Official<br/>QuickFix Business Bank/UPI (UTR)"]
+    DISP["Status: DISPUTED<br/>(Admin Alert; Never Auto-Paused)"]
+    LED["Commission Ledger Accrual<br/>round(labour_paise * rate_bps / 10000)"]
+    STMT["Weekly Statement<br/>(Cut-off Sun / Stmt Mon / Due Wed / 3d Grace)"]
+    REM["Technician Remits to Official<br/>QuickFix Bank/UPI (UTR)"]
     VER["Finance Admin Manually Verifies<br/>Bank/UPI Credit & Reconciles"]
+    OVR["Overdue Unpaid & Undisputed?<br/>Admin Review Before Pausing Offers"]
 
     Q --> W --> P --> TR --> CC
     CC -->|"Mismatch"| DISP
     CC -->|"Match (CUSTOMER_CONFIRMED)"| LED --> STMT --> REM --> VER
+    STMT -.->|"Past Due + Grace"| OVR
 ```
 
 ---
@@ -156,7 +186,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | Technician Portal | `frontend/technician-portal` | Technician session/credentials | Own profile, presence, GPS, offers, assigned jobs, own weekly dues |
 | Admin Dashboard | `frontend/admin-dashboard` | Admin MFA + RBAC roles | Role-scoped operational, config, live map, financial & audit controls |
-| Customer Tracking | `frontend/customer-tracking` | Short-lived signed URL token | Single assigned technician & booking status only; expires on job close |
+| Customer Tracking | `frontend/customer-tracking` | Short-lived signed URL token | Single assigned technician (after acceptance) & booking status only; expires on job close |
 
 - Each application builds, tests, and deploys independently with separate environment variables and origins.
 - Backend OpenAPI contracts exported to `docs/api-contracts/` generate TypeScript types for all three frontends.
@@ -168,10 +198,26 @@ flowchart LR
 - **System of record**: PostgreSQL + PostGIS with UUID primary keys, `TIMESTAMPTZ`, integer paise for all currency, and Flyway-only migrations.
 - **Least-privilege DB roles**: Separate `migrator`, `app`, `readonly`, and `backup` roles.
 - **Private network tier**: Database is never exposed to the public internet; TLS required for remote connections.
-- **RBAC matrix (Plan V2.0, Section 9.4)**:
-  - `SUPER_ADMIN`: Full config, roles, commission/cancellation policies, financial adjustments, security settings.
-  - `OPERATIONS_ADMIN`: Technician verification, service zones, dispatch, booking support, reassignments, complaints.
-  - `FINANCE_ADMIN`: Direct payment review, weekly statements, remittance verification, authorised financial adjustments.
-  - `SUPPORT_AGENT`: Scoped customer/booking support, complaints, warranty workflow (no bulk PII export or financial policy edits).
-  - `READ_ONLY_ANALYST`: Aggregated metrics only (no personal addresses or KYC documents).
+- **Confirmed RBAC matrix (`FD-13`, aligned with Plan V2.0 §9.4)**:
+  - `SUPER_ADMIN`: Commission policies, cancellation policies, visiting fees, global configuration, roles, financial adjustments, and security settings (reason + audit required).
+  - `FINANCE_ADMIN`: Remittance verification against official bank/UPI credits, weekly statements, direct-payment reconciliation, and authorised financial adjustments.
+  - `OPERATIONS_ADMIN`: Technician onboarding/verification, skills/service zones, dispatch operations, live map, booking support, reassignments, and overdue-pause operational review.
+  - `SUPPORT_AGENT`: Customer complaints, scoped customer/booking support, and warranty claim workflows (no bulk PII export, no financial/commission policy edits, no remittance verification).
+  - *Optional / deferred role (Plan V2.0 §9.4)*: `READ_ONLY_ANALYST` (aggregated metrics only; no personal addresses or KYC documents; not required for initial pilot operations).
 - **Privacy & logging**: No PII, phone numbers, UPI IDs, GPS coordinates, or credentials in application logs.
+
+---
+
+## 7. Development Environment, WhatsApp Tunnel & Pre-Pilot Guardrails
+
+Per `FD-15`, `FD-16`, and [`docs/go-live-blockers.md`](go-live-blockers.md):
+
+- **WhatsApp Cloud API development path**:
+  - Use the **Meta Cloud API test phone number** and **allowlisted recipient list** during development.
+  - Expose the local backend webhook endpoint to Meta through an **HTTPS development tunnel** (preserving Meta webhook signature verification).
+  - Supply **all Meta tokens, secrets, and IDs exclusively via environment variables** (never committed or hardcoded).
+- **Mandatory `TEST MODE` / `PLACEHOLDER` labelling**:
+  - Company bank account & official UPI ID (`GB-01`), production domain (`GB-02`), CA/lawyer-reviewed legal agreements (`GB-03`), and Meta Business verification (`GB-04`) are currently **`NOT YET AVAILABLE`**.
+  - Until each blocker is formally resolved in [`docs/go-live-blockers.md`](go-live-blockers.md):
+    - Never process real money, real customer personal data, or real KYC documents.
+    - Every UI screen, weekly statement, agreement prompt, tracking link banner, and outbound WhatsApp message depending on a blocked item **MUST** display a clear **`TEST MODE`** or **`PLACEHOLDER`** label.

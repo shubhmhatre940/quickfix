@@ -2,7 +2,16 @@
 
 This document defines mandatory engineering, architecture, security, quality, Git, and documentation standards for the QuickFix monorepo. Every contributor and every implementation phase must follow these rules strictly.
 
-**Single Source of Truth**: [`docs/QuickFix_Updated_Implementation_Technical_Business_Plan_v2.docx`](QuickFix_Updated_Implementation_Technical_Business_Plan_v2.docx). Never invent business rules; if a specification is ambiguous or awaiting founder confirmation, record the assumption in [`docs/assumptions.md`](assumptions.md) or confirm with the founder before implementing.
+**Single Source of Truth**: [`docs/QuickFix_Updated_Implementation_Technical_Business_Plan_v2.docx`](QuickFix_Updated_Implementation_Technical_Business_Plan_v2.docx) together with the binding founder confirmations in [`docs/decision-register.md`](decision-register.md). Never invent business rules; if a specification is ambiguous or awaiting confirmation, record the assumption in [`docs/assumptions.md`](assumptions.md) or confirm with the founder before implementing.
+
+---
+
+## 0. Binding Founder Decisions & Configuration Rule
+
+- **Read `docs/decision-register.md` First**: Every phase **MUST** read [`docs/decision-register.md`](decision-register.md) before designing schemas, APIs, UI screens, seed scripts, or tests.
+- **Zero Hardcoded Decision Values**: No phase may hardcode any value from [`docs/decision-register.md`](decision-register.md) in backend or frontend code (including pilot locality/pincode, time zone, operating hours, supported languages, starting services, GPS intervals or staleness threshold, commission rates or allowed bounds, visiting fees, weekly remittance days or grace period, dispatch wave radii or offer windows, or cancellation fee toggles).
+- **Admin-Configurable & Seeded Defaults**: Every value from [`docs/decision-register.md`](decision-register.md) **MUST** be admin-configurable (stored in versioned database configuration editable via the Admin Dashboard) and **seeded as the default**.
+- **Pre-Pilot Safety & `TEST MODE` / `PLACEHOLDER` Labelling**: Every phase **MUST** check [`docs/go-live-blockers.md`](go-live-blockers.md). Until all go-live blockers are resolved, do **not** use real money, real customer personal data, or real KYC documents; mark every screen or message that depends on an unavailable item with a clear **`TEST MODE`** or **`PLACEHOLDER`** label; and load all WhatsApp/API tokens strictly from environment variables.
 
 ---
 
@@ -64,7 +73,7 @@ This document defines mandatory engineering, architecture, security, quality, Gi
 
 ## 4. Security & Privacy Rules
 
-- **Backend RBAC**: Enforce role-based access control (`SUPER_ADMIN`, `OPERATIONS_ADMIN`, `FINANCE_ADMIN`, `SUPPORT_AGENT`, `READ_ONLY_ANALYST`, `TECHNICIAN`, `CUSTOMER`) in the backend on **every** endpoint and record (preventing IDOR).
+- **Backend RBAC**: Enforce role-based access control for the four confirmed pilot admin roles (`SUPER_ADMIN`, `OPERATIONS_ADMIN`, `FINANCE_ADMIN`, `SUPPORT_AGENT`) plus `TECHNICIAN` and `CUSTOMER` (with optional/deferred `READ_ONLY_ANALYST` from Plan V2.0 §9.4 restricted to aggregated metrics) in the backend on **every** endpoint and record (preventing IDOR).
 - **Authentication & Sessions**:
   - Separate authentication boundaries for technician portal and admin dashboard.
   - Require **MFA** for admin accounts.
@@ -103,7 +112,7 @@ This document defines mandatory engineering, architecture, security, quality, Gi
 
 - Update [`docs/architecture.md`](architecture.md) whenever module boundaries, data flows, external integrations, or deployment topology change.
 - Add an **Architecture Decision Record (ADR)** in [`docs/adr/`](adr/README.md) for every significant architectural, security, data, or tooling decision (using `docs/adr/0000-template.md`).
-- Keep [`docs/assumptions.md`](assumptions.md) up to date whenever an assumption is introduced or resolved by founder confirmation.
+- Keep [`docs/assumptions.md`](assumptions.md), [`docs/decision-register.md`](decision-register.md), and [`docs/go-live-blockers.md`](go-live-blockers.md) up to date; never alter a `CONFIRMED` founder decision without explicit founder sign-off.
 
 ---
 
@@ -125,7 +134,8 @@ This document defines mandatory engineering, architecture, security, quality, Gi
   6. If a push fails due to authentication or remote configuration, stop immediately and report the exact issue to the founder — never attempt to bypass or work around it.
 
 ### Phase Working Method
-1. Write a short phase plan in `docs/phases/phase-<n>.md` before implementing.
-2. Verify by running the build, formatters, linters, and automated tests; fix all failures before reporting.
-3. Deliver a concise phase report covering: what was built, how to run it, test results, assumptions made, and a checklist of manual tasks only the founder/operator can perform.
-4. Stop at phase completion; do not start the next phase until explicitly instructed.
+1. Read [`docs/decision-register.md`](decision-register.md) and [`docs/go-live-blockers.md`](go-live-blockers.md) first so every binding value is seeded as an admin-configurable default (never hardcoded) and pre-pilot guardrails are respected.
+2. Write a short phase plan in `docs/phases/phase-<n>.md` before implementing.
+3. Verify by running the build, formatters, linters, and automated tests; fix all failures before reporting.
+4. Deliver a concise phase report covering: what was built, how to run it, test results, assumptions made, and a checklist of manual tasks only the founder/operator can perform.
+5. Stop at phase completion; do not start the next phase until explicitly instructed.
