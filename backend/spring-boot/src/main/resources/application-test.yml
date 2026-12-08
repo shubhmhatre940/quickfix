@@ -1,0 +1,33 @@
+# Automated test profile — uses Testcontainers PostgreSQL+PostGIS dynamically injected in ITs.
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: false
+
+quickfix:
+  security:
+    admin-token-secret: test-admin-jwt-secret-key-minimum-32-chars-0001
+    technician-token-secret: test-tech-jwt-secret-key-minimum-32-chars-0002
+    totp-encryption-key-base64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+    cookie-secure: false
+    cookie-same-site: Lax
+  auth:
+    admin-access-token-minutes: 15
+    admin-refresh-token-hours: 8
+    technician-access-token-minutes: 15
+    technician-refresh-token-days: 7
+    max-failed-login-attempts: 5
+    lockout-duration-minutes: 15
+    login-rate-limit-max-requests: 100
+    login-rate-limit-window-seconds: 60
+    dev-seed-enabled: false
+  cors:
+    admin-dashboard-origin: http://localhost:5174
+    technician-portal-origin: http://localhost:5173
+    customer-tracking-origin: http://localhost:5175
+
+logging:
+  level:
+    com.quickfix: INFO
+    org.testcontainers: INFO

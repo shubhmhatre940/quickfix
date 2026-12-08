@@ -79,7 +79,7 @@ quickfix/
 
 ## Current Status
 
-> **Repository Foundation Initialised (Pre-Phase 1)**: The monorepo layout, engineering rules, architecture docs, ADRs, environment templates, and CI skeleton are in place. Application build files, source code, Flyway migrations, and Docker stacks will be created starting in **Phase 1**.
+> **Phase 1 Complete — Repository & Security Foundation**: Java 21 Spring Boot modular monolith with Flyway V1 + PostGIS, least-privilege DB roles (`database/roles.sql`), ArchUnit architectural enforcement, Admin password + TOTP MFA auth, Technician auth, HttpOnly cookie refresh rotation + reuse detection, CSRF/CORS/security headers, deny-by-default RBAC, append-only audit service, JSON log PII redaction, OpenAPI 3.1 contract export, three independent Vite + React + TypeScript strict frontend shells, local Docker Compose + per-app Dockerfiles, and GitHub Actions CI + vulnerability scanning. Business features begin in Phase 2.
 
 ## Prerequisites
 
@@ -104,24 +104,88 @@ cp frontend/customer-tracking/.env.example frontend/customer-tracking/.env.local
 
 Replace every `CHANGE_ME_*` placeholder with locally generated development values.
 
-## How to Run (From Phase 1 Onwards)
+## How to Run Locally
 
-Exact commands will be updated as each service is scaffolded in Phase 1:
+### 1. Copy Environment Templates (Never Commit Real `.env` Files)
 
-1. **Start local infrastructure (PostgreSQL + PostGIS & private object storage)**:
-   ```bash
-   docker compose -f infrastructure/docker/docker-compose.yml up -d
-   ```
-2. **Run backend (Spring Boot + Flyway migrations)**:
-   - Navigate to `backend/spring-boot/` and run the Maven/Gradle wrapper (`./mvnw spring-boot:run` or `./gradlew bootRun`).
-   - Run formatters, linters, and tests (including Testcontainers + PostGIS) before every commit.
-3. **Run frontend applications independently** (each runs on its own origin/port):
-   - `frontend/technician-portal`: `npm ci && npm run dev` (default port `5173`)
-   - `frontend/admin-dashboard`: `npm ci && npm run dev` (default port `5174`)
-   - `frontend/customer-tracking`: `npm ci && npm run dev` (default port `5175`)
-4. **Run full verification locally**:
-   - Backend: Spotless check, Checkstyle, unit/integration/concurrency tests.
-   - Frontends: Prettier check, ESLint, TypeScript strict type-check (`tsc --noEmit`), tests, and production build.
+```bash
+cp .env.example .env
+cp backend/spring-boot/.env.example backend/spring-boot/.env
+cp frontend/admin-dashboard/.env.example frontend/admin-dashboard/.env.local
+cp frontend/technician-portal/.env.example frontend/technician-portal/.env.local
+cp frontend/customer-tracking/.env.example frontend/customer-tracking/.env.local
+```
+
+Replace every `CHANGE_ME_*` placeholder in `.env` and `backend/spring-boot/.env` (secrets must be at least 32 characters; `PII_ENCRYPTION_KEY_BASE64` must decode to exactly 32 bytes for AES-256-GCM).
+
+### 2. Start Local PostgreSQL + PostGIS (Loopback-Only `127.0.0.1:5432`)
+
+```bash
+docker compose --env-file .env -f infrastructure/docker/docker-compose.yml up -d postgres
+```
+
+On first startup, Docker runs `database/roles.sql` to enable `postgis`/`pgcrypto` and create least-privilege roles (`quickfix_migrator`, `quickfix_app`, `quickfix_readonly`, `quickfix_backup`). After V1 Flyway runs, re-apply `database/roles.sql` per [`database/README.md`](database/README.md) so table-level revocations (`audit_logs` append-only, restricted `quickfix_readonly`) are applied.
+
+### 3. Run the Backend (`backend/spring-boot`, Java 21)
+
+Ensure `JAVA_HOME` points to **JDK 21**, export variables from `backend/spring-boot/.env`, and run:
+
+- **Linux / macOS**:
+  ```bash
+  cd backend/spring-boot
+  set -a && source .env && set +a
+  ./mvnw spring-boot:run
+  ```
+- **Windows PowerShell**:
+  ```powershell
+  $env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.10"
+  $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+  Get-Content backend\spring-boot\.env | Where-Object { $_ -and -not $_.StartsWith('#') } | ForEach-Object {
+    $k, $v = $_ -split '=', 2; [Environment]::SetEnvironmentVariable($k, $v, 'Process')
+  }
+  Set-Location backend\spring-boot
+  .\mvnw.cmd spring-boot:run
+  ```
+
+- Health / Readiness: `http://localhost:8080/actuator/health`, `http://localhost:8080/actuator/health/readiness`
+- OpenAPI / Swagger UI (`local` profile only): `http://localhost:8080/swagger-ui.html` and `http://localhost:8080/v3/api-docs`
+
+### 4. Run Each Frontend Independently
+
+Each frontend runs on its own origin with its own `package.json`:
+
+- **Admin Dashboard** (`http://localhost:5174`):
+  ```bash
+  cd frontend/admin-dashboard && npm ci && npm run dev
+  ```
+- **Technician Portal** (`http://localhost:5173`):
+  ```bash
+  cd frontend/technician-portal && npm ci && npm run dev
+  ```
+- **Customer Tracking** (`http://localhost:5175`):
+  ```bash
+  cd frontend/customer-tracking && npm ci && npm run dev
+  ```
+
+### 5. Run Full Verification Suite Locally
+
+- **Backend** (Spotless check, Checkstyle, ArchUnit, unit tests, and Testcontainers PostGIS integration tests — requires Docker Desktop):
+  ```bash
+  cd backend/spring-boot
+  ./mvnw spotless:check checkstyle:check verify   # or .\mvnw.cmd on Windows
+  ```
+- **Frontends** (run in `frontend/admin-dashboard`, `frontend/technician-portal`, and `frontend/customer-tracking`):
+  ```bash
+  npm run format:check && npm run lint && npm run typecheck && npm test && npm run build
+  ```
+- **Regenerate Frontend API Types from Exported OpenAPI Contract**:
+  ```bash
+  npm run generate:api
+  ```
+- **Run Full Container Stack (Optional)**:
+  ```bash
+  docker compose --env-file .env -f infrastructure/docker/docker-compose.yml --profile apps up -d --build
+  ```
 
 ## Git Workflow
 

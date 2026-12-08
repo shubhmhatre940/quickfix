@@ -1,0 +1,68 @@
+/* ==========================================================================
+ * QuickFix Neutral Design Tokens (Shared across frontend apps — CSS only)
+ * Contains zero business logic, zero auth code, and zero React components.
+ * ========================================================================== */
+
+:root {
+  --qf-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --qf-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --qf-bg-page: #f8fafc;
+  --qf-bg-surface: #ffffff;
+  --qf-bg-muted: #f1f5f9;
+  --qf-border: #e2e8f0;
+  --qf-border-strong: #cbd5e1;
+
+  --qf-text-primary: #0f172a;
+  --qf-text-secondary: #475569;
+  --qf-text-inverse: #ffffff;
+
+  --qf-accent: #0f766e;
+  --qf-accent-hover: #115e59;
+  --qf-accent-soft: #ccfbf1;
+
+  --qf-admin-accent: #1d4ed8;
+  --qf-admin-accent-hover: #1e40af;
+
+  --qf-warning-bg: #fef3c7;
+  --qf-warning-border: #f59e0b;
+  --qf-warning-text: #78350f;
+
+  --qf-danger-bg: #fef2f2;
+  --qf-danger-border: #ef4444;
+  --qf-danger-text: #991b1b;
+
+  --qf-radius-sm: 6px;
+  --qf-radius-md: 10px;
+  --qf-radius-lg: 14px;
+
+  --qf-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --qf-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+
+  --qf-space-1: 4px;
+  --qf-space-2: 8px;
+  --qf-space-3: 12px;
+  --qf-space-4: 16px;
+  --qf-space-5: 24px;
+  --qf-space-6: 32px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--qf-font-sans);
+  background-color: var(--qf-bg-page);
+  color: var(--qf-text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--qf-accent);
+  outline-offset: 2px;
+}

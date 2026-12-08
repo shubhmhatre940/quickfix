@@ -1,0 +1,30 @@
+@import '../../design-tokens/tokens.css';
+
+.qf-banner {
+  background: var(--qf-warning-bg);
+  border-bottom: 2px solid var(--qf-warning-border);
+  color: var(--qf-warning-text);
+  padding: var(--qf-space-2) var(--qf-space-3);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.qf-tracking-shell {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: var(--qf-space-5) var(--qf-space-4);
+}
+
+.qf-card {
+  background: var(--qf-bg-surface);
+  border: 1px solid var(--qf-border);
+  border-radius: var(--qf-radius-lg);
+  box-shadow: var(--qf-shadow-md);
+  padding: var(--qf-space-5);
+}
+
+.qf-muted {
+  color: var(--qf-text-secondary);
+  font-size: 0.9rem;
+}

@@ -21,9 +21,6 @@ secrets/
 *.cer
 *.der
 *.secret
-application-local.yml
-application-local.yaml
-application-local.properties
 application-secrets.yml
 application-secrets.yaml
 application-secrets.properties

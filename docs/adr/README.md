@@ -10,3 +10,5 @@ Every significant architectural, security, data-modelling, or tooling decision i
 | [0002](0002-postgresql-postgis-paise-and-flyway.md) | PostgreSQL + PostGIS, Integer Paise Currency, and Flyway-Only Migrations | Accepted |
 | [0003](0003-direct-payment-and-weekly-commission-ledger.md) | Direct Customer-to-Technician Payment and Weekly Commission Ledger | Accepted |
 | [0004](0004-browser-geolocation-live-tracking.md) | Consent-Based Browser Geolocation Live Tracking with Explicit Staleness | Accepted |
+| [0005](0005-maven-and-vite-build-tooling.md) | Maven Wrapper (Java 21) and Independent Vite + React + TypeScript Frontends | Accepted |
+| [0006](0006-cookie-session-jwt-mfa-and-rbac-auth.md) | Channel-Isolated Cookie Auth, Admin TOTP MFA, Refresh Rotation, and Deny-by-Default RBAC | Accepted |

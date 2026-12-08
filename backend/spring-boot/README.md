@@ -34,4 +34,10 @@ Java 21 + Spring Boot modular monolith powering the QuickFix platform.
 
 ## Status
 
-Repository skeleton only. Application scaffolding (`pom.xml` / Gradle build, Spring Boot entrypoint, Spotless, Checkstyle, Testcontainers) will be added in **Phase 1**.
+**Phase 1 foundation complete**: Maven Wrapper (`mvnw` / `mvnw.cmd`), Java 21, Spring Boot `3.4.5`, Flyway V1 (`database/migrations/V1__foundation_schema.sql`), ArchUnit architectural enforcement, Spotless + Checkstyle, Admin (password + TOTP MFA) & Technician auth, RBAC, audit logging, JSON PII redaction, OpenAPI 3.1 export (`docs/api-contracts/openapi.json`), and Testcontainers PostGIS integration tests.
+
+### Quick Verify
+
+```bash
+./mvnw spotless:check checkstyle:check verify
+```
