@@ -188,15 +188,42 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Trivy filesystem vulnerability scan (Maven & npm)
-        uses: aquasecurity/trivy-action@0.30.0
+      - name: Set up JDK 21 for backend SBOM generation
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/spring-boot/pom.xml
+
+      - name: Generate backend CycloneDX SBOM
+        working-directory: backend/spring-boot
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x mvnw
+          ./mvnw --batch-mode --no-transfer-progress org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom
+
+      - name: Scan backend CycloneDX SBOM with Trivy
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          scan-type: sbom
+          scan-ref: backend/spring-boot/target/bom.json
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+          trivyignores: .trivyignore
+
+      - name: Scan frontend lockfiles with Trivy
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           scan-type: fs
-          scan-ref: .
+          scan-ref: frontend
           scanners: vuln
           severity: HIGH,CRITICAL
           exit-code: "1"
           ignore-unfixed: true
+          skip-dirs: "**/node_modules,**/dist"
 
       - name: Run npm audit (high/critical) across frontend apps
         shell: bash
