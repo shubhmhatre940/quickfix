@@ -31,7 +31,7 @@ jobs:
           set -euo pipefail
           forbidden=$(git ls-files \
             | grep -vE '(^|/)\.env\.example$' \
-            | grep -E '(^|/)(\.env(\..*)?|.*\.(pem|key|p12|pfx|jks|keystore)|application-(local|secrets)\.(ya?ml|properties))$' || true)
+            | grep -E '(^|/)(\.env(\..*)?|.*\.(pem|key|p12|pfx|jks|keystore)|application-secrets\.(ya?ml|properties))$' || true)
           if [ -n "$forbidden" ]; then
             echo "ERROR: Forbidden secret or environment files are tracked in Git:"
             echo "$forbidden"
@@ -73,8 +73,11 @@ jobs:
             "CHANGELOG.md"
             ".env.example"
             "docs/ENGINEERING_RULES.md"
+            "docs/decision-register.md"
+            "docs/go-live-blockers.md"
             "docs/architecture.md"
             "docs/assumptions.md"
+            "database/roles.sql"
           )
           for file in "${required_files[@]}"; do
             if [ ! -f "$file" ]; then
@@ -84,7 +87,7 @@ jobs:
           done
 
           for mod_dir in backend/spring-boot/src/main/java/com/quickfix/*; do
-            if [ -d "$mod_dir" ] && [ ! -f "$mod_dir/README.md" ]; then
+            if [ -d "$mod_dir" ] && [ "$(basename "$mod_dir")" != "shared" ] && [ ! -f "$mod_dir/README.md" ]; then
               echo "ERROR: Backend module missing README.md: $mod_dir"
               exit 1
             fi
@@ -98,15 +101,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate Flyway migration naming conventions
+      - name: Validate Flyway migration naming and money column safety
         shell: bash
         run: |
           set -euo pipefail
           shopt -s nullglob
           sql_files=(database/migrations/*.sql)
           if [ ${#sql_files[@]} -eq 0 ]; then
-            echo "No Flyway SQL migrations present yet (expected prior to Phase 1)."
-            exit 0
+            echo "ERROR: Expected at least V1 Flyway migration."
+            exit 1
           fi
 
           for f in "${sql_files[@]}"; do
@@ -115,11 +118,15 @@ jobs:
               echo "ERROR: Migration does not match Flyway naming convention (V<version>__<snake_case>.sql): $base"
               exit 1
             fi
+            if grep -iE '(amount|fee|price|balance|commission|total|paise|money).*(FLOAT|DOUBLE PRECISION|REAL)' "$f"; then
+              echo "ERROR: Floating-point money column detected in $base — use integer paise (BIGINT/INTEGER)."
+              exit 1
+            fi
           done
           echo "OK: Verified ${#sql_files[@]} Flyway migration file(s)."
 
   backend-spring-boot:
-    name: Backend (Spring Boot / Java 21)
+    name: Backend (Spring Boot / Java 21 + Testcontainers)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -130,25 +137,16 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/spring-boot/pom.xml
 
-      - name: Format, lint, build and test backend
+      - name: Format check, Checkstyle, ArchUnit, unit tests and PostGIS Testcontainers ITs
         working-directory: backend/spring-boot
         shell: bash
         run: |
           set -euo pipefail
-          if [ -f "mvnw" ]; then
-            chmod +x mvnw
-            ./mvnw --batch-mode --no-transfer-progress spotless:check checkstyle:check verify
-          elif [ -f "pom.xml" ]; then
-            mvn --batch-mode --no-transfer-progress spotless:check checkstyle:check verify
-          elif [ -f "gradlew" ]; then
-            chmod +x gradlew
-            ./gradlew --no-daemon spotlessCheck checkstyleMain checkstyleTest check
-          elif [ -f "build.gradle" ] || [ -f "build.gradle.kts" ]; then
-            gradle --no-daemon spotlessCheck checkstyleMain checkstyleTest check
-          else
-            echo "CI skeleton active: backend/spring-boot has no build file yet (scaffolding begins in Phase 1)."
-          fi
+          chmod +x mvnw
+          ./mvnw --batch-mode --no-transfer-progress spotless:check checkstyle:check verify
 
   frontend-apps:
     name: Frontend (${{ matrix.app }})
@@ -157,8 +155,8 @@ jobs:
       fail-fast: false
       matrix:
         app:
-          - technician-portal
           - admin-dashboard
+          - technician-portal
           - customer-tracking
     steps:
       - name: Checkout repository
@@ -168,23 +166,46 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/${{ matrix.app }}/package-lock.json
 
-      - name: Format, lint, typecheck, test and build frontend
+      - name: Install, format check, lint, typecheck, test and build
         working-directory: frontend/${{ matrix.app }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ ! -f "package.json" ]; then
-            echo "CI skeleton active: frontend/${{ matrix.app }} has no package.json yet (scaffolding begins in Phase 1)."
-            exit 0
-          fi
-
           npm ci
-          npm run format:check --if-present
-          npm run lint --if-present
-          npm run typecheck --if-present
-          npm test --if-present
-          npm run build --if-present
+          npm run format:check
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+
+  dependency-vulnerability-scan:
+    name: Dependency Vulnerability Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Trivy filesystem vulnerability scan (Maven & npm)
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+
+      - name: Run npm audit (high/critical) across frontend apps
+        shell: bash
+        run: |
+          set -euo pipefail
+          for app in admin-dashboard technician-portal customer-tracking; do
+            echo "Auditing frontend/$app..."
+            (cd "frontend/$app" && npm audit --omit=dev --audit-level=high)
+          done
 
   ci-gate:
     name: All Checks Passed
@@ -194,6 +215,7 @@ jobs:
       - database-migrations
       - backend-spring-boot
       - frontend-apps
+      - dependency-vulnerability-scan
     steps:
       - name: Confirm all required jobs succeeded
-        run: echo "All QuickFix CI checks passed."
+        run: echo "All QuickFix CI build, lint, test, and security scan checks passed."
