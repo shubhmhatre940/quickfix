@@ -1,0 +1,761 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "QuickFix Platform API",
+    "description" : "QuickFix V2.0 modular monolith REST API. Admin and Technician namespaces use isolated HttpOnly cookies with CSRF protection.",
+    "version" : "0.1.0"
+  },
+  "servers" : [ {
+    "url" : "http://localhost",
+    "description" : "Generated server url"
+  } ],
+  "tags" : [ {
+    "name" : "Platform Runtime",
+    "description" : "Public non-sensitive runtime status and test-mode flags"
+  }, {
+    "name" : "Admin Foundation",
+    "description" : "Role-protected Phase 1 admin dashboard endpoints"
+  }, {
+    "name" : "Admin Audit",
+    "description" : "Immutable audit trail endpoints restricted to Super Admin"
+  }, {
+    "name" : "Admin Authentication",
+    "description" : "Admin login (password + TOTP MFA), refresh rotation, CSRF, and MFA setup"
+  }, {
+    "name" : "Technician Authentication",
+    "description" : "Technician portal login, refresh rotation, CSRF, and profile"
+  } ],
+  "paths" : {
+    "/api/technician/auth/refresh" : {
+      "post" : {
+        "tags" : [ "Technician Authentication" ],
+        "summary" : "Rotate technician refresh cookie and issue a fresh short-lived access cookie",
+        "operationId" : "refresh",
+        "parameters" : [ {
+          "name" : "QF_TECH_REFRESH",
+          "in" : "cookie",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TechnicianPrincipalResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/technician/auth/logout" : {
+      "post" : {
+        "tags" : [ "Technician Authentication" ],
+        "summary" : "Revoke technician refresh session and clear technician cookies",
+        "operationId" : "logout",
+        "parameters" : [ {
+          "name" : "QF_TECH_REFRESH",
+          "in" : "cookie",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/technician/auth/login" : {
+      "post" : {
+        "tags" : [ "Technician Authentication" ],
+        "summary" : "Authenticate technician with registered E.164 phone number and password",
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TechnicianLoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TechnicianPrincipalResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/auth/refresh" : {
+      "post" : {
+        "tags" : [ "Admin Authentication" ],
+        "summary" : "Rotate admin refresh cookie and issue a fresh short-lived access cookie",
+        "operationId" : "refresh_1",
+        "parameters" : [ {
+          "name" : "QF_ADMIN_REFRESH",
+          "in" : "cookie",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminPrincipalResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/auth/mfa/setup" : {
+      "post" : {
+        "tags" : [ "Admin Authentication" ],
+        "summary" : "Generate a new encrypted TOTP MFA secret for the authenticated admin",
+        "operationId" : "setupMfa",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MfaSetupResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/auth/mfa/confirm" : {
+      "post" : {
+        "tags" : [ "Admin Authentication" ],
+        "summary" : "Confirm TOTP MFA enrollment with a valid 6-digit code",
+        "operationId" : "confirmMfa",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MfaConfirmRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminPrincipalResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/auth/logout" : {
+      "post" : {
+        "tags" : [ "Admin Authentication" ],
+        "summary" : "Revoke admin refresh session and clear admin authentication cookies",
+        "operationId" : "logout_1",
+        "parameters" : [ {
+          "name" : "QF_ADMIN_REFRESH",
+          "in" : "cookie",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/auth/login" : {
+      "post" : {
+        "tags" : [ "Admin Authentication" ],
+        "summary" : "Authenticate admin with email, password, and 6-digit TOTP MFA code",
+        "operationId" : "login_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminLoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminPrincipalResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/technician/me" : {
+      "get" : {
+        "tags" : [ "Technician Authentication" ],
+        "summary" : "Return the currently authenticated technician profile",
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TechnicianPrincipalResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/technician/auth/csrf" : {
+      "get" : {
+        "tags" : [ "Technician Authentication" ],
+        "summary" : "Bootstrap CSRF cookie and header token for Technician Portal",
+        "operationId" : "csrf",
+        "parameters" : [ {
+          "name" : "csrfToken",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/CsrfToken"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CsrfTokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/runtime-status" : {
+      "get" : {
+        "tags" : [ "Platform Runtime" ],
+        "summary" : "Read admin-configurable runtime flags including TEST MODE banner status",
+        "operationId" : "getRuntimeStatus",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RuntimeStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/support/status" : {
+      "get" : {
+        "tags" : [ "Admin Foundation" ],
+        "summary" : "Support Agent complaints area readiness endpoint",
+        "operationId" : "supportStatus",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/overview" : {
+      "get" : {
+        "tags" : [ "Admin Foundation" ],
+        "summary" : "Return Phase 1 admin dashboard overview summary",
+        "operationId" : "overview",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminOverviewResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/operations/status" : {
+      "get" : {
+        "tags" : [ "Admin Foundation" ],
+        "summary" : "Operations Admin technician/dispatch area readiness endpoint",
+        "operationId" : "operationsStatus",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/finance/status" : {
+      "get" : {
+        "tags" : [ "Admin Foundation" ],
+        "summary" : "Finance Admin remittance area readiness endpoint",
+        "operationId" : "financeStatus",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/config/status" : {
+      "get" : {
+        "tags" : [ "Admin Foundation" ],
+        "summary" : "Super Admin only configuration area readiness endpoint",
+        "operationId" : "configStatus",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/auth/me" : {
+      "get" : {
+        "tags" : [ "Admin Authentication" ],
+        "summary" : "Return the currently authenticated admin principal profile",
+        "operationId" : "me_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminPrincipalResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/auth/csrf" : {
+      "get" : {
+        "tags" : [ "Admin Authentication" ],
+        "summary" : "Bootstrap CSRF cookie and header token for Admin Dashboard",
+        "operationId" : "csrf_1",
+        "parameters" : [ {
+          "name" : "csrfToken",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/CsrfToken"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CsrfTokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/audit/logs" : {
+      "get" : {
+        "tags" : [ "Admin Audit" ],
+        "summary" : "List recent immutable audit log entries",
+        "operationId" : "listRecentLogs",
+        "parameters" : [ {
+          "name" : "limit",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50,
+            "maximum" : 200,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AuditLogView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "TechnicianPrincipalResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "accountStatus" : {
+            "type" : "string"
+          },
+          "lastLoginAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "TechnicianLoginRequest" : {
+        "type" : "object",
+        "properties" : {
+          "phoneE164" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^\\+[1-9]\\d{7,14}$"
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 8
+          }
+        }
+      },
+      "AdminPrincipalResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "mfaEnabled" : {
+            "type" : "boolean"
+          },
+          "lastLoginAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "MfaSetupResponse" : {
+        "type" : "object",
+        "properties" : {
+          "manualSecret" : {
+            "type" : "string"
+          },
+          "otpAuthUri" : {
+            "type" : "string"
+          }
+        }
+      },
+      "MfaConfirmRequest" : {
+        "type" : "object",
+        "properties" : {
+          "totpCode" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^\\d{6}$"
+          }
+        }
+      },
+      "AdminLoginRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 8
+          },
+          "totpCode" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^\\d{6}$"
+          }
+        }
+      },
+      "CsrfToken" : {
+        "type" : "object",
+        "properties" : {
+          "headerName" : {
+            "type" : "string"
+          },
+          "parameterName" : {
+            "type" : "string"
+          },
+          "token" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CsrfTokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "headerName" : {
+            "type" : "string"
+          },
+          "parameterName" : {
+            "type" : "string"
+          },
+          "token" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RuntimeStatusDto" : {
+        "type" : "object",
+        "properties" : {
+          "testModeBannerEnabled" : {
+            "type" : "boolean"
+          },
+          "platformTimezone" : {
+            "type" : "string"
+          },
+          "supportedLanguages" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "notice" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AdminOverviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "phase" : {
+            "type" : "string"
+          },
+          "actorRole" : {
+            "type" : "string"
+          },
+          "activeAdminCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "activeTechnicianCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "recentAuditEventCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "generatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "AuditLogView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "actorUserId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "actorRole" : {
+            "type" : "string"
+          },
+          "action" : {
+            "type" : "string"
+          },
+          "objectType" : {
+            "type" : "string"
+          },
+          "objectId" : {
+            "type" : "string"
+          },
+          "beforeStateJson" : {
+            "type" : "string"
+          },
+          "afterStateJson" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "correlationId" : {
+            "type" : "string"
+          },
+          "sourceIp" : {
+            "type" : "string"
+          },
+          "sessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "adminCookieAuth" : {
+        "type" : "apiKey",
+        "name" : "QF_ADMIN_ACCESS",
+        "in" : "cookie"
+      },
+      "technicianCookieAuth" : {
+        "type" : "apiKey",
+        "name" : "QF_TECH_ACCESS",
+        "in" : "cookie"
+      },
+      "csrfToken" : {
+        "type" : "apiKey",
+        "name" : "X-XSRF-TOKEN",
+        "in" : "header"
+      }
+    }
+  }
+}
