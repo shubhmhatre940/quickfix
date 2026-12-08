@@ -1,0 +1,95 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: quickfix-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-quickfix_dev}
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:-quickfix_superuser}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?Set POSTGRES_SUPERUSER_PASSWORD in .env}
+      POSTGRES_MIGRATION_PASSWORD: ${POSTGRES_MIGRATION_PASSWORD:?Set POSTGRES_MIGRATION_PASSWORD in .env}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}
+      POSTGRES_READONLY_PASSWORD: ${POSTGRES_READONLY_PASSWORD:?Set POSTGRES_READONLY_PASSWORD in .env}
+      POSTGRES_BACKUP_PASSWORD: ${POSTGRES_BACKUP_PASSWORD:?Set POSTGRES_BACKUP_PASSWORD in .env}
+    # Strictly loopback-only: NEVER bind local database to 0.0.0.0
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - quickfix_pg_data:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/01-init-roles.sh:ro
+      - ../../database/roles.sql:/quickfix-sql/roles.sql:ro
+    networks:
+      - quickfix-private
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    profiles: ["apps"]
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/backend.Dockerfile
+    container_name: quickfix-backend
+    restart: unless-stopped
+    env_file:
+      - ../../backend/spring-boot/.env
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-quickfix_dev}
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - quickfix-private
+
+  admin-dashboard:
+    profiles: ["apps"]
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/admin-dashboard.Dockerfile
+      args:
+        VITE_API_BASE_URL: ${ADMIN_VITE_API_BASE_URL:-http://localhost:8080/api}
+    container_name: quickfix-admin-dashboard
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5174:8080"
+    networks:
+      - quickfix-private
+
+  technician-portal:
+    profiles: ["apps"]
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/technician-portal.Dockerfile
+      args:
+        VITE_API_BASE_URL: ${TECH_VITE_API_BASE_URL:-http://localhost:8080/api}
+    container_name: quickfix-technician-portal
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5173:8080"
+    networks:
+      - quickfix-private
+
+  customer-tracking:
+    profiles: ["apps"]
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/customer-tracking.Dockerfile
+      args:
+        VITE_API_BASE_URL: ${TRACKING_VITE_API_BASE_URL:-http://localhost:8080/api}
+    container_name: quickfix-customer-tracking
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5175:8080"
+    networks:
+      - quickfix-private
+
+volumes:
+  quickfix_pg_data:
+
+networks:
+  quickfix-private:
+    driver: bridge

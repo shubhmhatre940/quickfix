@@ -10,4 +10,6 @@ Local development and container build definitions (PostgreSQL + PostGIS, object 
 
 ## Status
 
-Repository skeleton only. Docker Compose and Dockerfiles will be added in **Phase 1**.
+**Phase 1 complete**:
+- `docker-compose.yml`: Local PostgreSQL 16 + PostGIS 3.4 bound strictly to `127.0.0.1:5432`, auto-running `database/roles.sql` on init, plus optional `--profile apps` container services.
+- `backend.Dockerfile`, `admin-dashboard.Dockerfile`, `technician-portal.Dockerfile`, `customer-tracking.Dockerfile`: Multi-stage non-root production container builds with hardened Nginx SPA headers (`nginx-spa.conf`).
