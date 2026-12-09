@@ -2,9 +2,18 @@ package com.quickfix.identity.application;
 
 import com.quickfix.identity.api.IdentityAdminSummaryService;
 import com.quickfix.identity.domain.AccountStatus;
+import com.quickfix.identity.domain.UserEntity;
 import com.quickfix.identity.repository.UserRepository;
 import com.quickfix.shared.security.QuickFixRole;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,5 +43,34 @@ public class IdentityAdminSummaryServiceImpl implements IdentityAdminSummaryServ
     @Transactional(readOnly = true)
     public long countActiveTechnicians() {
         return userRepository.countByRoleInAndAccountStatus(List.of(QuickFixRole.TECHNICIAN), AccountStatus.ACTIVE);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, String> findDisplayNamesByIds(Collection<UUID> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Set<UUID> nonNullIds = userIds.stream().filter(Objects::nonNull).collect(Collectors.toSet());
+        if (nonNullIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<UUID, String> names = new HashMap<>();
+        for (UserEntity user : userRepository.findAllById(nonNullIds)) {
+            names.put(user.getId(), user.getDisplayName());
+        }
+        return names;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean technicianExists(UUID userId) {
+        if (userId == null) {
+            return false;
+        }
+        return userRepository
+                .findById(userId)
+                .map(user -> user.getRole() == QuickFixRole.TECHNICIAN)
+                .orElse(false);
     }
 }
