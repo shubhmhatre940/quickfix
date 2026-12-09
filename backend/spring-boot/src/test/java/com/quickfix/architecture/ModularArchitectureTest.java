@@ -21,6 +21,7 @@ class ModularArchitectureTest {
             "whatsapp",
             "catalogue",
             "pricing",
+            "configpolicy",
             "technician",
             "presence",
             "tracking",

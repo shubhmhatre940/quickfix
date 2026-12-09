@@ -163,6 +163,14 @@
                     <include>*.sql</include>
                 </includes>
             </resource>
+            <!-- Repeatable seed data (loaded ONLY by local & test profiles) -->
+            <resource>
+                <directory>${project.basedir}/../../database/seed</directory>
+                <targetPath>db/seed</targetPath>
+                <includes>
+                    <include>*.sql</include>
+                </includes>
+            </resource>
         </resources>
 
         <plugins>

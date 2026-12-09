@@ -58,7 +58,7 @@ flowchart TB
 
 ## 2. Backend Modular Monolith (`backend/spring-boot`)
 
-All backend code lives under `com.quickfix.*` in 17 cohesive domain modules (Plan V2.0, Section 10.2).
+All backend code lives under `com.quickfix.*` in 18 cohesive domain modules (Plan V2.0, Section 10.2, plus `configpolicy` documented in [`docs/adr/0007-versioned-config-and-catalogue-caching.md`](adr/0007-versioned-config-and-catalogue-caching.md)).
 
 ### Layered Dependency Direction (Inside Every Module)
 
@@ -81,8 +81,9 @@ controller (DTOs, Bean Validation, RBAC, OpenAPI)
 | --- | --- | --- |
 | `identity` | Auth, admin MFA, RBAC, sessions | `users`, `customers`, `technician_credentials` |
 | `whatsapp` | Meta webhooks, idempotency, EN/HI/MR bot state, off-hours scheduling, outbox | `conversations`, `webhook_events` |
-| `catalogue` | Dynamic categories (seeded: Electrician, Plumber, Carpenter), sub-services, service areas (seeded: Azad Nagar `400053`) | `service_categories`, `services`, `service_areas` |
-| `pricing` | Effective-dated visit fees (seeded test placeholders), commission rules (seeded `12%`, bounds `5%`–`25%`), cancellation policies (disabled by default) | `service_fee_configs`, `commission_rules`, `cancellation_policies` |
+| `catalogue` | Dynamic categories (seeded: Electrician, Plumber, Carpenter), sub-services, 48 issue types, EN/HI/MR labels (`translation_review_status`), service areas (Azad Nagar `400053`), short-lived cached active bot read API invalidated on every admin write | `service_categories`, `services`, `service_issue_types`, `localised_labels`, `service_areas` |
+| `pricing` | Append-only effective-dated visit fees (integer paise, test placeholders), 5-scope commission rules (seeded `12%`, dynamic bounds `5%`–`25%`), 4-actor cancellation policies (disabled by default), optional second-approver workflow, and `CommercialPolicyResolver` for booking snapshots | `service_fee_configs`, `commission_rules`, `cancellation_policies` |
+| `configpolicy` | Append-only effective-dated dense-urban dispatch waves & IST operating hours, workmanship warranty terms (placeholder), and weekly remittance cycle policies (placeholder) with audit diffs and second-approver gate | `dispatch_policy_configs`, `warranty_policy_configs`, `weekly_remittance_policy_configs` |
 | `technician` | Verification, skills, operating areas, KYC refs | `technicians`, `technician_skills`, `technician_service_areas` |
 | `presence` | Online/offline sessions & availability states | `technician_presence` |
 | `tracking` | Browser GPS ingestion, PostGIS snapshots, staleness (`45s` seeded), booking tokens | `technician_location_snapshots` |

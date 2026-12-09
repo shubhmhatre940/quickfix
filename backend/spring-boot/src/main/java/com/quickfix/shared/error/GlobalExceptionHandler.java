@@ -1,6 +1,7 @@
 package com.quickfix.shared.error;
 
 import com.quickfix.shared.logging.CorrelationIdFilter;
+import com.quickfix.shared.security.SecurityAccessDeniedEvent;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.time.Clock;
@@ -10,6 +11,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,9 +29,11 @@ public class GlobalExceptionHandler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
     private final Clock clock;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public GlobalExceptionHandler(Clock clock) {
+    public GlobalExceptionHandler(Clock clock, ApplicationEventPublisher eventPublisher) {
         this.clock = clock;
+        this.eventPublisher = eventPublisher;
     }
 
     @ExceptionHandler(ApiException.class)
@@ -96,6 +100,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiErrorResponse> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        eventPublisher.publishEvent(SecurityAccessDeniedEvent.fromRequest(request, ex));
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(buildError(
                         HttpStatus.FORBIDDEN,

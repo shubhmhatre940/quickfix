@@ -76,7 +76,7 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/public/runtime-status")
+                        .requestMatchers(HttpMethod.GET, "/api/public/runtime-status", "/api/public/catalog/active")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/admin/auth/csrf", "/api/technician/auth/csrf")
                         .permitAll()
