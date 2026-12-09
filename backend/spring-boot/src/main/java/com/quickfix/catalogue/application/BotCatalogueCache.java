@@ -15,7 +15,7 @@ public class BotCatalogueCache {
     private static final Duration DEFAULT_TTL = Duration.ofSeconds(60);
 
     private final Clock clock;
-    private final Duration ttl;
+    private Duration ttl;
     private final ConcurrentHashMap<String, CacheEntry> entries = new ConcurrentHashMap<>();
     private final AtomicLong version = new AtomicLong(1);
     private final AtomicLong hits = new AtomicLong(0);
@@ -26,13 +26,10 @@ public class BotCatalogueCache {
         this.ttl = DEFAULT_TTL;
     }
 
-    private BotCatalogueCache(Clock clock, Duration ttl) {
-        this.clock = clock;
-        this.ttl = ttl;
-    }
-
     public static BotCatalogueCache withTtl(Clock clock, Duration ttl) {
-        return new BotCatalogueCache(clock, ttl);
+        BotCatalogueCache cache = new BotCatalogueCache(clock);
+        cache.ttl = ttl;
+        return cache;
     }
 
     public BotCataloguePageDto getOrLoad(String key, LongFunction<BotCataloguePageDto> loader) {
