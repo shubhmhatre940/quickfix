@@ -28,8 +28,9 @@ quickfix/
 │       └── src/main/java/com/quickfix/
 │           ├── identity/                # Auth, admin MFA, RBAC, sessions
 │           ├── whatsapp/                # Meta Cloud API webhooks, menus, outbox
-│           ├── catalogue/               # Dynamic categories, services, service areas
-│           ├── pricing/                 # Effective-dated visit fees, commission & cancellation rules
+│           ├── catalogue/               # Dynamic categories, services, issues, labels, areas, bot cache
+│           ├── pricing/                 # Effective-dated visit fees, commission, cancellation & resolver
+│           ├── configpolicy/            # Versioned dispatch, operating hours, warranty & remittance rules
 │           ├── technician/              # Profiles, KYC refs, skills, operating areas
 │           ├── presence/                # Online/offline sessions & availability state machine
 │           ├── tracking/                # Browser GPS snapshots, staleness, WebSocket & tokens
@@ -79,7 +80,7 @@ quickfix/
 
 ## Current Status
 
-> **Phase 1 Complete — Repository & Security Foundation**: Java 21 Spring Boot modular monolith with Flyway V1 + PostGIS, least-privilege DB roles (`database/roles.sql`), ArchUnit architectural enforcement, Admin password + TOTP MFA auth, Technician auth, HttpOnly cookie refresh rotation + reuse detection, CSRF/CORS/security headers, deny-by-default RBAC, append-only audit service, JSON log PII redaction, OpenAPI 3.1 contract export, three independent Vite + React + TypeScript strict frontend shells, local Docker Compose + per-app Dockerfiles, and GitHub Actions CI + vulnerability scanning. Business features begin in Phase 2.
+> **Phase 2 Complete — Dynamic Admin Configuration**: Zero hardcoded commercial rules. Added Flyway V2 effective-dated configuration schema + repeatable local/test seed (`database/seed/R__phase2_seed_data.sql` for Azad Nagar `400053`, 3 categories, 15 sub-services, 48 issue types in EN/HI/MR with `NEEDS_REVIEW` tracking, placeholder visit fees in paise, 12% global commission with 5%–25% bounds, disabled-by-default 4-actor cancellation policies, dense-urban dispatch settings, placeholder 7-day warranty, and weekly remittance cycle), backend `catalogue` (with cached active WhatsApp bot read API invalidated on admin save), `pricing` (`CommercialPolicyResolver`, append-only versioning, dynamic bounds validation, optional second-approver workflow), and `configpolicy` modules, `403` security audit logging, and interactive Phase 2 Admin Dashboard screens (Catalogue, Pricing & Visit Fees, Commission/Warranty/Remittance, Cancellation Rules, Dispatch Settings) with mandatory change reasons and preview-before-publish workflows.
 
 ## Prerequisites
 
