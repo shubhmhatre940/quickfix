@@ -10,6 +10,9 @@
     "description" : "Generated server url"
   } ],
   "tags" : [ {
+    "name" : "Admin Commercial Pricing & Policies",
+    "description" : "Append-only effective-dated visiting fees, commission rules, cancellation policies, and resolver"
+  }, {
     "name" : "Platform Runtime",
     "description" : "Public non-sensitive runtime status and test-mode flags"
   }, {
@@ -22,10 +25,60 @@
     "name" : "Admin Authentication",
     "description" : "Admin login (password + TOTP MFA), refresh rotation, CSRF, and MFA setup"
   }, {
+    "name" : "Admin Operational Policies",
+    "description" : "Effective-dated dispatch waves, operating hours, warranty, and weekly remittance policies"
+  }, {
+    "name" : "Admin Service Catalogue",
+    "description" : "Dynamic service categories, services, issues, labels, and areas"
+  }, {
+    "name" : "Public Bot Catalogue",
+    "description" : "Short-lived cached active service catalogue for WhatsApp bot menus"
+  }, {
     "name" : "Technician Authentication",
     "description" : "Technician portal login, refresh rotation, CSRF, and profile"
   } ],
   "paths" : {
+    "/api/admin/config/visit-fees/{id}" : {
+      "put" : {
+        "tags" : [ "Admin Commercial Pricing & Policies" ],
+        "summary" : "Create a new effective-dated visiting fee version for a service",
+        "operationId" : "upsertVisitFee",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpsertVisitFeeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VisitFeeConfigResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
     "/api/technician/auth/refresh" : {
       "post" : {
         "tags" : [ "Technician Authentication" ],
@@ -103,6 +156,760 @@
             }
           }
         }
+      }
+    },
+    "/api/admin/config/warranty-policies" : {
+      "get" : {
+        "tags" : [ "Admin Operational Policies" ],
+        "summary" : "List effective-dated workmanship warranty policy versions",
+        "operationId" : "listWarrantyPolicies",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WarrantyPolicyView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "Admin Operational Policies" ],
+        "summary" : "Create a new effective-dated workmanship warranty policy version",
+        "operationId" : "createWarrantyPolicy",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateWarrantyPolicyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WarrantyPolicyView"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/config/warranty-policies/{id}/approve" : {
+      "post" : {
+        "tags" : [ "Admin Operational Policies" ],
+        "summary" : "Approve a warranty policy awaiting second Super Admin approval",
+        "operationId" : "approveWarrantyPolicy",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApproveOperationalPolicyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WarrantyPolicyView"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/config/visit-fees/{id}/approve" : {
+      "post" : {
+        "tags" : [ "Admin Commercial Pricing & Policies" ],
+        "summary" : "Approve a visiting fee version awaiting second Super Admin approval",
+        "operationId" : "approveVisitFee",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApprovePolicyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VisitFeeConfigResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/config/remittance-policies" : {
+      "get" : {
+        "tags" : [ "Admin Operational Policies" ],
+        "summary" : "List effective-dated weekly commission remittance policy versions",
+        "operationId" : "listRemittancePolicies",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WeeklyRemittancePolicyView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "Admin Operational Policies" ],
+        "summary" : "Create a new effective-dated weekly commission remittance policy version",
+        "operationId" : "createRemittancePolicy",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateWeeklyRemittancePolicyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeeklyRemittancePolicyView"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/config/remittance-policies/{id}/approve" : {
+      "post" : {
+        "tags" : [ "Admin Operational Policies" ],
+        "summary" : "Approve a weekly remittance policy awaiting second Super Admin approval",
+        "operationId" : "approveRemittancePolicy",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApproveOperationalPolicyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeeklyRemittancePolicyView"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/config/dispatch-policies" : {
+      "get" : {
+        "tags" : [ "Admin Operational Policies" ],
+        "summary" : "List effective-dated dispatch wave and operating hours policy versions",
+        "operationId" : "listDispatchPolicies",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DispatchPolicyView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "Admin Operational Policies" ],
+        "summary" : "Create a new effective-dated dispatch and operating hours policy version",
+        "operationId" : "createDispatchPolicy",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateDispatchPolicyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DispatchPolicyView"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/config/dispatch-policies/{id}/approve" : {
+      "post" : {
+        "tags" : [ "Admin Operational Policies" ],
+        "summary" : "Approve a dispatch policy awaiting second Super Admin approval",
+        "operationId" : "approveDispatchPolicy",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApproveOperationalPolicyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DispatchPolicyView"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/config/commission-rules" : {
+      "get" : {
+        "tags" : [ "Admin Commercial Pricing & Policies" ],
+        "summary" : "List versioned commission rules across all precedence scopes",
+        "operationId" : "listCommissionRules",
+        "parameters" : [ {
+          "name" : "scopeType",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "GLOBAL", "CATEGORY", "SERVICE", "TECHNICIAN", "TECHNICIAN_SERVICE" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CommissionRuleResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "Admin Commercial Pricing & Policies" ],
+        "summary" : "Create a new effective-dated commission rule version",
+        "operationId" : "createCommissionRule",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateCommissionRuleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommissionRuleResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/config/commission-rules/{id}/approve" : {
+      "post" : {
+        "tags" : [ "Admin Commercial Pricing & Policies" ],
+        "summary" : "Approve a commission rule version awaiting second Super Admin approval",
+        "operationId" : "approveCommissionRule",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApprovePolicyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommissionRuleResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/config/cancellation-policies" : {
+      "get" : {
+        "tags" : [ "Admin Commercial Pricing & Policies" ],
+        "summary" : "List effective-dated cancellation and no-show policies",
+        "operationId" : "listCancellationPolicies",
+        "parameters" : [ {
+          "name" : "actorType",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "CUSTOMER_CANCELLATION", "TECHNICIAN_CANCELLATION", "TECHNICIAN_NO_SHOW", "CUSTOMER_NO_SHOW" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CancellationPolicyResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "Admin Commercial Pricing & Policies" ],
+        "summary" : "Create a new effective-dated cancellation or no-show policy version",
+        "operationId" : "createCancellationPolicy",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateCancellationPolicyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CancellationPolicyResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/config/cancellation-policies/{id}/approve" : {
+      "post" : {
+        "tags" : [ "Admin Commercial Pricing & Policies" ],
+        "summary" : "Approve a cancellation policy awaiting second Super Admin approval",
+        "operationId" : "approveCancellationPolicy",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApprovePolicyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CancellationPolicyResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/catalog/services" : {
+      "get" : {
+        "tags" : [ "Admin Service Catalogue" ],
+        "summary" : "List services with localised labels and nested issue types",
+        "operationId" : "listServices",
+        "parameters" : [ {
+          "name" : "categoryId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ServiceResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "Admin Service Catalogue" ],
+        "summary" : "Create a dynamic sub-service under a category",
+        "operationId" : "createService",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateServiceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServiceResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/catalog/services/{serviceId}/issues" : {
+      "post" : {
+        "tags" : [ "Admin Service Catalogue" ],
+        "summary" : "Add an issue type under a service",
+        "operationId" : "createIssueType",
+        "parameters" : [ {
+          "name" : "serviceId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateIssueTypeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IssueTypeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/catalog/categories" : {
+      "get" : {
+        "tags" : [ "Admin Service Catalogue" ],
+        "summary" : "List all service categories with EN/HI/MR labels and review badges",
+        "operationId" : "listCategories",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CategoryResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "Admin Service Catalogue" ],
+        "summary" : "Create a new service category",
+        "operationId" : "createCategory",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoryResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/catalog/areas" : {
+      "get" : {
+        "tags" : [ "Admin Service Catalogue" ],
+        "summary" : "List configured hyperlocal service areas",
+        "operationId" : "listAreas",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ServiceAreaResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "Admin Service Catalogue" ],
+        "summary" : "Create a service area with pincode, timezone, and optional PostGIS centroid",
+        "operationId" : "createArea",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateServiceAreaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServiceAreaResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
       }
     },
     "/api/admin/auth/refresh" : {
@@ -238,6 +1045,283 @@
         }
       }
     },
+    "/api/admin/catalog/translations/{labelId}/review" : {
+      "patch" : {
+        "tags" : [ "Admin Service Catalogue" ],
+        "summary" : "Update translation review status (NEEDS_REVIEW / REVIEWED)",
+        "operationId" : "updateTranslationReview",
+        "parameters" : [ {
+          "name" : "labelId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateTranslationReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LocalisedLabelResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/catalog/services/{id}" : {
+      "delete" : {
+        "tags" : [ "Admin Service Catalogue" ],
+        "summary" : "Deactivate a service; never hard-deletes services referenced by history",
+        "operationId" : "deactivateService",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "reason",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueActionResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      },
+      "patch" : {
+        "tags" : [ "Admin Service Catalogue" ],
+        "summary" : "Update a sub-service and its localised labels",
+        "operationId" : "updateService",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateServiceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServiceResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/catalog/issues/{id}" : {
+      "patch" : {
+        "tags" : [ "Admin Service Catalogue" ],
+        "summary" : "Update an issue type and its localised labels",
+        "operationId" : "updateIssueType",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateIssueTypeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IssueTypeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/catalog/categories/{id}" : {
+      "delete" : {
+        "tags" : [ "Admin Service Catalogue" ],
+        "summary" : "Deactivate a service category (preserves catalogue history)",
+        "operationId" : "deactivateCategory",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "reason",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueActionResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      },
+      "patch" : {
+        "tags" : [ "Admin Service Catalogue" ],
+        "summary" : "Update a service category and its localised labels",
+        "operationId" : "updateCategory",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoryResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/catalog/areas/{id}" : {
+      "patch" : {
+        "tags" : [ "Admin Service Catalogue" ],
+        "summary" : "Update a service area",
+        "operationId" : "updateArea",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateServiceAreaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServiceAreaResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
     "/api/technician/me" : {
       "get" : {
         "tags" : [ "Technician Authentication" ],
@@ -299,6 +1383,60 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/RuntimeStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/catalog/active" : {
+      "get" : {
+        "tags" : [ "Public Bot Catalogue" ],
+        "summary" : "Return paginated active categories, services, and issues in the requested language",
+        "operationId" : "getActiveCatalogue",
+        "parameters" : [ {
+          "name" : "lang",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "en"
+          }
+        }, {
+          "name" : "categoryId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 10
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BotCataloguePageDto"
                 }
               }
             }
@@ -403,6 +1541,48 @@
         } ]
       }
     },
+    "/api/admin/config/visit-fees" : {
+      "get" : {
+        "tags" : [ "Admin Commercial Pricing & Policies" ],
+        "summary" : "List effective-dated visiting fee versions (in integer paise)",
+        "operationId" : "listVisitFees",
+        "parameters" : [ {
+          "name" : "serviceId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "areaId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/VisitFeeConfigResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
     "/api/admin/config/status" : {
       "get" : {
         "tags" : [ "Admin Foundation" ],
@@ -418,6 +1598,69 @@
                   "additionalProperties" : {
                     "type" : "string"
                   }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/config/resolve-preview" : {
+      "get" : {
+        "tags" : [ "Admin Commercial Pricing & Policies" ],
+        "summary" : "Preview resolved commercial snapshot (commission, visit fee, cancellations) at a timestamp",
+        "operationId" : "resolvePreview",
+        "parameters" : [ {
+          "name" : "serviceId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "areaId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "technicianId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "repeatBooking",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "name" : "atTime",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResolvedCommercialSnapshot"
                 }
               }
             }
@@ -517,6 +1760,132 @@
   },
   "components" : {
     "schemas" : {
+      "UpsertVisitFeeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "areaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "visitingFeePaise" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 0
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "commissionable" : {
+            "type" : "boolean"
+          },
+          "visitFeeAdjustableInQuote" : {
+            "type" : "boolean"
+          },
+          "placeholderFee" : {
+            "type" : "boolean"
+          },
+          "displayNote" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requiresSecondApprover" : {
+            "type" : "boolean"
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "effectiveFrom" ]
+      },
+      "VisitFeeConfigResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "areaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "areaName" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "visitingFeePaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "commissionable" : {
+            "type" : "boolean"
+          },
+          "visitFeeAdjustableInQuote" : {
+            "type" : "boolean"
+          },
+          "placeholderFee" : {
+            "type" : "boolean"
+          },
+          "displayNote" : {
+            "type" : "string"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "approvalStatus" : {
+            "type" : "string",
+            "enum" : [ "APPROVED", "PENDING_SECOND_APPROVAL", "REJECTED" ]
+          },
+          "requiresSecondApprover" : {
+            "type" : "boolean"
+          },
+          "approvedByName" : {
+            "type" : "string"
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "changeReason" : {
+            "type" : "string"
+          },
+          "changedByName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "TechnicianPrincipalResponse" : {
         "type" : "object",
         "properties" : {
@@ -551,6 +1920,1192 @@
             "type" : "string",
             "maxLength" : 128,
             "minLength" : 8
+          }
+        }
+      },
+      "CreateWarrantyPolicyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "durationDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 0
+          },
+          "claimWindowDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 0
+          },
+          "coveredScope" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 5
+          },
+          "exclusions" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 5
+          },
+          "placeholderText" : {
+            "type" : "boolean"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requiresSecondApprover" : {
+            "type" : "boolean"
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "effectiveFrom" ]
+      },
+      "WarrantyPolicyView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "durationDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "claimWindowDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "coveredScope" : {
+            "type" : "string"
+          },
+          "exclusions" : {
+            "type" : "string"
+          },
+          "placeholderText" : {
+            "type" : "boolean"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "approvalStatus" : {
+            "type" : "string",
+            "enum" : [ "APPROVED", "PENDING_SECOND_APPROVAL", "REJECTED" ]
+          },
+          "requiresSecondApprover" : {
+            "type" : "boolean"
+          },
+          "approvedByName" : {
+            "type" : "string"
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "changeReason" : {
+            "type" : "string"
+          },
+          "changedByName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ApproveOperationalPolicyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "approvalNote" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        }
+      },
+      "ApprovePolicyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "approvalNote" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        }
+      },
+      "CreateWeeklyRemittancePolicyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "cutoffDay" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "statementDay" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "dueDay" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "gracePeriodDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 30,
+            "minimum" : 0
+          },
+          "requireAdminReviewBeforePause" : {
+            "type" : "boolean"
+          },
+          "excludeDisputedFromPause" : {
+            "type" : "boolean"
+          },
+          "officialUpiIdPlaceholder" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "officialBankNote" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 5
+          },
+          "placeholder" : {
+            "type" : "boolean"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requiresSecondApprover" : {
+            "type" : "boolean"
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "cutoffDay", "dueDay", "effectiveFrom", "statementDay" ]
+      },
+      "WeeklyRemittancePolicyView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cutoffDay" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "statementDay" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "dueDay" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "gracePeriodDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "requireAdminReviewBeforePause" : {
+            "type" : "boolean"
+          },
+          "excludeDisputedFromPause" : {
+            "type" : "boolean"
+          },
+          "officialUpiIdPlaceholder" : {
+            "type" : "string"
+          },
+          "officialBankNote" : {
+            "type" : "string"
+          },
+          "placeholder" : {
+            "type" : "boolean"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "approvalStatus" : {
+            "type" : "string",
+            "enum" : [ "APPROVED", "PENDING_SECOND_APPROVAL", "REJECTED" ]
+          },
+          "requiresSecondApprover" : {
+            "type" : "boolean"
+          },
+          "approvedByName" : {
+            "type" : "string"
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "changeReason" : {
+            "type" : "string"
+          },
+          "changedByName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CreateDispatchPolicyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "waves" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DispatchWaveDto"
+            },
+            "minItems" : 1
+          },
+          "maxRadiusKm" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1
+          },
+          "offerWindowSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 300,
+            "minimum" : 5
+          },
+          "batchSize" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1
+          },
+          "operatingStartLocal" : {
+            "type" : "string",
+            "example" : "14:30:00"
+          },
+          "operatingEndLocal" : {
+            "type" : "string",
+            "example" : "14:30:00"
+          },
+          "timezone" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          },
+          "noTechFallback" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requiresSecondApprover" : {
+            "type" : "boolean"
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "effectiveFrom", "operatingEndLocal", "operatingStartLocal" ]
+      },
+      "DispatchWaveDto" : {
+        "type" : "object",
+        "properties" : {
+          "wave" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "minKm" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "maxKm" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          }
+        }
+      },
+      "DispatchPolicyView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "waves" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DispatchWaveDto"
+            }
+          },
+          "maxRadiusKm" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "offerWindowSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "batchSize" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "operatingStartLocal" : {
+            "type" : "string",
+            "example" : "14:30:00"
+          },
+          "operatingEndLocal" : {
+            "type" : "string",
+            "example" : "14:30:00"
+          },
+          "timezone" : {
+            "type" : "string"
+          },
+          "noTechFallback" : {
+            "type" : "string"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "approvalStatus" : {
+            "type" : "string",
+            "enum" : [ "APPROVED", "PENDING_SECOND_APPROVAL", "REJECTED" ]
+          },
+          "requiresSecondApprover" : {
+            "type" : "boolean"
+          },
+          "approvedByName" : {
+            "type" : "string"
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "changeReason" : {
+            "type" : "string"
+          },
+          "changedByName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CreateCommissionRuleRequest" : {
+        "type" : "object",
+        "properties" : {
+          "scopeType" : {
+            "type" : "string",
+            "enum" : [ "GLOBAL", "CATEGORY", "SERVICE", "TECHNICIAN", "TECHNICIAN_SERVICE" ]
+          },
+          "scopeCategoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "scopeServiceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "scopeTechnicianId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rateBps" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0
+          },
+          "minAllowedBps" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0
+          },
+          "maxAllowedBps" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0
+          },
+          "repeatRateBps" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0
+          },
+          "includeVisitFeeInBase" : {
+            "type" : "boolean"
+          },
+          "includeMaterialsInBase" : {
+            "type" : "boolean"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requiresSecondApprover" : {
+            "type" : "boolean"
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "effectiveFrom", "scopeType" ]
+      },
+      "CommissionRuleResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "scopeType" : {
+            "type" : "string",
+            "enum" : [ "GLOBAL", "CATEGORY", "SERVICE", "TECHNICIAN", "TECHNICIAN_SERVICE" ]
+          },
+          "scopeCategoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "scopeCategoryName" : {
+            "type" : "string"
+          },
+          "scopeServiceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "scopeServiceName" : {
+            "type" : "string"
+          },
+          "scopeTechnicianId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "scopeTechnicianName" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rateBps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minAllowedBps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxAllowedBps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repeatRateBps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "includeVisitFeeInBase" : {
+            "type" : "boolean"
+          },
+          "includeMaterialsInBase" : {
+            "type" : "boolean"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "approvalStatus" : {
+            "type" : "string",
+            "enum" : [ "APPROVED", "PENDING_SECOND_APPROVAL", "REJECTED" ]
+          },
+          "requiresSecondApprover" : {
+            "type" : "boolean"
+          },
+          "approvedByName" : {
+            "type" : "string"
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "changeReason" : {
+            "type" : "string"
+          },
+          "changedByName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CreateCancellationPolicyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "actorType" : {
+            "type" : "string",
+            "enum" : [ "CUSTOMER_CANCELLATION", "TECHNICIAN_CANCELLATION", "TECHNICIAN_NO_SHOW", "CUSTOMER_NO_SHOW" ]
+          },
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "areaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "feeEnabled" : {
+            "type" : "boolean"
+          },
+          "freeWindowMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "noShowWaitMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "lateFeePaise" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 0
+          },
+          "lateFeeBpsOfVisitFee" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0
+          },
+          "techCancelReviewThreshold" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "techCancelReviewWindowDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "notificationText" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 5
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requiresSecondApprover" : {
+            "type" : "boolean"
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "actorType", "effectiveFrom" ]
+      },
+      "CancellationPolicyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "actorType" : {
+            "type" : "string",
+            "enum" : [ "CUSTOMER_CANCELLATION", "TECHNICIAN_CANCELLATION", "TECHNICIAN_NO_SHOW", "CUSTOMER_NO_SHOW" ]
+          },
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "areaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "areaName" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "feeEnabled" : {
+            "type" : "boolean"
+          },
+          "freeWindowMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "noShowWaitMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "lateFeePaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lateFeeBpsOfVisitFee" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "collectionMode" : {
+            "type" : "string"
+          },
+          "techCancelReviewThreshold" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "techCancelReviewWindowDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "notificationText" : {
+            "type" : "string"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "approvalStatus" : {
+            "type" : "string",
+            "enum" : [ "APPROVED", "PENDING_SECOND_APPROVAL", "REJECTED" ]
+          },
+          "requiresSecondApprover" : {
+            "type" : "boolean"
+          },
+          "approvedByName" : {
+            "type" : "string"
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "changeReason" : {
+            "type" : "string"
+          },
+          "changedByName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CreateServiceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0,
+            "pattern" : "^[a-z0-9-]+$"
+          },
+          "displayOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "quotePolicy" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "requiredSkill" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "labels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LocalisedLabelInput"
+            },
+            "minItems" : 1
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "categoryId" ]
+      },
+      "LocalisedLabelInput" : {
+        "type" : "object",
+        "properties" : {
+          "languageCode" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^(en|hi|mr)$"
+          },
+          "labelText" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "translationReviewStatus" : {
+            "type" : "string",
+            "enum" : [ "NEEDS_REVIEW", "REVIEWED" ]
+          }
+        }
+      },
+      "IssueTypeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "displayOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedByName" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "labels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LocalisedLabelResponse"
+            }
+          }
+        }
+      },
+      "LocalisedLabelResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "languageCode" : {
+            "type" : "string"
+          },
+          "labelText" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "translationReviewStatus" : {
+            "type" : "string",
+            "enum" : [ "NEEDS_REVIEW", "REVIEWED" ]
+          },
+          "reviewedByName" : {
+            "type" : "string"
+          },
+          "reviewedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ServiceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "categorySlug" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "displayOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "quotePolicy" : {
+            "type" : "string"
+          },
+          "requiredSkill" : {
+            "type" : "string"
+          },
+          "referencedByHistory" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedByName" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "labels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LocalisedLabelResponse"
+            }
+          },
+          "issues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IssueTypeResponse"
+            }
+          }
+        }
+      },
+      "CreateIssueTypeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "slug" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "^[a-z0-9-]+$"
+          },
+          "displayOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "labels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LocalisedLabelInput"
+            },
+            "minItems" : 1
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        }
+      },
+      "CreateCategoryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "slug" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0,
+            "pattern" : "^[a-z0-9-]+$"
+          },
+          "displayOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "iconKey" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "labels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LocalisedLabelInput"
+            },
+            "minItems" : 1
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        }
+      },
+      "CategoryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "displayOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "iconKey" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedByName" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "serviceCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "labels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LocalisedLabelResponse"
+            }
+          }
+        }
+      },
+      "CreateServiceAreaRequest" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "^[a-z0-9-]+$"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "locality" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "city" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "state" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "pincode" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[0-9]{6}$"
+          },
+          "timezone" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          },
+          "centroidLat" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "centroidLng" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        }
+      },
+      "ServiceAreaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "locality" : {
+            "type" : "string"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string"
+          },
+          "pincode" : {
+            "type" : "string"
+          },
+          "timezone" : {
+            "type" : "string"
+          },
+          "centroidLat" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "centroidLng" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedByName" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -616,6 +3171,167 @@
           }
         }
       },
+      "UpdateTranslationReviewRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reviewStatus" : {
+            "type" : "string",
+            "enum" : [ "NEEDS_REVIEW", "REVIEWED" ]
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "reviewStatus" ]
+      },
+      "UpdateServiceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "displayOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "quotePolicy" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "requiredSkill" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "labels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LocalisedLabelInput"
+            },
+            "minItems" : 1
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "categoryId" ]
+      },
+      "UpdateIssueTypeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "displayOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "labels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LocalisedLabelInput"
+            },
+            "minItems" : 1
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        }
+      },
+      "UpdateCategoryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "displayOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "iconKey" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "labels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LocalisedLabelInput"
+            },
+            "minItems" : 1
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        }
+      },
+      "UpdateServiceAreaRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "locality" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "city" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "state" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "pincode" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[0-9]{6}$"
+          },
+          "timezone" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          },
+          "centroidLat" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "centroidLng" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        }
+      },
       "CsrfToken" : {
         "type" : "object",
         "properties" : {
@@ -664,6 +3380,147 @@
           }
         }
       },
+      "BotCataloguePageDto" : {
+        "type" : "object",
+        "properties" : {
+          "requestedLanguage" : {
+            "type" : "string"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalCategories" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cacheVersion" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "generatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BotCategoryDto"
+            }
+          }
+        }
+      },
+      "BotCategoryDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "displayOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "iconKey" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "languageUsed" : {
+            "type" : "string"
+          },
+          "translationReviewStatus" : {
+            "type" : "string",
+            "enum" : [ "NEEDS_REVIEW", "REVIEWED" ]
+          },
+          "services" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BotServiceDto"
+            }
+          }
+        }
+      },
+      "BotIssueDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "displayOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "languageUsed" : {
+            "type" : "string"
+          },
+          "translationReviewStatus" : {
+            "type" : "string",
+            "enum" : [ "NEEDS_REVIEW", "REVIEWED" ]
+          }
+        }
+      },
+      "BotServiceDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "displayOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "languageUsed" : {
+            "type" : "string"
+          },
+          "translationReviewStatus" : {
+            "type" : "string",
+            "enum" : [ "NEEDS_REVIEW", "REVIEWED" ]
+          },
+          "quotePolicy" : {
+            "type" : "string"
+          },
+          "requiredSkill" : {
+            "type" : "string"
+          },
+          "issues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BotIssueDto"
+            }
+          }
+        }
+      },
       "AdminOverviewResponse" : {
         "type" : "object",
         "properties" : {
@@ -686,6 +3543,214 @@
             "format" : "int32"
           },
           "generatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ResolvedCancellationDto" : {
+        "type" : "object",
+        "properties" : {
+          "policyId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "actorType" : {
+            "type" : "string",
+            "enum" : [ "CUSTOMER_CANCELLATION", "TECHNICIAN_CANCELLATION", "TECHNICIAN_NO_SHOW", "CUSTOMER_NO_SHOW" ]
+          },
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "areaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "feeEnabled" : {
+            "type" : "boolean"
+          },
+          "freeWindowMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "noShowWaitMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "lateFeePaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lateFeeBpsOfVisitFee" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "collectionMode" : {
+            "type" : "string"
+          },
+          "techCancelReviewThreshold" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "techCancelReviewWindowDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "notificationText" : {
+            "type" : "string"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ResolvedCommercialSnapshot" : {
+        "type" : "object",
+        "properties" : {
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "areaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "technicianId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "repeatBooking" : {
+            "type" : "boolean"
+          },
+          "resolvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "commission" : {
+            "$ref" : "#/components/schemas/ResolvedCommissionDto"
+          },
+          "visitFee" : {
+            "$ref" : "#/components/schemas/ResolvedVisitFeeDto"
+          },
+          "cancellationPolicies" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/ResolvedCancellationDto"
+            }
+          }
+        }
+      },
+      "ResolvedCommissionDto" : {
+        "type" : "object",
+        "properties" : {
+          "ruleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "scopeType" : {
+            "type" : "string",
+            "enum" : [ "GLOBAL", "CATEGORY", "SERVICE", "TECHNICIAN", "TECHNICIAN_SERVICE" ]
+          },
+          "effectiveRateBps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "standardRateBps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repeatRateBps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repeatRateApplied" : {
+            "type" : "boolean"
+          },
+          "includeVisitFeeInBase" : {
+            "type" : "boolean"
+          },
+          "includeMaterialsInBase" : {
+            "type" : "boolean"
+          },
+          "minAllowedBps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxAllowedBps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ResolvedVisitFeeDto" : {
+        "type" : "object",
+        "properties" : {
+          "configId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "areaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "visitingFeePaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "commissionable" : {
+            "type" : "boolean"
+          },
+          "visitFeeAdjustableInQuote" : {
+            "type" : "boolean"
+          },
+          "placeholderFee" : {
+            "type" : "boolean"
+          },
+          "displayNote" : {
+            "type" : "string"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
             "type" : "string",
             "format" : "date-time"
           }
@@ -736,6 +3801,28 @@
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
+          }
+        }
+      },
+      "CatalogueActionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "outcome" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "message" : {
+            "type" : "string"
           }
         }
       }
