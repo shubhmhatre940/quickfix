@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+  '/api/admin/config/visit-fees/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Create a new effective-dated visiting fee version for a service */
+    put: operations['upsertVisitFee'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/technician/auth/refresh': {
     parameters: {
       query?: never;
@@ -49,6 +66,269 @@ export interface paths {
     put?: never;
     /** Authenticate technician with registered E.164 phone number and password */
     post: operations['login'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/warranty-policies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List effective-dated workmanship warranty policy versions */
+    get: operations['listWarrantyPolicies'];
+    put?: never;
+    /** Create a new effective-dated workmanship warranty policy version */
+    post: operations['createWarrantyPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/warranty-policies/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a warranty policy awaiting second Super Admin approval */
+    post: operations['approveWarrantyPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/visit-fees/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a visiting fee version awaiting second Super Admin approval */
+    post: operations['approveVisitFee'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/remittance-policies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List effective-dated weekly commission remittance policy versions */
+    get: operations['listRemittancePolicies'];
+    put?: never;
+    /** Create a new effective-dated weekly commission remittance policy version */
+    post: operations['createRemittancePolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/remittance-policies/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a weekly remittance policy awaiting second Super Admin approval */
+    post: operations['approveRemittancePolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/dispatch-policies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List effective-dated dispatch wave and operating hours policy versions */
+    get: operations['listDispatchPolicies'];
+    put?: never;
+    /** Create a new effective-dated dispatch and operating hours policy version */
+    post: operations['createDispatchPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/dispatch-policies/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a dispatch policy awaiting second Super Admin approval */
+    post: operations['approveDispatchPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/commission-rules': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List versioned commission rules across all precedence scopes */
+    get: operations['listCommissionRules'];
+    put?: never;
+    /** Create a new effective-dated commission rule version */
+    post: operations['createCommissionRule'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/commission-rules/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a commission rule version awaiting second Super Admin approval */
+    post: operations['approveCommissionRule'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/cancellation-policies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List effective-dated cancellation and no-show policies */
+    get: operations['listCancellationPolicies'];
+    put?: never;
+    /** Create a new effective-dated cancellation or no-show policy version */
+    post: operations['createCancellationPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/cancellation-policies/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a cancellation policy awaiting second Super Admin approval */
+    post: operations['approveCancellationPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/catalog/services': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List services with localised labels and nested issue types */
+    get: operations['listServices'];
+    put?: never;
+    /** Create a dynamic sub-service under a category */
+    post: operations['createService'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/catalog/services/{serviceId}/issues': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add an issue type under a service */
+    post: operations['createIssueType'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/catalog/categories': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List all service categories with EN/HI/MR labels and review badges */
+    get: operations['listCategories'];
+    put?: never;
+    /** Create a new service category */
+    post: operations['createCategory'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/catalog/areas': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List configured hyperlocal service areas */
+    get: operations['listAreas'];
+    put?: never;
+    /** Create a service area with pincode, timezone, and optional PostGIS centroid */
+    post: operations['createArea'];
     delete?: never;
     options?: never;
     head?: never;
@@ -140,6 +420,93 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/admin/catalog/translations/{labelId}/review': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update translation review status (NEEDS_REVIEW / REVIEWED) */
+    patch: operations['updateTranslationReview'];
+    trace?: never;
+  };
+  '/api/admin/catalog/services/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Deactivate a service; never hard-deletes services referenced by history */
+    delete: operations['deactivateService'];
+    options?: never;
+    head?: never;
+    /** Update a sub-service and its localised labels */
+    patch: operations['updateService'];
+    trace?: never;
+  };
+  '/api/admin/catalog/issues/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update an issue type and its localised labels */
+    patch: operations['updateIssueType'];
+    trace?: never;
+  };
+  '/api/admin/catalog/categories/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Deactivate a service category (preserves catalogue history) */
+    delete: operations['deactivateCategory'];
+    options?: never;
+    head?: never;
+    /** Update a service category and its localised labels */
+    patch: operations['updateCategory'];
+    trace?: never;
+  };
+  '/api/admin/catalog/areas/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update a service area */
+    patch: operations['updateArea'];
+    trace?: never;
+  };
   '/api/technician/me': {
     parameters: {
       query?: never;
@@ -183,6 +550,23 @@ export interface paths {
     };
     /** Read admin-configurable runtime flags including TEST MODE banner status */
     get: operations['getRuntimeStatus'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/public/catalog/active': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Return paginated active categories, services, and issues in the requested language */
+    get: operations['getActiveCatalogue'];
     put?: never;
     post?: never;
     delete?: never;
@@ -259,6 +643,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/admin/config/visit-fees': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List effective-dated visiting fee versions (in integer paise) */
+    get: operations['listVisitFees'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/admin/config/status': {
     parameters: {
       query?: never;
@@ -268,6 +669,23 @@ export interface paths {
     };
     /** Super Admin only configuration area readiness endpoint */
     get: operations['configStatus'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/resolve-preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Preview resolved commercial snapshot (commission, visit fee, cancellations) at a timestamp */
+    get: operations['resolvePreview'];
     put?: never;
     post?: never;
     delete?: never;
@@ -331,6 +749,56 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    UpsertVisitFeeRequest: {
+      /** Format: uuid */
+      areaId?: string;
+      /** Format: int64 */
+      visitingFeePaise?: number;
+      enabled?: boolean;
+      commissionable?: boolean;
+      visitFeeAdjustableInQuote?: boolean;
+      placeholderFee?: boolean;
+      displayNote?: string;
+      /** Format: date-time */
+      effectiveFrom: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      requiresSecondApprover?: boolean;
+      changeReason?: string;
+    };
+    VisitFeeConfigResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      serviceId?: string;
+      serviceName?: string;
+      /** Format: uuid */
+      areaId?: string;
+      areaName?: string;
+      /** Format: int32 */
+      version?: number;
+      /** Format: int64 */
+      visitingFeePaise?: number;
+      enabled?: boolean;
+      commissionable?: boolean;
+      visitFeeAdjustableInQuote?: boolean;
+      placeholderFee?: boolean;
+      displayNote?: string;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      /** @enum {string} */
+      approvalStatus?: 'APPROVED' | 'PENDING_SECOND_APPROVAL' | 'REJECTED';
+      requiresSecondApprover?: boolean;
+      approvedByName?: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      changeReason?: string;
+      changedByName?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
     TechnicianPrincipalResponse: {
       /** Format: uuid */
       id?: string;
@@ -343,6 +811,464 @@ export interface components {
     TechnicianLoginRequest: {
       phoneE164?: string;
       password?: string;
+    };
+    CreateWarrantyPolicyRequest: {
+      /** Format: uuid */
+      serviceId?: string;
+      /** Format: int32 */
+      durationDays?: number;
+      /** Format: int32 */
+      claimWindowDays?: number;
+      coveredScope?: string;
+      exclusions?: string;
+      placeholderText?: boolean;
+      /** Format: date-time */
+      effectiveFrom: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      requiresSecondApprover?: boolean;
+      changeReason?: string;
+    };
+    WarrantyPolicyView: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      serviceId?: string;
+      serviceName?: string;
+      /** Format: int32 */
+      version?: number;
+      /** Format: int32 */
+      durationDays?: number;
+      /** Format: int32 */
+      claimWindowDays?: number;
+      coveredScope?: string;
+      exclusions?: string;
+      placeholderText?: boolean;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      /** @enum {string} */
+      approvalStatus?: 'APPROVED' | 'PENDING_SECOND_APPROVAL' | 'REJECTED';
+      requiresSecondApprover?: boolean;
+      approvedByName?: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      changeReason?: string;
+      changedByName?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    ApproveOperationalPolicyRequest: {
+      approvalNote?: string;
+    };
+    ApprovePolicyRequest: {
+      approvalNote?: string;
+    };
+    CreateWeeklyRemittancePolicyRequest: {
+      /** @enum {string} */
+      cutoffDay: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+      /** @enum {string} */
+      statementDay:
+        'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+      /** @enum {string} */
+      dueDay: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+      /** Format: int32 */
+      gracePeriodDays?: number;
+      requireAdminReviewBeforePause?: boolean;
+      excludeDisputedFromPause?: boolean;
+      officialUpiIdPlaceholder?: string;
+      officialBankNote?: string;
+      placeholder?: boolean;
+      /** Format: date-time */
+      effectiveFrom: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      requiresSecondApprover?: boolean;
+      changeReason?: string;
+    };
+    WeeklyRemittancePolicyView: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: int32 */
+      version?: number;
+      /** @enum {string} */
+      cutoffDay?:
+        'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+      /** @enum {string} */
+      statementDay?:
+        'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+      /** @enum {string} */
+      dueDay?: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+      /** Format: int32 */
+      gracePeriodDays?: number;
+      requireAdminReviewBeforePause?: boolean;
+      excludeDisputedFromPause?: boolean;
+      officialUpiIdPlaceholder?: string;
+      officialBankNote?: string;
+      placeholder?: boolean;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      /** @enum {string} */
+      approvalStatus?: 'APPROVED' | 'PENDING_SECOND_APPROVAL' | 'REJECTED';
+      requiresSecondApprover?: boolean;
+      approvedByName?: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      changeReason?: string;
+      changedByName?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    CreateDispatchPolicyRequest: {
+      waves?: components['schemas']['DispatchWaveDto'][];
+      /** Format: int32 */
+      maxRadiusKm?: number;
+      /** Format: int32 */
+      offerWindowSeconds?: number;
+      /** Format: int32 */
+      batchSize?: number;
+      /** @example 14:30:00 */
+      operatingStartLocal: string;
+      /** @example 14:30:00 */
+      operatingEndLocal: string;
+      timezone?: string;
+      noTechFallback?: string;
+      /** Format: date-time */
+      effectiveFrom: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      requiresSecondApprover?: boolean;
+      changeReason?: string;
+    };
+    DispatchWaveDto: {
+      /** Format: int32 */
+      wave?: number;
+      /** Format: int32 */
+      minKm?: number;
+      /** Format: int32 */
+      maxKm?: number;
+    };
+    DispatchPolicyView: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: int32 */
+      version?: number;
+      waves?: components['schemas']['DispatchWaveDto'][];
+      /** Format: int32 */
+      maxRadiusKm?: number;
+      /** Format: int32 */
+      offerWindowSeconds?: number;
+      /** Format: int32 */
+      batchSize?: number;
+      /** @example 14:30:00 */
+      operatingStartLocal?: string;
+      /** @example 14:30:00 */
+      operatingEndLocal?: string;
+      timezone?: string;
+      noTechFallback?: string;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      /** @enum {string} */
+      approvalStatus?: 'APPROVED' | 'PENDING_SECOND_APPROVAL' | 'REJECTED';
+      requiresSecondApprover?: boolean;
+      approvedByName?: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      changeReason?: string;
+      changedByName?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    CreateCommissionRuleRequest: {
+      /** @enum {string} */
+      scopeType: 'GLOBAL' | 'CATEGORY' | 'SERVICE' | 'TECHNICIAN' | 'TECHNICIAN_SERVICE';
+      /** Format: uuid */
+      scopeCategoryId?: string;
+      /** Format: uuid */
+      scopeServiceId?: string;
+      /** Format: uuid */
+      scopeTechnicianId?: string;
+      /** Format: int32 */
+      rateBps?: number;
+      /** Format: int32 */
+      minAllowedBps?: number;
+      /** Format: int32 */
+      maxAllowedBps?: number;
+      /** Format: int32 */
+      repeatRateBps?: number;
+      includeVisitFeeInBase?: boolean;
+      includeMaterialsInBase?: boolean;
+      /** Format: date-time */
+      effectiveFrom: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      requiresSecondApprover?: boolean;
+      changeReason?: string;
+    };
+    CommissionRuleResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** @enum {string} */
+      scopeType?: 'GLOBAL' | 'CATEGORY' | 'SERVICE' | 'TECHNICIAN' | 'TECHNICIAN_SERVICE';
+      /** Format: uuid */
+      scopeCategoryId?: string;
+      scopeCategoryName?: string;
+      /** Format: uuid */
+      scopeServiceId?: string;
+      scopeServiceName?: string;
+      /** Format: uuid */
+      scopeTechnicianId?: string;
+      scopeTechnicianName?: string;
+      /** Format: int32 */
+      version?: number;
+      /** Format: int32 */
+      rateBps?: number;
+      /** Format: int32 */
+      minAllowedBps?: number;
+      /** Format: int32 */
+      maxAllowedBps?: number;
+      /** Format: int32 */
+      repeatRateBps?: number;
+      includeVisitFeeInBase?: boolean;
+      includeMaterialsInBase?: boolean;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      /** @enum {string} */
+      approvalStatus?: 'APPROVED' | 'PENDING_SECOND_APPROVAL' | 'REJECTED';
+      requiresSecondApprover?: boolean;
+      approvedByName?: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      changeReason?: string;
+      changedByName?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    CreateCancellationPolicyRequest: {
+      /** @enum {string} */
+      actorType:
+        | 'CUSTOMER_CANCELLATION'
+        | 'TECHNICIAN_CANCELLATION'
+        | 'TECHNICIAN_NO_SHOW'
+        | 'CUSTOMER_NO_SHOW';
+      /** Format: uuid */
+      serviceId?: string;
+      /** Format: uuid */
+      areaId?: string;
+      feeEnabled?: boolean;
+      /** Format: int32 */
+      freeWindowMinutes?: number;
+      /** Format: int32 */
+      noShowWaitMinutes?: number;
+      /** Format: int64 */
+      lateFeePaise?: number;
+      /** Format: int32 */
+      lateFeeBpsOfVisitFee?: number;
+      /** Format: int32 */
+      techCancelReviewThreshold?: number;
+      /** Format: int32 */
+      techCancelReviewWindowDays?: number;
+      notificationText?: string;
+      /** Format: date-time */
+      effectiveFrom: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      requiresSecondApprover?: boolean;
+      changeReason?: string;
+    };
+    CancellationPolicyResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** @enum {string} */
+      actorType?:
+        | 'CUSTOMER_CANCELLATION'
+        | 'TECHNICIAN_CANCELLATION'
+        | 'TECHNICIAN_NO_SHOW'
+        | 'CUSTOMER_NO_SHOW';
+      /** Format: uuid */
+      serviceId?: string;
+      serviceName?: string;
+      /** Format: uuid */
+      areaId?: string;
+      areaName?: string;
+      /** Format: int32 */
+      version?: number;
+      feeEnabled?: boolean;
+      /** Format: int32 */
+      freeWindowMinutes?: number;
+      /** Format: int32 */
+      noShowWaitMinutes?: number;
+      /** Format: int64 */
+      lateFeePaise?: number;
+      /** Format: int32 */
+      lateFeeBpsOfVisitFee?: number;
+      collectionMode?: string;
+      /** Format: int32 */
+      techCancelReviewThreshold?: number;
+      /** Format: int32 */
+      techCancelReviewWindowDays?: number;
+      notificationText?: string;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      /** @enum {string} */
+      approvalStatus?: 'APPROVED' | 'PENDING_SECOND_APPROVAL' | 'REJECTED';
+      requiresSecondApprover?: boolean;
+      approvedByName?: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      changeReason?: string;
+      changedByName?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    CreateServiceRequest: {
+      /** Format: uuid */
+      categoryId: string;
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      quotePolicy?: string;
+      requiredSkill?: string;
+      labels?: components['schemas']['LocalisedLabelInput'][];
+      changeReason?: string;
+    };
+    LocalisedLabelInput: {
+      languageCode?: string;
+      labelText?: string;
+      description?: string;
+      /** @enum {string} */
+      translationReviewStatus?: 'NEEDS_REVIEW' | 'REVIEWED';
+    };
+    IssueTypeResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      serviceId?: string;
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      /** Format: int32 */
+      version?: number;
+      updatedByName?: string;
+      /** Format: date-time */
+      updatedAt?: string;
+      labels?: components['schemas']['LocalisedLabelResponse'][];
+    };
+    LocalisedLabelResponse: {
+      /** Format: uuid */
+      id?: string;
+      languageCode?: string;
+      labelText?: string;
+      description?: string;
+      /** @enum {string} */
+      translationReviewStatus?: 'NEEDS_REVIEW' | 'REVIEWED';
+      reviewedByName?: string;
+      /** Format: date-time */
+      reviewedAt?: string;
+      /** Format: date-time */
+      updatedAt?: string;
+    };
+    ServiceResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      categoryId?: string;
+      categorySlug?: string;
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      quotePolicy?: string;
+      requiredSkill?: string;
+      referencedByHistory?: boolean;
+      /** Format: int32 */
+      version?: number;
+      updatedByName?: string;
+      /** Format: date-time */
+      updatedAt?: string;
+      labels?: components['schemas']['LocalisedLabelResponse'][];
+      issues?: components['schemas']['IssueTypeResponse'][];
+    };
+    CreateIssueTypeRequest: {
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      labels?: components['schemas']['LocalisedLabelInput'][];
+      changeReason?: string;
+    };
+    CreateCategoryRequest: {
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      iconKey?: string;
+      labels?: components['schemas']['LocalisedLabelInput'][];
+      changeReason?: string;
+    };
+    CategoryResponse: {
+      /** Format: uuid */
+      id?: string;
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      iconKey?: string;
+      /** Format: int32 */
+      version?: number;
+      updatedByName?: string;
+      /** Format: date-time */
+      updatedAt?: string;
+      /** Format: int64 */
+      serviceCount?: number;
+      labels?: components['schemas']['LocalisedLabelResponse'][];
+    };
+    CreateServiceAreaRequest: {
+      code?: string;
+      name?: string;
+      locality?: string;
+      city?: string;
+      state?: string;
+      pincode?: string;
+      timezone?: string;
+      /** Format: double */
+      centroidLat?: number;
+      /** Format: double */
+      centroidLng?: number;
+      active?: boolean;
+      changeReason?: string;
+    };
+    ServiceAreaResponse: {
+      /** Format: uuid */
+      id?: string;
+      code?: string;
+      name?: string;
+      locality?: string;
+      city?: string;
+      state?: string;
+      pincode?: string;
+      timezone?: string;
+      /** Format: double */
+      centroidLat?: number;
+      /** Format: double */
+      centroidLng?: number;
+      active?: boolean;
+      /** Format: int32 */
+      version?: number;
+      updatedByName?: string;
+      /** Format: date-time */
+      updatedAt?: string;
     };
     AdminPrincipalResponse: {
       /** Format: uuid */
@@ -365,10 +1291,55 @@ export interface components {
       password?: string;
       totpCode?: string;
     };
+    UpdateTranslationReviewRequest: {
+      /** @enum {string} */
+      reviewStatus: 'NEEDS_REVIEW' | 'REVIEWED';
+      changeReason?: string;
+    };
+    UpdateServiceRequest: {
+      /** Format: uuid */
+      categoryId: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      quotePolicy?: string;
+      requiredSkill?: string;
+      labels?: components['schemas']['LocalisedLabelInput'][];
+      changeReason?: string;
+    };
+    UpdateIssueTypeRequest: {
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      labels?: components['schemas']['LocalisedLabelInput'][];
+      changeReason?: string;
+    };
+    UpdateCategoryRequest: {
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      iconKey?: string;
+      labels?: components['schemas']['LocalisedLabelInput'][];
+      changeReason?: string;
+    };
+    UpdateServiceAreaRequest: {
+      name?: string;
+      locality?: string;
+      city?: string;
+      state?: string;
+      pincode?: string;
+      timezone?: string;
+      /** Format: double */
+      centroidLat?: number;
+      /** Format: double */
+      centroidLng?: number;
+      active?: boolean;
+      changeReason?: string;
+    };
     CsrfToken: {
+      headerName?: string;
       parameterName?: string;
       token?: string;
-      headerName?: string;
     };
     CsrfTokenResponse: {
       headerName?: string;
@@ -381,6 +1352,62 @@ export interface components {
       supportedLanguages?: string[];
       notice?: string;
     };
+    BotCataloguePageDto: {
+      requestedLanguage?: string;
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalCategories?: number;
+      /** Format: int32 */
+      totalPages?: number;
+      /** Format: int64 */
+      cacheVersion?: number;
+      /** Format: date-time */
+      generatedAt?: string;
+      categories?: components['schemas']['BotCategoryDto'][];
+    };
+    BotCategoryDto: {
+      /** Format: uuid */
+      id?: string;
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      iconKey?: string;
+      label?: string;
+      languageUsed?: string;
+      /** @enum {string} */
+      translationReviewStatus?: 'NEEDS_REVIEW' | 'REVIEWED';
+      services?: components['schemas']['BotServiceDto'][];
+    };
+    BotIssueDto: {
+      /** Format: uuid */
+      id?: string;
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      label?: string;
+      languageUsed?: string;
+      /** @enum {string} */
+      translationReviewStatus?: 'NEEDS_REVIEW' | 'REVIEWED';
+    };
+    BotServiceDto: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      categoryId?: string;
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      label?: string;
+      languageUsed?: string;
+      /** @enum {string} */
+      translationReviewStatus?: 'NEEDS_REVIEW' | 'REVIEWED';
+      quotePolicy?: string;
+      requiredSkill?: string;
+      issues?: components['schemas']['BotIssueDto'][];
+    };
     AdminOverviewResponse: {
       phase?: string;
       actorRole?: string;
@@ -392,6 +1419,105 @@ export interface components {
       recentAuditEventCount?: number;
       /** Format: date-time */
       generatedAt?: string;
+    };
+    ResolvedCancellationDto: {
+      /** Format: uuid */
+      policyId?: string;
+      /** Format: int32 */
+      version?: number;
+      /** @enum {string} */
+      actorType?:
+        | 'CUSTOMER_CANCELLATION'
+        | 'TECHNICIAN_CANCELLATION'
+        | 'TECHNICIAN_NO_SHOW'
+        | 'CUSTOMER_NO_SHOW';
+      /** Format: uuid */
+      serviceId?: string;
+      /** Format: uuid */
+      areaId?: string;
+      feeEnabled?: boolean;
+      /** Format: int32 */
+      freeWindowMinutes?: number;
+      /** Format: int32 */
+      noShowWaitMinutes?: number;
+      /** Format: int64 */
+      lateFeePaise?: number;
+      /** Format: int32 */
+      lateFeeBpsOfVisitFee?: number;
+      collectionMode?: string;
+      /** Format: int32 */
+      techCancelReviewThreshold?: number;
+      /** Format: int32 */
+      techCancelReviewWindowDays?: number;
+      notificationText?: string;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+    };
+    ResolvedCommercialSnapshot: {
+      /** Format: uuid */
+      serviceId?: string;
+      /** Format: uuid */
+      categoryId?: string;
+      /** Format: uuid */
+      areaId?: string;
+      /** Format: uuid */
+      technicianId?: string;
+      repeatBooking?: boolean;
+      /** Format: date-time */
+      resolvedAt?: string;
+      commission?: components['schemas']['ResolvedCommissionDto'];
+      visitFee?: components['schemas']['ResolvedVisitFeeDto'];
+      cancellationPolicies?: {
+        [key: string]: components['schemas']['ResolvedCancellationDto'];
+      };
+    };
+    ResolvedCommissionDto: {
+      /** Format: uuid */
+      ruleId?: string;
+      /** Format: int32 */
+      version?: number;
+      /** @enum {string} */
+      scopeType?: 'GLOBAL' | 'CATEGORY' | 'SERVICE' | 'TECHNICIAN' | 'TECHNICIAN_SERVICE';
+      /** Format: int32 */
+      effectiveRateBps?: number;
+      /** Format: int32 */
+      standardRateBps?: number;
+      /** Format: int32 */
+      repeatRateBps?: number;
+      repeatRateApplied?: boolean;
+      includeVisitFeeInBase?: boolean;
+      includeMaterialsInBase?: boolean;
+      /** Format: int32 */
+      minAllowedBps?: number;
+      /** Format: int32 */
+      maxAllowedBps?: number;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+    };
+    ResolvedVisitFeeDto: {
+      /** Format: uuid */
+      configId?: string;
+      /** Format: int32 */
+      version?: number;
+      /** Format: uuid */
+      serviceId?: string;
+      /** Format: uuid */
+      areaId?: string;
+      /** Format: int64 */
+      visitingFeePaise?: number;
+      enabled?: boolean;
+      commissionable?: boolean;
+      visitFeeAdjustableInQuote?: boolean;
+      placeholderFee?: boolean;
+      displayNote?: string;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
     };
     AuditLogView: {
       /** Format: uuid */
@@ -412,6 +1538,15 @@ export interface components {
       /** Format: date-time */
       createdAt?: string;
     };
+    CatalogueActionResponse: {
+      /** Format: uuid */
+      id?: string;
+      outcome?: string;
+      active?: boolean;
+      /** Format: int32 */
+      version?: number;
+      message?: string;
+    };
   };
   responses: never;
   parameters: never;
@@ -421,6 +1556,32 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  upsertVisitFee: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpsertVisitFeeRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['VisitFeeConfigResponse'];
+        };
+      };
+    };
+  };
   refresh: {
     parameters: {
       query?: never;
@@ -483,6 +1644,550 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['TechnicianPrincipalResponse'];
+        };
+      };
+    };
+  };
+  listWarrantyPolicies: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['WarrantyPolicyView'][];
+        };
+      };
+    };
+  };
+  createWarrantyPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateWarrantyPolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['WarrantyPolicyView'];
+        };
+      };
+    };
+  };
+  approveWarrantyPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApproveOperationalPolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['WarrantyPolicyView'];
+        };
+      };
+    };
+  };
+  approveVisitFee: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApprovePolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['VisitFeeConfigResponse'];
+        };
+      };
+    };
+  };
+  listRemittancePolicies: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['WeeklyRemittancePolicyView'][];
+        };
+      };
+    };
+  };
+  createRemittancePolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateWeeklyRemittancePolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['WeeklyRemittancePolicyView'];
+        };
+      };
+    };
+  };
+  approveRemittancePolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApproveOperationalPolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['WeeklyRemittancePolicyView'];
+        };
+      };
+    };
+  };
+  listDispatchPolicies: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['DispatchPolicyView'][];
+        };
+      };
+    };
+  };
+  createDispatchPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateDispatchPolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['DispatchPolicyView'];
+        };
+      };
+    };
+  };
+  approveDispatchPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApproveOperationalPolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['DispatchPolicyView'];
+        };
+      };
+    };
+  };
+  listCommissionRules: {
+    parameters: {
+      query?: {
+        scopeType?: 'GLOBAL' | 'CATEGORY' | 'SERVICE' | 'TECHNICIAN' | 'TECHNICIAN_SERVICE';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CommissionRuleResponse'][];
+        };
+      };
+    };
+  };
+  createCommissionRule: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateCommissionRuleRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CommissionRuleResponse'];
+        };
+      };
+    };
+  };
+  approveCommissionRule: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApprovePolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CommissionRuleResponse'];
+        };
+      };
+    };
+  };
+  listCancellationPolicies: {
+    parameters: {
+      query?: {
+        actorType?:
+          | 'CUSTOMER_CANCELLATION'
+          | 'TECHNICIAN_CANCELLATION'
+          | 'TECHNICIAN_NO_SHOW'
+          | 'CUSTOMER_NO_SHOW';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CancellationPolicyResponse'][];
+        };
+      };
+    };
+  };
+  createCancellationPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateCancellationPolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CancellationPolicyResponse'];
+        };
+      };
+    };
+  };
+  approveCancellationPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApprovePolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CancellationPolicyResponse'];
+        };
+      };
+    };
+  };
+  listServices: {
+    parameters: {
+      query?: {
+        categoryId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ServiceResponse'][];
+        };
+      };
+    };
+  };
+  createService: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateServiceRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ServiceResponse'];
+        };
+      };
+    };
+  };
+  createIssueType: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        serviceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateIssueTypeRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['IssueTypeResponse'];
+        };
+      };
+    };
+  };
+  listCategories: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CategoryResponse'][];
+        };
+      };
+    };
+  };
+  createCategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateCategoryRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CategoryResponse'];
+        };
+      };
+    };
+  };
+  listAreas: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ServiceAreaResponse'][];
+        };
+      };
+    };
+  };
+  createArea: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateServiceAreaRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ServiceAreaResponse'];
         };
       };
     };
@@ -597,6 +2302,184 @@ export interface operations {
       };
     };
   };
+  updateTranslationReview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        labelId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateTranslationReviewRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['LocalisedLabelResponse'];
+        };
+      };
+    };
+  };
+  deactivateService: {
+    parameters: {
+      query?: {
+        reason?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CatalogueActionResponse'];
+        };
+      };
+    };
+  };
+  updateService: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateServiceRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ServiceResponse'];
+        };
+      };
+    };
+  };
+  updateIssueType: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateIssueTypeRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['IssueTypeResponse'];
+        };
+      };
+    };
+  };
+  deactivateCategory: {
+    parameters: {
+      query?: {
+        reason?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CatalogueActionResponse'];
+        };
+      };
+    };
+  };
+  updateCategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateCategoryRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CategoryResponse'];
+        };
+      };
+    };
+  };
+  updateArea: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateServiceAreaRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ServiceAreaResponse'];
+        };
+      };
+    };
+  };
   me: {
     parameters: {
       query?: never;
@@ -655,6 +2538,31 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['RuntimeStatusDto'];
+        };
+      };
+    };
+  };
+  getActiveCatalogue: {
+    parameters: {
+      query?: {
+        lang?: string;
+        categoryId?: string;
+        page?: number;
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['BotCataloguePageDto'];
         };
       };
     };
@@ -745,6 +2653,29 @@ export interface operations {
       };
     };
   };
+  listVisitFees: {
+    parameters: {
+      query?: {
+        serviceId?: string;
+        areaId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['VisitFeeConfigResponse'][];
+        };
+      };
+    };
+  };
   configStatus: {
     parameters: {
       query?: never;
@@ -763,6 +2694,32 @@ export interface operations {
           '*/*': {
             [key: string]: string;
           };
+        };
+      };
+    };
+  };
+  resolvePreview: {
+    parameters: {
+      query: {
+        serviceId: string;
+        areaId?: string;
+        technicianId?: string;
+        repeatBooking?: boolean;
+        atTime?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ResolvedCommercialSnapshot'];
         };
       };
     };
