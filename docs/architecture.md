@@ -83,10 +83,10 @@ controller (DTOs, Bean Validation, RBAC, OpenAPI)
 | `whatsapp` | Meta webhooks, idempotency, EN/HI/MR bot state, off-hours scheduling, outbox | `conversations`, `webhook_events` |
 | `catalogue` | Dynamic categories (seeded: Electrician, Plumber, Carpenter), sub-services, 48 issue types, EN/HI/MR labels (`translation_review_status`), service areas (Azad Nagar `400053`), short-lived cached active bot read API invalidated on every admin write | `service_categories`, `services`, `service_issue_types`, `localised_labels`, `service_areas` |
 | `pricing` | Append-only effective-dated visit fees (integer paise, test placeholders), 5-scope commission rules (seeded `12%`, dynamic bounds `5%`–`25%`), 4-actor cancellation policies (disabled by default), optional second-approver workflow, and `CommercialPolicyResolver` for booking snapshots | `service_fee_configs`, `commission_rules`, `cancellation_policies` |
-| `configpolicy` | Append-only effective-dated dense-urban dispatch waves & IST operating hours, workmanship warranty terms (placeholder), and weekly remittance cycle policies (placeholder) with audit diffs and second-approver gate | `dispatch_policy_configs`, `warranty_policy_configs`, `weekly_remittance_policy_configs` |
-| `technician` | Verification, skills, operating areas, KYC refs | `technicians`, `technician_skills`, `technician_service_areas` |
-| `presence` | Online/offline sessions & availability states | `technician_presence` |
-| `tracking` | Browser GPS ingestion, PostGIS snapshots, staleness (`45s` seeded), booking tokens | `technician_location_snapshots` |
+| `configpolicy` | Append-only effective-dated dense-urban dispatch waves & IST operating hours, workmanship warranty terms (placeholder), weekly remittance cycle policies (placeholder), and tracking/presence policies (intervals, staleness, session expiry, retention, agreement version) with audit diffs and second-approver gate | `dispatch_policy_configs`, `warranty_policy_configs`, `weekly_remittance_policy_configs`, `tracking_presence_policy_configs` |
+| `technician` | Onboarding provisioning, admin verification workflow (`PENDING`/`APPROVED`/`REJECTED`/`SUSPENDED`), profile/skills/service areas, versioned placeholder terms acceptance, private KYC document metadata + audited downloads (`ADMIN_DOCUMENT_ACCESSED`), and technician support tickets | `technicians`, `technician_skills`, `technician_service_areas`, `technician_terms_acceptances`, `technician_documents`, `technician_support_tickets` |
+| `presence` | Server-validated presence state machine (Appendix A.1) & location states (A.2), eligibility gating (`APPROVED` + `ACTIVE` + accepted terms + initial GPS fix), renewable online sessions (`120 min` seeded), scheduled stale detection (`45s` seeded) & session expiry sweep, and immediate suspension listener | `technician_presence` |
+| `tracking` | Authenticated, rate-limited browser GPS ingestion (`POST /api/technician/me/location`), coordinate/accuracy/timestamp/skew validation, duplicate & tiny-movement throttling, PostGIS `GEOGRAPHY(POINT, 4326)` append-only snapshots with GiST + latest indexes, offline rejection (`409`), and scheduled raw-snapshot retention purge | `technician_location_snapshots` |
 | `dispatch` | Operating-hours gate, PostGIS eligibility, dense-urban waves (`0–1`, `1–2`, `2–3`, max `5 km`, `15s`), atomic acceptance | `dispatch_rounds`, `technician_offers` |
 | `booking` | Requests, scheduled next-opening bookings, addresses, job lifecycle, arrival OTP | `customer_addresses`, `service_requests`, `jobs` |
 | `quotation` | Versioned quotes & immutable commission snapshots | `quotes`, `quote_items` |
@@ -118,7 +118,10 @@ Live tracking is **portal-based only** (`FD-05`): browser geolocation (`navigato
   - Staleness threshold: mark **`STALE` after `45 seconds`** without a fresh update
 - **Visibility boundary (`FD-07`)**:
   - Customer sees **only the assigned technician, after acceptance**, via a short-lived booking-scoped tracking link.
-  - Authorised Admin operational roles see **all online technicians** (with access logged in `audit_logs`).
+  - Authorised Admin operational roles see **all online technicians** (with stale positions explicitly labelled `STALE (NOT LIVE)` and never misreported as `LIVE`).
+- **Private object storage & Phase 3 architecture (`ADR-0008`)**:
+  - Verification documents upload through a `PrivateObjectStorage` abstraction (`LocalFilesystemObjectStorage` for dev/test; S3/MinIO adapter for staging/prod) enforcing MIME allowlist (`image/jpeg`, `image/png`, `image/webp`, `application/pdf`), magic-byte signature verification, 5 MB cap, SHA-256 checksums, and non-public storage keys. Every admin download writes an `ADMIN_DOCUMENT_ACCESSED` entry in `audit_logs`.
+  - See [`docs/adr/0008-technician-presence-location-and-private-storage.md`](adr/0008-technician-presence-location-and-private-storage.md) and [`docs/field-testing.md`](field-testing.md).
 
 ```mermaid
 sequenceDiagram
