@@ -1,7 +1,9 @@
 package com.quickfix.catalogue.application;
 
+import com.quickfix.catalogue.api.AreaOptionDto;
 import com.quickfix.catalogue.api.CatalogueLookupService;
 import com.quickfix.catalogue.api.LabelEntityType;
+import com.quickfix.catalogue.api.ServiceOptionDto;
 import com.quickfix.catalogue.api.ServiceRefDto;
 import com.quickfix.catalogue.domain.LocalisedLabelEntity;
 import com.quickfix.catalogue.domain.ServiceAreaEntity;
@@ -14,6 +16,7 @@ import com.quickfix.catalogue.repository.ServiceRepository;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -126,6 +129,36 @@ public class CatalogueLookupServiceImpl implements CatalogueLookupService {
             result.put(area.getId(), area.getName() + " (" + area.getPincode() + ")");
         }
         return result;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ServiceOptionDto> listActiveServices() {
+        List<ServiceEntity> activeServices = serviceRepository.findAllByOrderByDisplayOrderAscSlugAsc().stream()
+                .filter(ServiceEntity::isActive)
+                .toList();
+        if (activeServices.isEmpty()) {
+            return List.of();
+        }
+        List<UUID> ids = activeServices.stream().map(ServiceEntity::getId).toList();
+        Map<UUID, String> names = findServiceEnglishNames(ids);
+        return activeServices.stream()
+                .map(s -> new ServiceOptionDto(
+                        s.getId(),
+                        s.getCategoryId(),
+                        s.getSlug(),
+                        names.getOrDefault(s.getId(), s.getSlug()),
+                        s.getRequiredSkill()))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AreaOptionDto> listActiveAreas() {
+        return areaRepository.findAllByOrderByNameAsc().stream()
+                .filter(ServiceAreaEntity::isActive)
+                .map(a -> new AreaOptionDto(a.getId(), a.getCode(), a.getName(), a.getPincode(), a.getTimezone()))
+                .toList();
     }
 
     private Set<UUID> sanitize(Collection<UUID> ids) {
