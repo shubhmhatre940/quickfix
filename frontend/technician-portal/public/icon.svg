@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="QuickFix Technician">
+  <rect width="192" height="192" rx="36" fill="#0f766e" />
+  <path
+    d="M112 36L56 108h36l-12 48 56-72h-36l12-48z"
+    fill="#ffffff"
+    stroke="#ffffff"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+</svg>

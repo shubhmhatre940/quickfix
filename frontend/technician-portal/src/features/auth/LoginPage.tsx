@@ -2,9 +2,12 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { TechnicianApiError } from '../../api/client';
 import { useTechnicianAuth } from '../../auth/useTechnicianAuth';
+import { LanguageSwitcher } from '../../components/LanguageSwitcher';
+import { useI18n } from '../../i18n/useI18n';
 
 export function LoginPage() {
   const { principal, login } = useTechnicianAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
 
   const [phoneE164, setPhoneE164] = useState('');
@@ -20,7 +23,7 @@ export function LoginPage() {
     event.preventDefault();
     setError(null);
     if (!/^\+[1-9]\d{7,14}$/.test(phoneE164.trim())) {
-      setError('Enter your registered phone number in E.164 format (e.g. +919000000001).');
+      setError(t.phoneValidationError);
       return;
     }
     setSubmitting(true);
@@ -31,7 +34,7 @@ export function LoginPage() {
       if (err instanceof TechnicianApiError) {
         setError(err.message);
       } else {
-        setError('Unable to sign in. Please try again.');
+        setError(t.signInFailed);
       }
     } finally {
       setSubmitting(false);
@@ -40,14 +43,14 @@ export function LoginPage() {
 
   return (
     <main className="qf-mobile-shell">
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+        <LanguageSwitcher />
+      </div>
       <section className="qf-card" aria-labelledby="tech-login-heading">
         <h1 id="tech-login-heading" style={{ marginTop: 0 }}>
-          QuickFix Technician Portal
+          {t.loginHeading}
         </h1>
-        <p className="qf-muted">
-          Sign in with your verified phone number. Only approved and active technicians can go
-          online.
-        </p>
+        <p className="qf-muted">{t.loginHelp}</p>
 
         {error && (
           <div className="qf-alert" role="alert">
@@ -57,7 +60,7 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="qf-field">
-            <label htmlFor="tech-phone">Registered Phone (E.164)</label>
+            <label htmlFor="tech-phone">{t.phoneLabel}</label>
             <input
               id="tech-phone"
               name="phoneE164"
@@ -71,7 +74,7 @@ export function LoginPage() {
           </div>
 
           <div className="qf-field">
-            <label htmlFor="tech-password">Password</label>
+            <label htmlFor="tech-password">{t.passwordLabel}</label>
             <input
               id="tech-password"
               name="password"
@@ -85,7 +88,7 @@ export function LoginPage() {
           </div>
 
           <button className="qf-button" type="submit" disabled={submitting}>
-            {submitting ? 'Signing in…' : 'Sign In'}
+            {submitting ? t.signingIn : t.signIn}
           </button>
         </form>
       </section>
