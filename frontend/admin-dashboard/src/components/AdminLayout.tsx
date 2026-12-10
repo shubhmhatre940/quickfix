@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { to: '/policies/commission', label: 'Commission & Policies', end: false },
   { to: '/policies/cancellation', label: 'Cancellation Rules', end: false },
   { to: '/policies/dispatch', label: 'Dispatch Settings', end: false },
+  { to: '/technicians', label: 'Technicians & Presence', end: false },
 ];
 
 export function AdminLayout() {

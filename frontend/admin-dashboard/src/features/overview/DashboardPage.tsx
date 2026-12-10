@@ -28,10 +28,14 @@ const ACTIVE_PHASE_2_SCREENS = [
     to: '/policies/dispatch',
     desc: 'Dense-urban Mumbai waves (0–1, 1–2, 2–3, max 5 km, 15s offer window) and 09:00–21:00 IST operating hours.',
   },
+  {
+    title: 'Technicians & Presence',
+    to: '/technicians',
+    desc: 'Technician onboarding, verification approvals (PENDING/APPROVED/REJECTED/SUSPENDED), audited private document downloads, and honest live/stale presence status.',
+  },
 ];
 
 const UPCOMING_MODULES = [
-  'Technician Management (Phase 3)',
   'Bookings & Quotes (Phases 4–6)',
   'Live Operations Map (Phase 5)',
   'Weekly Commission & Remittances (Phase 7)',
@@ -92,7 +96,7 @@ export function DashboardPage() {
       </section>
 
       <section style={{ marginTop: 28 }} aria-labelledby="active-config-heading">
-        <h2 id="active-config-heading">Dynamic Configuration Screens (Phase 2)</h2>
+        <h2 id="active-config-heading">Active Operations &amp; Configuration Screens</h2>
         <div className="qf-grid">
           {ACTIVE_PHASE_2_SCREENS.map((item) => (
             <article key={item.to} className="qf-stat-card">

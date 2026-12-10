@@ -46,6 +46,22 @@ export type CreateWeeklyRemittancePolicyRequest =
 export type ApproveOperationalPolicyRequest =
   components['schemas']['ApproveOperationalPolicyRequest'];
 
+export type AdminTechnicianSummaryResponse =
+  components['schemas']['AdminTechnicianSummaryResponse'];
+export type TechnicianProfileResponse = components['schemas']['TechnicianProfileResponse'];
+export type CreateTechnicianAccountRequest =
+  components['schemas']['CreateTechnicianAccountRequest'];
+export type UpdateTechnicianVerificationRequest =
+  components['schemas']['UpdateTechnicianVerificationRequest'];
+export type VerifySkillRequest = components['schemas']['VerifySkillRequest'];
+export type ReviewDocumentRequest = components['schemas']['ReviewDocumentRequest'];
+export type TechnicianSkillResponse = components['schemas']['TechnicianSkillResponse'];
+export type TechnicianDocumentResponse = components['schemas']['TechnicianDocumentResponse'];
+export type AdminTechnicianPresenceView = components['schemas']['AdminTechnicianPresenceView'];
+export type TrackingPresencePolicyView = components['schemas']['TrackingPresencePolicyView'];
+export type CreateTrackingPresencePolicyRequest =
+  components['schemas']['CreateTrackingPresencePolicyRequest'];
+
 export interface ApiErrorResponse {
   code?: string;
   message?: string;
@@ -323,4 +339,63 @@ export const adminApi = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  listTrackingPolicies: () =>
+    request<TrackingPresencePolicyView[]>('/admin/config/tracking-policies'),
+  createTrackingPolicy: (payload: CreateTrackingPresencePolicyRequest) =>
+    request<TrackingPresencePolicyView>('/admin/config/tracking-policies', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  approveTrackingPolicy: (id: string, payload: ApproveOperationalPolicyRequest) =>
+    request<TrackingPresencePolicyView>(`/admin/config/tracking-policies/${id}/approve`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  // Phase 3: Technician Verification, Presence & Audited Private Document Access
+  listTechnicians: (status?: string) => {
+    const query = status ? `?status=${encodeURIComponent(status)}` : '';
+    return request<AdminTechnicianSummaryResponse[]>(`/admin/technicians${query}`);
+  },
+  getTechnician: (id: string) => request<TechnicianProfileResponse>(`/admin/technicians/${id}`),
+  createTechnician: (payload: CreateTechnicianAccountRequest) =>
+    request<TechnicianProfileResponse>('/admin/technicians', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateTechnicianVerification: (id: string, payload: UpdateTechnicianVerificationRequest) =>
+    request<TechnicianProfileResponse>(`/admin/technicians/${id}/verification`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  verifyTechnicianSkill: (techId: string, skillId: string, payload: VerifySkillRequest) =>
+    request<TechnicianSkillResponse>(`/admin/technicians/${techId}/skills/${skillId}/verify`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  reviewTechnicianDocument: (techId: string, docId: string, payload: ReviewDocumentRequest) =>
+    request<TechnicianDocumentResponse>(`/admin/technicians/${techId}/documents/${docId}/review`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  downloadTechnicianDocument: async (techId: string, docId: string): Promise<Blob> => {
+    const response = await fetch(
+      `${API_BASE_URL}/admin/technicians/${techId}/documents/${docId}/download`,
+      {
+        method: 'GET',
+        credentials: 'include',
+      }
+    );
+    if (!response.ok) {
+      throw new ApiClientError(
+        response.status,
+        'DOCUMENT_DOWNLOAD_FAILED',
+        `Unable to download document (${response.status})`
+      );
+    }
+    return response.blob();
+  },
+  listTechnicianPresence: () =>
+    request<AdminTechnicianPresenceView[]>('/admin/technicians/presence'),
 };
