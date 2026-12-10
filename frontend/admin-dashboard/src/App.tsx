@@ -10,6 +10,7 @@ import { CancellationPoliciesPage } from './features/policies/CancellationPolici
 import { CommissionPoliciesPage } from './features/policies/CommissionPoliciesPage';
 import { DispatchSettingsPage } from './features/policies/DispatchSettingsPage';
 import { VisitFeesPage } from './features/pricing/VisitFeesPage';
+import { TechniciansPage } from './features/technicians/TechniciansPage';
 
 export function App() {
   return (
@@ -25,6 +26,7 @@ export function App() {
             <Route path="/policies/commission" element={<CommissionPoliciesPage />} />
             <Route path="/policies/cancellation" element={<CancellationPoliciesPage />} />
             <Route path="/policies/dispatch" element={<DispatchSettingsPage />} />
+            <Route path="/technicians" element={<TechniciansPage />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

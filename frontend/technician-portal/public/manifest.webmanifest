@@ -1,0 +1,19 @@
+{
+  "name": "QuickFix Technician Portal",
+  "short_name": "QuickFix Tech",
+  "description": "Mobile-first technician availability, profile, and consent-based live location portal for QuickFix.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

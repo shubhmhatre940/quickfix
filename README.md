@@ -65,6 +65,7 @@ quickfix/
 │   ├── SRS.md                           # Software Requirements index referencing Plan V2.0
 │   ├── adr/                             # Architecture Decision Records
 │   ├── api-contracts/                   # Exported OpenAPI specs for TS type generation
+│   ├── field-testing.md                 # Manual Android/iOS HTTPS browser GPS field-test checklist
 │   └── phases/                          # Phase execution plans (phase-1.md .. phase-9.md)
 ├── infrastructure/
 │   ├── docker/                          # Dockerfiles & local Docker Compose (Phase 1+)
@@ -80,7 +81,7 @@ quickfix/
 
 ## Current Status
 
-> **Phase 2 Complete — Dynamic Admin Configuration**: Zero hardcoded commercial rules. Added Flyway V2 effective-dated configuration schema + repeatable local/test seed (`database/seed/R__phase2_seed_data.sql` for Azad Nagar `400053`, 3 categories, 15 sub-services, 48 issue types in EN/HI/MR with `NEEDS_REVIEW` tracking, placeholder visit fees in paise, 12% global commission with 5%–25% bounds, disabled-by-default 4-actor cancellation policies, dense-urban dispatch settings, placeholder 7-day warranty, and weekly remittance cycle), backend `catalogue` (with cached active WhatsApp bot read API invalidated on admin save), `pricing` (`CommercialPolicyResolver`, append-only versioning, dynamic bounds validation, optional second-approver workflow), and `configpolicy` modules, `403` security audit logging, and interactive Phase 2 Admin Dashboard screens (Catalogue, Pricing & Visit Fees, Commission/Warranty/Remittance, Cancellation Rules, Dispatch Settings) with mandatory change reasons and preview-before-publish workflows.
+> **Phase 3 Complete — Technician Portal, Presence & Browser GPS Tracking**: Implemented Flyway V3 (`technicians`, `technician_skills`, `technician_service_areas`, `technician_presence`, `technician_location_snapshots` with PostGIS `GEOGRAPHY(POINT, 4326)` GiST + latest indexes, `technician_terms_acceptances`, `technician_documents`, `tracking_presence_policy_configs`, `technician_support_tickets`) + repeatable Phase 3 local/test seed (`database/seed/R__phase3_seed_data.sql`), backend `technician`, `presence`, `tracking`, tracking-policy `configpolicy` extension, and `PrivateObjectStorage` (magic-byte validated local filesystem dev adapter with `ADMIN_DOCUMENT_ACCESSED` audit logging), mobile-first **Technician Portal** (`frontend/technician-portal`) with EN/HI/MR i18n (zero `localStorage` tokens), optional installable PWA shell, explicit-click `navigator.geolocation.watchPosition` (`30s` waiting / `10s` en route), persistent `LOCATION SHARING ON` banner, offline retry without claiming `LIVE`, immediate `clearWatch` on `GO OFFLINE`, Admin Dashboard `/technicians` verification & audited document review screen, and manual field-testing guide (`docs/field-testing.md`). WhatsApp bot, dispatch, and payments begin in Phases 4–7.
 
 ## Prerequisites
 

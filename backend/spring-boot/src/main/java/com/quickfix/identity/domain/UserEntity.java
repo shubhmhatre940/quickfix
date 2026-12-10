@@ -134,6 +134,10 @@ public class UserEntity {
         return lastLoginAt;
     }
 
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
     public boolean isLockedAt(Instant now) {
         return lockedUntil != null && lockedUntil.isAfter(now);
     }
@@ -160,6 +164,16 @@ public class UserEntity {
 
     public void enableMfa(Instant now) {
         this.mfaEnabled = true;
+        this.updatedAt = now;
+    }
+
+    public void updateProfileDisplayName(String displayName, Instant now) {
+        this.displayName = displayName;
+        this.updatedAt = now;
+    }
+
+    public void updateAccountStatus(AccountStatus accountStatus, Instant now) {
+        this.accountStatus = accountStatus;
         this.updatedAt = now;
     }
 }

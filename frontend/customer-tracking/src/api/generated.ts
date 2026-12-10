@@ -21,6 +21,178 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/technician/me/terms/accept': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Record technician acceptance of the current versioned platform agreement */
+    post: operations['acceptTerms'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/support': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List support issues reported by the signed-in technician */
+    get: operations['listSupportTickets'];
+    put?: never;
+    /** Report a location, safety, dispute, or availability issue */
+    post: operations['submitSupportTicket'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/resume': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Resume AVAILABLE status from PAUSED or LOCATION_STALE while session is active */
+    post: operations['resume'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/pause': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Pause availability while remaining signed in */
+    post: operations['pause'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/online': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Go online after verifying approval, accepted terms, and an initial valid GPS fix */
+    post: operations['goOnline'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/online/renew': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Renew the active online session expiry window */
+    post: operations['renewSession'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/offline': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Go offline immediately and stop accepting location updates for this session */
+    post: operations['goOffline'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/location': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ingest an authenticated technician GPS fix with accuracy, timestamp, and throttle checks */
+    post: operations['reportLocation'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/location/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Report browser PERMISSION_DENIED or GPS_UNAVAILABLE status */
+    post: operations['reportLocationIssue'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/documents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the signed-in technician's uploaded document references and review statuses */
+    get: operations['listOwnDocuments'];
+    put?: never;
+    /** Upload an identity or skill verification document to private object storage */
+    post: operations['uploadDocument'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/technician/auth/refresh': {
     parameters: {
       query?: never;
@@ -66,6 +238,24 @@ export interface paths {
     put?: never;
     /** Authenticate technician with registered E.164 phone number and password */
     post: operations['login'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/technicians': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List technicians with verification status, skills, areas, and document counts */
+    get: operations['listTechnicians'];
+    put?: never;
+    /** Provision a new technician login account and PENDING verification profile */
+    post: operations['createTechnician'];
     delete?: never;
     options?: never;
     head?: never;
@@ -118,6 +308,41 @@ export interface paths {
     put?: never;
     /** Approve a visiting fee version awaiting second Super Admin approval */
     post: operations['approveVisitFee'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/tracking-policies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List effective-dated tracking, staleness, session expiry, and retention policy versions */
+    get: operations['listTrackingPolicies'];
+    put?: never;
+    /** Create a new effective-dated tracking and presence policy version */
+    post: operations['createTrackingPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/tracking-policies/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a tracking policy awaiting second Super Admin approval */
+    post: operations['approveTrackingPolicy'];
     delete?: never;
     options?: never;
     head?: never;
@@ -420,6 +645,92 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/technician/me/profile': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Return the signed-in technician profile, skills, areas, documents, terms, and eligibility */
+    get: operations['getOwnProfile'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update permitted technician profile details, skills, and operating service areas */
+    patch: operations['updateOwnProfile'];
+    trace?: never;
+  };
+  '/api/technician/me/location-mode': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Switch location update mode (WAITING, EN_ROUTE, ARRIVED) */
+    patch: operations['updateLocationMode'];
+    trace?: never;
+  };
+  '/api/admin/technicians/{id}/verification': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update technician verification status (PENDING, APPROVED, REJECTED, SUSPENDED) with audit log */
+    patch: operations['updateVerification'];
+    trace?: never;
+  };
+  '/api/admin/technicians/{id}/skills/{skillId}/verify': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Mark a technician's skill verified or unverified */
+    patch: operations['verifySkill'];
+    trace?: never;
+  };
+  '/api/admin/technicians/{id}/documents/{docId}/review': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Approve or reject a technician's private document */
+    patch: operations['reviewDocument'];
+    trace?: never;
+  };
   '/api/admin/catalog/translations/{labelId}/review': {
     parameters: {
       query?: never;
@@ -524,6 +835,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/technician/me/presence': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Return current presence state, location freshness, session expiry, and tracking intervals */
+    get: operations['getPresence'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/catalog/options': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Return active catalogue services and service areas for technician profile selection */
+    get: operations['catalogOptions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/technician/auth/csrf': {
     parameters: {
       query?: never;
@@ -567,6 +912,57 @@ export interface paths {
     };
     /** Return paginated active categories, services, and issues in the requested language */
     get: operations['getActiveCatalogue'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/technicians/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Inspect full technician verification profile, skills, areas, terms, and document metadata */
+    get: operations['getTechnician'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/technicians/{id}/documents/{docId}/download': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Download a private technician verification document (every access is audit logged) */
+    get: operations['downloadDocument'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/technicians/presence': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List technician presence statuses with explicit LIVE/DEGRADED/STALE freshness */
+    get: operations['listPresence'];
     put?: never;
     post?: never;
     delete?: never;
@@ -799,6 +1195,164 @@ export interface components {
       /** Format: date-time */
       createdAt?: string;
     };
+    AcceptTermsRequest: {
+      agreementVersion?: string;
+    };
+    TermsAcceptanceResponse: {
+      /** Format: uuid */
+      id?: string;
+      agreementVersion?: string;
+      placeholderAgreement?: boolean;
+      /** Format: date-time */
+      acceptedAt?: string;
+    };
+    CreateSupportTicketRequest: {
+      /** @enum {string} */
+      category:
+        | 'LOCATION_ISSUE'
+        | 'CUSTOMER_DISPUTE'
+        | 'PAYMENT_MISMATCH'
+        | 'SAFETY_CONCERN'
+        | 'AVAILABILITY_PROBLEM'
+        | 'OTHER';
+      description?: string;
+    };
+    SupportTicketResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** @enum {string} */
+      category?:
+        | 'LOCATION_ISSUE'
+        | 'CUSTOMER_DISPUTE'
+        | 'PAYMENT_MISMATCH'
+        | 'SAFETY_CONCERN'
+        | 'AVAILABILITY_PROBLEM'
+        | 'OTHER';
+      description?: string;
+      status?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    PresenceSessionView: {
+      /** Format: uuid */
+      technicianId?: string;
+      online?: boolean;
+      /** @enum {string} */
+      status?:
+        | 'OFFLINE'
+        | 'LOGIN_PENDING'
+        | 'WAITING_FOR_LOCATION'
+        | 'AVAILABLE'
+        | 'BUSY'
+        | 'PAUSED'
+        | 'LOCATION_STALE'
+        | 'SUSPENDED';
+      /** @enum {string} */
+      locationState?:
+        'LIVE' | 'DEGRADED' | 'STALE' | 'PERMISSION_DENIED' | 'GPS_UNAVAILABLE' | 'STOPPED';
+      locationSharingEnabled?: boolean;
+      /** @enum {string} */
+      locationMode?: 'WAITING' | 'EN_ROUTE' | 'ARRIVED';
+      /** Format: uuid */
+      sessionId?: string;
+      /** Format: date-time */
+      onlineSince?: string;
+      /** Format: date-time */
+      onlineUntil?: string;
+      /** Format: date-time */
+      lastSeenAt?: string;
+      /** Format: float */
+      latestAccuracyM?: number;
+      latestLocationSource?: string;
+      /** Format: date-time */
+      latestLocationAt?: string;
+      /** Format: int32 */
+      waitingIntervalSeconds?: number;
+      /** Format: int32 */
+      enRouteIntervalSeconds?: number;
+      /** Format: int32 */
+      staleThresholdSeconds?: number;
+      /** Format: int32 */
+      degradedAccuracyMeters?: number;
+      /** Format: int32 */
+      onlineSessionDurationMinutes?: number;
+    };
+    GoOnlineRequest: {
+      /** Format: double */
+      latitude: number;
+      /** Format: double */
+      longitude: number;
+      /** Format: float */
+      accuracyM: number;
+      /** Format: date-time */
+      recordedAt: string;
+      source?: string;
+    };
+    LocationUpdateRequest: {
+      /** Format: double */
+      latitude: number;
+      /** Format: double */
+      longitude: number;
+      /** Format: float */
+      accuracyM: number;
+      /** Format: date-time */
+      recordedAt: string;
+      source?: string;
+      /** Format: uuid */
+      requestContextId?: string;
+    };
+    LocationIngestionResultDto: {
+      accepted?: boolean;
+      snapshotStored?: boolean;
+      throttled?: boolean;
+      throttleReason?: string;
+      /** @enum {string} */
+      locationState?:
+        'LIVE' | 'DEGRADED' | 'STALE' | 'PERMISSION_DENIED' | 'GPS_UNAVAILABLE' | 'STOPPED';
+      /** @enum {string} */
+      presenceStatus?:
+        | 'OFFLINE'
+        | 'LOGIN_PENDING'
+        | 'WAITING_FOR_LOCATION'
+        | 'AVAILABLE'
+        | 'BUSY'
+        | 'PAUSED'
+        | 'LOCATION_STALE'
+        | 'SUSPENDED';
+      /** Format: date-time */
+      recordedAt?: string;
+      /** Format: date-time */
+      serverReceivedAt?: string;
+      /** Format: float */
+      accuracyM?: number;
+    };
+    LocationIssueRequest: {
+      /** @enum {string} */
+      locationState:
+        'LIVE' | 'DEGRADED' | 'STALE' | 'PERMISSION_DENIED' | 'GPS_UNAVAILABLE' | 'STOPPED';
+      detail?: string;
+    };
+    TechnicianDocumentResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** @enum {string} */
+      documentType?:
+        'GOVERNMENT_ID' | 'ADDRESS_PROOF' | 'SKILL_CERTIFICATE' | 'PROFILE_PHOTO' | 'OTHER';
+      originalFilename?: string;
+      contentType?: string;
+      /** Format: int64 */
+      sizeBytes?: number;
+      sha256Checksum?: string;
+      /** @enum {string} */
+      reviewStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
+      reviewNote?: string;
+      reviewedByName?: string;
+      /** Format: date-time */
+      reviewedAt?: string;
+      syntheticTestFile?: boolean;
+      /** Format: date-time */
+      uploadedAt?: string;
+    };
     TechnicianPrincipalResponse: {
       /** Format: uuid */
       id?: string;
@@ -811,6 +1365,84 @@ export interface components {
     TechnicianLoginRequest: {
       phoneE164?: string;
       password?: string;
+    };
+    CreateTechnicianAccountRequest: {
+      phoneE164?: string;
+      displayName?: string;
+      initialPassword?: string;
+      reason?: string;
+    };
+    TechnicianAreaResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      serviceAreaId?: string;
+      areaName?: string;
+      active?: boolean;
+      /** Format: int32 */
+      priority?: number;
+    };
+    TechnicianEligibilityDto: {
+      /** Format: uuid */
+      technicianId?: string;
+      /** @enum {string} */
+      verificationStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+      activeStatus?: boolean;
+      termsAccepted?: boolean;
+      acceptedAgreementVersion?: string;
+      requiredAgreementVersion?: string;
+      profileComplete?: boolean;
+      canGoOnline?: boolean;
+      blockingReasons?: string[];
+    };
+    TechnicianProfileResponse: {
+      /** Format: uuid */
+      userId?: string;
+      phoneE164?: string;
+      displayName?: string;
+      accountStatus?: string;
+      /** @enum {string} */
+      verificationStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+      activeStatus?: boolean;
+      /** Format: int32 */
+      experienceYears?: number;
+      bio?: string;
+      preferredLanguage?: string;
+      spokenLanguages?: string;
+      emergencyContactName?: string;
+      emergencyContactPhone?: string;
+      agreementVersion?: string;
+      /** Format: date-time */
+      agreementAcceptedAt?: string;
+      requiredAgreementVersion?: string;
+      agreementIsPlaceholder?: boolean;
+      verificationReason?: string;
+      verifiedByName?: string;
+      /** Format: date-time */
+      verifiedAt?: string;
+      /** Format: int32 */
+      profileCompletionPercent?: number;
+      eligibility?: components['schemas']['TechnicianEligibilityDto'];
+      skills?: components['schemas']['TechnicianSkillResponse'][];
+      serviceAreas?: components['schemas']['TechnicianAreaResponse'][];
+      documents?: components['schemas']['TechnicianDocumentResponse'][];
+      termsHistory?: components['schemas']['TermsAcceptanceResponse'][];
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: date-time */
+      updatedAt?: string;
+    };
+    TechnicianSkillResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      serviceId?: string;
+      serviceName?: string;
+      /** @enum {string} */
+      skillLevel?: 'APPRENTICE' | 'STANDARD' | 'SENIOR';
+      verified?: boolean;
+      /** Format: date-time */
+      verifiedAt?: string;
     };
     CreateWarrantyPolicyRequest: {
       /** Format: uuid */
@@ -864,6 +1496,83 @@ export interface components {
     };
     ApprovePolicyRequest: {
       approvalNote?: string;
+    };
+    CreateTrackingPresencePolicyRequest: {
+      /** Format: int32 */
+      waitingIntervalSeconds?: number;
+      /** Format: int32 */
+      enRouteIntervalSeconds?: number;
+      /** Format: int32 */
+      staleThresholdSeconds?: number;
+      /** Format: int32 */
+      degradedAccuracyMeters?: number;
+      /** Format: int32 */
+      maxAcceptableAccuracyMeters?: number;
+      /** Format: int32 */
+      maxTimestampAgeSeconds?: number;
+      /** Format: int32 */
+      maxFutureSkewSeconds?: number;
+      /** Format: int32 */
+      minUpdateIntervalSeconds?: number;
+      /** Format: int32 */
+      minMovementMeters?: number;
+      /** Format: int32 */
+      onlineSessionDurationMinutes?: number;
+      /** Format: int32 */
+      rawLocationRetentionDays?: number;
+      currentAgreementVersion?: string;
+      agreementIsPlaceholder?: boolean;
+      /** Format: date-time */
+      effectiveFrom: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      requiresSecondApprover?: boolean;
+      changeReason?: string;
+    };
+    TrackingPresencePolicyView: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: int32 */
+      version?: number;
+      trackingModel?: string;
+      /** Format: int32 */
+      waitingIntervalSeconds?: number;
+      /** Format: int32 */
+      enRouteIntervalSeconds?: number;
+      /** Format: int32 */
+      staleThresholdSeconds?: number;
+      /** Format: int32 */
+      degradedAccuracyMeters?: number;
+      /** Format: int32 */
+      maxAcceptableAccuracyMeters?: number;
+      /** Format: int32 */
+      maxTimestampAgeSeconds?: number;
+      /** Format: int32 */
+      maxFutureSkewSeconds?: number;
+      /** Format: int32 */
+      minUpdateIntervalSeconds?: number;
+      /** Format: int32 */
+      minMovementMeters?: number;
+      /** Format: int32 */
+      onlineSessionDurationMinutes?: number;
+      /** Format: int32 */
+      rawLocationRetentionDays?: number;
+      currentAgreementVersion?: string;
+      agreementIsPlaceholder?: boolean;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      /** @enum {string} */
+      approvalStatus?: 'APPROVED' | 'PENDING_SECOND_APPROVAL' | 'REJECTED';
+      requiresSecondApprover?: boolean;
+      approvedByName?: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      changeReason?: string;
+      changedByName?: string;
+      /** Format: date-time */
+      createdAt?: string;
     };
     CreateWeeklyRemittancePolicyRequest: {
       /** @enum {string} */
@@ -1291,6 +2000,49 @@ export interface components {
       password?: string;
       totpCode?: string;
     };
+    TechnicianAreaInput: {
+      /** Format: uuid */
+      serviceAreaId: string;
+      /** Format: int32 */
+      priority?: number;
+    };
+    TechnicianSkillInput: {
+      /** Format: uuid */
+      serviceId: string;
+      /** @enum {string} */
+      skillLevel: 'APPRENTICE' | 'STANDARD' | 'SENIOR';
+    };
+    UpdateTechnicianProfileRequest: {
+      displayName?: string;
+      /** Format: int32 */
+      experienceYears?: number;
+      bio?: string;
+      preferredLanguage?: string;
+      spokenLanguages?: string;
+      emergencyContactName?: string;
+      emergencyContactPhone?: string;
+      skills?: components['schemas']['TechnicianSkillInput'][];
+      serviceAreas?: components['schemas']['TechnicianAreaInput'][];
+    };
+    UpdateLocationModeRequest: {
+      /** @enum {string} */
+      locationMode: 'WAITING' | 'EN_ROUTE' | 'ARRIVED';
+    };
+    UpdateTechnicianVerificationRequest: {
+      /** @enum {string} */
+      verificationStatus: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+      activeStatus?: boolean;
+      reason?: string;
+    };
+    VerifySkillRequest: {
+      verified?: boolean;
+      reason?: string;
+    };
+    ReviewDocumentRequest: {
+      /** @enum {string} */
+      reviewStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+      reviewNote?: string;
+    };
     UpdateTranslationReviewRequest: {
       /** @enum {string} */
       reviewStatus: 'NEEDS_REVIEW' | 'REVIEWED';
@@ -1336,10 +2088,31 @@ export interface components {
       active?: boolean;
       changeReason?: string;
     };
+    AreaOptionDto: {
+      /** Format: uuid */
+      areaId?: string;
+      code?: string;
+      name?: string;
+      pincode?: string;
+      timezone?: string;
+    };
+    ServiceOptionDto: {
+      /** Format: uuid */
+      serviceId?: string;
+      /** Format: uuid */
+      categoryId?: string;
+      slug?: string;
+      nameEn?: string;
+      requiredSkill?: string;
+    };
+    TechnicianCatalogOptionsResponse: {
+      services?: components['schemas']['ServiceOptionDto'][];
+      areas?: components['schemas']['AreaOptionDto'][];
+    };
     CsrfToken: {
+      token?: string;
       headerName?: string;
       parameterName?: string;
-      token?: string;
     };
     CsrfTokenResponse: {
       headerName?: string;
@@ -1407,6 +2180,67 @@ export interface components {
       quotePolicy?: string;
       requiredSkill?: string;
       issues?: components['schemas']['BotIssueDto'][];
+    };
+    AdminTechnicianSummaryResponse: {
+      /** Format: uuid */
+      userId?: string;
+      phoneE164?: string;
+      displayName?: string;
+      accountStatus?: string;
+      /** @enum {string} */
+      verificationStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+      activeStatus?: boolean;
+      /** Format: int32 */
+      experienceYears?: number;
+      agreementVersion?: string;
+      termsAcceptedForCurrentVersion?: boolean;
+      /** Format: int32 */
+      skillCount?: number;
+      /** Format: int32 */
+      verifiedSkillCount?: number;
+      /** Format: int32 */
+      areaCount?: number;
+      /** Format: int32 */
+      documentCount?: number;
+      /** Format: int32 */
+      pendingDocumentCount?: number;
+      verifiedByName?: string;
+      /** Format: date-time */
+      verifiedAt?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    AdminTechnicianPresenceView: {
+      /** Format: uuid */
+      technicianId?: string;
+      online?: boolean;
+      /** @enum {string} */
+      status?:
+        | 'OFFLINE'
+        | 'LOGIN_PENDING'
+        | 'WAITING_FOR_LOCATION'
+        | 'AVAILABLE'
+        | 'BUSY'
+        | 'PAUSED'
+        | 'LOCATION_STALE'
+        | 'SUSPENDED';
+      /** @enum {string} */
+      locationState?:
+        'LIVE' | 'DEGRADED' | 'STALE' | 'PERMISSION_DENIED' | 'GPS_UNAVAILABLE' | 'STOPPED';
+      locationSharingEnabled?: boolean;
+      /** @enum {string} */
+      locationMode?: 'WAITING' | 'EN_ROUTE' | 'ARRIVED';
+      /** Format: date-time */
+      onlineSince?: string;
+      /** Format: date-time */
+      onlineUntil?: string;
+      /** Format: date-time */
+      lastSeenAt?: string;
+      /** Format: float */
+      latestAccuracyM?: number;
+      /** Format: date-time */
+      latestLocationAt?: string;
+      stale?: boolean;
     };
     AdminOverviewResponse: {
       phase?: string;
@@ -1582,6 +2416,276 @@ export interface operations {
       };
     };
   };
+  acceptTerms: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AcceptTermsRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TermsAcceptanceResponse'];
+        };
+      };
+    };
+  };
+  listSupportTickets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['SupportTicketResponse'][];
+        };
+      };
+    };
+  };
+  submitSupportTicket: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateSupportTicketRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['SupportTicketResponse'];
+        };
+      };
+    };
+  };
+  resume: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  pause: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  goOnline: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GoOnlineRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  renewSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  goOffline: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  reportLocation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LocationUpdateRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['LocationIngestionResultDto'];
+        };
+      };
+    };
+  };
+  reportLocationIssue: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LocationIssueRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  listOwnDocuments: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianDocumentResponse'][];
+        };
+      };
+    };
+  };
+  uploadDocument: {
+    parameters: {
+      query: {
+        documentType:
+          'GOVERNMENT_ID' | 'ADDRESS_PROOF' | 'SKILL_CERTIFICATE' | 'PROFILE_PHOTO' | 'OTHER';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'multipart/form-data': {
+          /** Format: binary */
+          file: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianDocumentResponse'];
+        };
+      };
+    };
+  };
   refresh: {
     parameters: {
       query?: never;
@@ -1644,6 +2748,52 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['TechnicianPrincipalResponse'];
+        };
+      };
+    };
+  };
+  listTechnicians: {
+    parameters: {
+      query?: {
+        status?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminTechnicianSummaryResponse'][];
+        };
+      };
+    };
+  };
+  createTechnician: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateTechnicianAccountRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianProfileResponse'];
         };
       };
     };
@@ -1740,6 +2890,76 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['VisitFeeConfigResponse'];
+        };
+      };
+    };
+  };
+  listTrackingPolicies: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TrackingPresencePolicyView'][];
+        };
+      };
+    };
+  };
+  createTrackingPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateTrackingPresencePolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TrackingPresencePolicyView'];
+        };
+      };
+    };
+  };
+  approveTrackingPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApproveOperationalPolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TrackingPresencePolicyView'];
         };
       };
     };
@@ -2302,6 +3522,154 @@ export interface operations {
       };
     };
   };
+  getOwnProfile: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianProfileResponse'];
+        };
+      };
+    };
+  };
+  updateOwnProfile: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateTechnicianProfileRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianProfileResponse'];
+        };
+      };
+    };
+  };
+  updateLocationMode: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateLocationModeRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  updateVerification: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateTechnicianVerificationRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianProfileResponse'];
+        };
+      };
+    };
+  };
+  verifySkill: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        skillId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VerifySkillRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianSkillResponse'];
+        };
+      };
+    };
+  };
+  reviewDocument: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        docId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewDocumentRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianDocumentResponse'];
+        };
+      };
+    };
+  };
   updateTranslationReview: {
     parameters: {
       query?: never;
@@ -2500,6 +3868,46 @@ export interface operations {
       };
     };
   };
+  getPresence: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  catalogOptions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianCatalogOptionsResponse'];
+        };
+      };
+    };
+  };
   csrf: {
     parameters: {
       query: {
@@ -2563,6 +3971,71 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['BotCataloguePageDto'];
+        };
+      };
+    };
+  };
+  getTechnician: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianProfileResponse'];
+        };
+      };
+    };
+  };
+  downloadDocument: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        docId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': string;
+        };
+      };
+    };
+  };
+  listPresence: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminTechnicianPresenceView'][];
         };
       };
     };

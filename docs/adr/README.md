@@ -13,3 +13,4 @@ Every significant architectural, security, data-modelling, or tooling decision i
 | [0005](0005-maven-and-vite-build-tooling.md) | Maven Wrapper (Java 21) and Independent Vite + React + TypeScript Frontends | Accepted |
 | [0006](0006-cookie-session-jwt-mfa-and-rbac-auth.md) | Channel-Isolated Cookie Auth, Admin TOTP MFA, Refresh Rotation, and Deny-by-Default RBAC | Accepted |
 | [0007](0007-versioned-config-and-catalogue-caching.md) | Append-Only Effective-Dated Configuration, Policy Resolution, and Catalogue Cache Invalidation | Accepted |
+| [0008](0008-technician-presence-location-and-private-storage.md) | Technician Presence State Machine, Browser GPS Ingestion & Private Document Storage | Accepted |

@@ -1,6 +1,7 @@
 package com.quickfix.catalogue.api;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,4 +19,8 @@ public interface CatalogueLookupService {
     Map<UUID, String> findCategoryEnglishNames(Collection<UUID> categoryIds);
 
     Map<UUID, String> findAreaNames(Collection<UUID> areaIds);
+
+    List<ServiceOptionDto> listActiveServices();
+
+    List<AreaOptionDto> listActiveAreas();
 }

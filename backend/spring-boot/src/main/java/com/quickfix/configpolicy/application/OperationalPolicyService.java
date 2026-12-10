@@ -10,16 +10,20 @@ import com.quickfix.configpolicy.api.DispatchPolicyView;
 import com.quickfix.configpolicy.api.DispatchWaveDto;
 import com.quickfix.configpolicy.api.OperationalApprovalStatus;
 import com.quickfix.configpolicy.api.OperationalPolicyLookupService;
+import com.quickfix.configpolicy.api.TrackingPresencePolicyView;
 import com.quickfix.configpolicy.api.WarrantyPolicyView;
 import com.quickfix.configpolicy.api.WeeklyRemittancePolicyView;
 import com.quickfix.configpolicy.domain.DispatchPolicyConfigEntity;
+import com.quickfix.configpolicy.domain.TrackingPresencePolicyConfigEntity;
 import com.quickfix.configpolicy.domain.WarrantyPolicyConfigEntity;
 import com.quickfix.configpolicy.domain.WeeklyRemittancePolicyConfigEntity;
 import com.quickfix.configpolicy.repository.DispatchPolicyConfigRepository;
+import com.quickfix.configpolicy.repository.TrackingPresencePolicyConfigRepository;
 import com.quickfix.configpolicy.repository.WarrantyPolicyConfigRepository;
 import com.quickfix.configpolicy.repository.WeeklyRemittancePolicyConfigRepository;
 import com.quickfix.configpolicy.web.dto.ApproveOperationalPolicyRequest;
 import com.quickfix.configpolicy.web.dto.CreateDispatchPolicyRequest;
+import com.quickfix.configpolicy.web.dto.CreateTrackingPresencePolicyRequest;
 import com.quickfix.configpolicy.web.dto.CreateWarrantyPolicyRequest;
 import com.quickfix.configpolicy.web.dto.CreateWeeklyRemittancePolicyRequest;
 import com.quickfix.identity.api.IdentityAdminSummaryService;
@@ -50,6 +54,7 @@ public class OperationalPolicyService implements OperationalPolicyLookupService 
     private final DispatchPolicyConfigRepository dispatchRepository;
     private final WarrantyPolicyConfigRepository warrantyRepository;
     private final WeeklyRemittancePolicyConfigRepository remittanceRepository;
+    private final TrackingPresencePolicyConfigRepository trackingPolicyRepository;
     private final CatalogueLookupService catalogueLookupService;
     private final IdentityAdminSummaryService identityAdminSummaryService;
     private final AuditService auditService;
@@ -60,6 +65,7 @@ public class OperationalPolicyService implements OperationalPolicyLookupService 
             DispatchPolicyConfigRepository dispatchRepository,
             WarrantyPolicyConfigRepository warrantyRepository,
             WeeklyRemittancePolicyConfigRepository remittanceRepository,
+            TrackingPresencePolicyConfigRepository trackingPolicyRepository,
             CatalogueLookupService catalogueLookupService,
             IdentityAdminSummaryService identityAdminSummaryService,
             AuditService auditService,
@@ -68,6 +74,7 @@ public class OperationalPolicyService implements OperationalPolicyLookupService 
         this.dispatchRepository = dispatchRepository;
         this.warrantyRepository = warrantyRepository;
         this.remittanceRepository = remittanceRepository;
+        this.trackingPolicyRepository = trackingPolicyRepository;
         this.catalogueLookupService = catalogueLookupService;
         this.identityAdminSummaryService = identityAdminSummaryService;
         this.auditService = auditService;
@@ -619,6 +626,182 @@ public class OperationalPolicyService implements OperationalPolicyLookupService 
                         resolveActorName(r.getChangedBy(), names),
                         r.getCreatedAt()))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<TrackingPresencePolicyView> listTrackingPresencePolicies() {
+        return mapTrackingViews(trackingPolicyRepository.findAllByOrderByEffectiveFromDescVersionDescCreatedAtDesc());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TrackingPresencePolicyView resolveTrackingPresencePolicy(Instant atTime) {
+        TrackingPresencePolicyConfigEntity resolved =
+                trackingPolicyRepository.findByApprovalStatus(OperationalApprovalStatus.APPROVED).stream()
+                        .filter(p -> isEffectiveAt(p.getEffectiveFrom(), p.getEffectiveTo(), atTime))
+                        .max(Comparator.comparing(TrackingPresencePolicyConfigEntity::getEffectiveFrom)
+                                .thenComparingInt(TrackingPresencePolicyConfigEntity::getVersion)
+                                .thenComparing(TrackingPresencePolicyConfigEntity::getCreatedAt))
+                        .orElseThrow(() -> new ApiException(
+                                HttpStatus.NOT_FOUND,
+                                "TRACKING_POLICY_NOT_FOUND",
+                                "No approved effective tracking and presence policy found at " + atTime));
+        return mapTrackingViews(List.of(resolved)).getFirst();
+    }
+
+    @Transactional
+    public TrackingPresencePolicyView createTrackingPresencePolicy(
+            CreateTrackingPresencePolicyRequest request, AuthenticatedPrincipal principal, String sourceIp) {
+        validateEffectiveWindow(request.effectiveFrom(), request.effectiveTo());
+        if (request.maxAcceptableAccuracyMeters() < request.degradedAccuracyMeters()) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "VALIDATION_FAILED",
+                    "maxAcceptableAccuracyMeters must be >= degradedAccuracyMeters");
+        }
+        List<TrackingPresencePolicyConfigEntity> existing =
+                trackingPolicyRepository.findAllByOrderByEffectiveFromDescVersionDescCreatedAtDesc();
+        TrackingPresencePolicyConfigEntity previous = existing.stream()
+                .max(Comparator.comparingInt(TrackingPresencePolicyConfigEntity::getVersion))
+                .orElse(null);
+        int nextVersion = previous == null ? 1 : previous.getVersion() + 1;
+
+        Instant now = Instant.now(clock);
+        OperationalApprovalStatus status = request.requiresSecondApprover()
+                ? OperationalApprovalStatus.PENDING_SECOND_APPROVAL
+                : OperationalApprovalStatus.APPROVED;
+        UUID approvedBy = status == OperationalApprovalStatus.APPROVED ? principal.userId() : null;
+        Instant approvedAt = status == OperationalApprovalStatus.APPROVED ? now : null;
+
+        TrackingPresencePolicyConfigEntity entity = new TrackingPresencePolicyConfigEntity(
+                UUID.randomUUID(),
+                nextVersion,
+                "PORTAL_ONLY",
+                request.waitingIntervalSeconds(),
+                request.enRouteIntervalSeconds(),
+                request.staleThresholdSeconds(),
+                request.degradedAccuracyMeters(),
+                request.maxAcceptableAccuracyMeters(),
+                request.maxTimestampAgeSeconds(),
+                request.maxFutureSkewSeconds(),
+                request.minUpdateIntervalSeconds(),
+                request.minMovementMeters(),
+                request.onlineSessionDurationMinutes(),
+                request.rawLocationRetentionDays(),
+                request.currentAgreementVersion().trim(),
+                request.agreementIsPlaceholder(),
+                request.effectiveFrom(),
+                request.effectiveTo(),
+                status,
+                request.requiresSecondApprover(),
+                approvedBy,
+                approvedAt,
+                request.changeReason().trim(),
+                principal.userId(),
+                now);
+        trackingPolicyRepository.save(entity);
+
+        auditService.record(new AuditEventCommand(
+                principal.userId(),
+                principal.role().name(),
+                "TRACKING_POLICY_VERSION_CREATED",
+                "TRACKING_PRESENCE_POLICY",
+                entity.getId().toString(),
+                previous == null ? null : trackingSnapshot(previous),
+                trackingSnapshot(entity),
+                request.changeReason().trim(),
+                sourceIp,
+                principal.sessionId()));
+
+        return mapTrackingViews(List.of(entity)).getFirst();
+    }
+
+    @Transactional
+    public TrackingPresencePolicyView approveTrackingPresencePolicy(
+            UUID policyId, ApproveOperationalPolicyRequest request, AuthenticatedPrincipal principal, String sourceIp) {
+        TrackingPresencePolicyConfigEntity entity = trackingPolicyRepository
+                .findById(policyId)
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.NOT_FOUND, "TRACKING_POLICY_NOT_FOUND", "Tracking policy not found"));
+        ensurePendingAndDistinctApprover(entity.getApprovalStatus(), entity.getChangedBy(), principal.userId());
+
+        Map<String, Object> before = trackingSnapshot(entity);
+        entity.approve(principal.userId(), Instant.now(clock));
+        trackingPolicyRepository.save(entity);
+
+        auditService.record(new AuditEventCommand(
+                principal.userId(),
+                principal.role().name(),
+                "TRACKING_POLICY_APPROVED",
+                "TRACKING_PRESENCE_POLICY",
+                entity.getId().toString(),
+                before,
+                trackingSnapshot(entity),
+                request.approvalNote().trim(),
+                sourceIp,
+                principal.sessionId()));
+
+        return mapTrackingViews(List.of(entity)).getFirst();
+    }
+
+    private List<TrackingPresencePolicyView> mapTrackingViews(List<TrackingPresencePolicyConfigEntity> rows) {
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        Set<UUID> actorIds = new HashSet<>();
+        rows.forEach(r -> {
+            if (r.getChangedBy() != null) {
+                actorIds.add(r.getChangedBy());
+            }
+            if (r.getApprovedBy() != null) {
+                actorIds.add(r.getApprovedBy());
+            }
+        });
+        Map<UUID, String> names = identityAdminSummaryService.findDisplayNamesByIds(actorIds);
+        return rows.stream()
+                .map(r -> new TrackingPresencePolicyView(
+                        r.getId(),
+                        r.getVersion(),
+                        r.getTrackingModel(),
+                        r.getWaitingIntervalSeconds(),
+                        r.getEnRouteIntervalSeconds(),
+                        r.getStaleThresholdSeconds(),
+                        r.getDegradedAccuracyMeters(),
+                        r.getMaxAcceptableAccuracyMeters(),
+                        r.getMaxTimestampAgeSeconds(),
+                        r.getMaxFutureSkewSeconds(),
+                        r.getMinUpdateIntervalSeconds(),
+                        r.getMinMovementMeters(),
+                        r.getOnlineSessionDurationMinutes(),
+                        r.getRawLocationRetentionDays(),
+                        r.getCurrentAgreementVersion(),
+                        r.isAgreementIsPlaceholder(),
+                        r.getEffectiveFrom(),
+                        r.getEffectiveTo(),
+                        r.getApprovalStatus(),
+                        r.isRequiresSecondApprover(),
+                        r.getApprovedBy() == null ? null : resolveActorName(r.getApprovedBy(), names),
+                        r.getApprovedAt(),
+                        r.getChangeReason(),
+                        resolveActorName(r.getChangedBy(), names),
+                        r.getCreatedAt()))
+                .toList();
+    }
+
+    private Map<String, Object> trackingSnapshot(TrackingPresencePolicyConfigEntity e) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("version", e.getVersion());
+        map.put("trackingModel", e.getTrackingModel());
+        map.put("waitingIntervalSeconds", e.getWaitingIntervalSeconds());
+        map.put("enRouteIntervalSeconds", e.getEnRouteIntervalSeconds());
+        map.put("staleThresholdSeconds", e.getStaleThresholdSeconds());
+        map.put("onlineSessionDurationMinutes", e.getOnlineSessionDurationMinutes());
+        map.put("rawLocationRetentionDays", e.getRawLocationRetentionDays());
+        map.put("currentAgreementVersion", e.getCurrentAgreementVersion());
+        map.put("effectiveFrom", e.getEffectiveFrom().toString());
+        map.put("effectiveTo", e.getEffectiveTo() != null ? e.getEffectiveTo().toString() : null);
+        map.put("approvalStatus", e.getApprovalStatus().name());
+        return map;
     }
 
     private String resolveActorName(UUID actorId, Map<UUID, String> names) {
