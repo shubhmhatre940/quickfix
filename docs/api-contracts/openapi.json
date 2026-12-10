@@ -22,14 +22,29 @@
     "name" : "Admin Audit",
     "description" : "Immutable audit trail endpoints restricted to Super Admin"
   }, {
+    "name" : "Admin Technician Presence",
+    "description" : "Authorised operational view of technician presence and GPS freshness"
+  }, {
+    "name" : "Admin Service Catalogue",
+    "description" : "Dynamic service categories, services, issues, labels, and areas"
+  }, {
+    "name" : "Admin Technician Verification",
+    "description" : "Technician onboarding, verification status workflow, skill approval, and audited document access"
+  }, {
+    "name" : "Technician Profile & Onboarding",
+    "description" : "Technician profile, skills, service areas, terms acceptance, private documents, and support"
+  }, {
+    "name" : "Technician Live Location Ingestion",
+    "description" : "Authenticated browser GPS ingestion, validation, throttling, and permission-issue reporting"
+  }, {
+    "name" : "Technician Presence",
+    "description" : "Online/offline presence state machine, session renewal, and tracking mode control"
+  }, {
     "name" : "Admin Authentication",
     "description" : "Admin login (password + TOTP MFA), refresh rotation, CSRF, and MFA setup"
   }, {
     "name" : "Admin Operational Policies",
     "description" : "Effective-dated dispatch waves, operating hours, warranty, and weekly remittance policies"
-  }, {
-    "name" : "Admin Service Catalogue",
-    "description" : "Dynamic service categories, services, issues, labels, and areas"
   }, {
     "name" : "Public Bot Catalogue",
     "description" : "Short-lived cached active service catalogue for WhatsApp bot menus"
@@ -76,6 +91,347 @@
         },
         "security" : [ {
           "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/technician/me/terms/accept" : {
+      "post" : {
+        "tags" : [ "Technician Profile & Onboarding" ],
+        "summary" : "Record technician acceptance of the current versioned platform agreement",
+        "operationId" : "acceptTerms",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AcceptTermsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TermsAcceptanceResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/technician/me/support" : {
+      "get" : {
+        "tags" : [ "Technician Profile & Onboarding" ],
+        "summary" : "List support issues reported by the signed-in technician",
+        "operationId" : "listSupportTickets",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SupportTicketResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "Technician Profile & Onboarding" ],
+        "summary" : "Report a location, safety, dispute, or availability issue",
+        "operationId" : "submitSupportTicket",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSupportTicketRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportTicketResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/technician/me/resume" : {
+      "post" : {
+        "tags" : [ "Technician Presence" ],
+        "summary" : "Resume AVAILABLE status from PAUSED or LOCATION_STALE while session is active",
+        "operationId" : "resume",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PresenceSessionView"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/technician/me/pause" : {
+      "post" : {
+        "tags" : [ "Technician Presence" ],
+        "summary" : "Pause availability while remaining signed in",
+        "operationId" : "pause",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PresenceSessionView"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/technician/me/online" : {
+      "post" : {
+        "tags" : [ "Technician Presence" ],
+        "summary" : "Go online after verifying approval, accepted terms, and an initial valid GPS fix",
+        "operationId" : "goOnline",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GoOnlineRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PresenceSessionView"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/technician/me/online/renew" : {
+      "post" : {
+        "tags" : [ "Technician Presence" ],
+        "summary" : "Renew the active online session expiry window",
+        "operationId" : "renewSession",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PresenceSessionView"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/technician/me/offline" : {
+      "post" : {
+        "tags" : [ "Technician Presence" ],
+        "summary" : "Go offline immediately and stop accepting location updates for this session",
+        "operationId" : "goOffline",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PresenceSessionView"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/technician/me/location" : {
+      "post" : {
+        "tags" : [ "Technician Live Location Ingestion" ],
+        "summary" : "Ingest an authenticated technician GPS fix with accuracy, timestamp, and throttle checks",
+        "operationId" : "reportLocation",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LocationUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LocationIngestionResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/technician/me/location/status" : {
+      "post" : {
+        "tags" : [ "Technician Live Location Ingestion" ],
+        "summary" : "Report browser PERMISSION_DENIED or GPS_UNAVAILABLE status",
+        "operationId" : "reportLocationIssue",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LocationIssueRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PresenceSessionView"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/technician/me/documents" : {
+      "get" : {
+        "tags" : [ "Technician Profile & Onboarding" ],
+        "summary" : "List the signed-in technician's uploaded document references and review statuses",
+        "operationId" : "listOwnDocuments",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TechnicianDocumentResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "Technician Profile & Onboarding" ],
+        "summary" : "Upload an identity or skill verification document to private object storage",
+        "operationId" : "uploadDocument",
+        "parameters" : [ {
+          "name" : "documentType",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "GOVERNMENT_ID", "ADDRESS_PROOF", "SKILL_CERTIFICATE", "PROFILE_PHOTO", "OTHER" ]
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TechnicianDocumentResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
         } ]
       }
     },
@@ -156,6 +512,70 @@
             }
           }
         }
+      }
+    },
+    "/api/admin/technicians" : {
+      "get" : {
+        "tags" : [ "Admin Technician Verification" ],
+        "summary" : "List technicians with verification status, skills, areas, and document counts",
+        "operationId" : "listTechnicians",
+        "parameters" : [ {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "APPROVED", "REJECTED", "SUSPENDED" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminTechnicianSummaryResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "Admin Technician Verification" ],
+        "summary" : "Provision a new technician login account and PENDING verification profile",
+        "operationId" : "createTechnician",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateTechnicianAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TechnicianProfileResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
       }
     },
     "/api/admin/config/warranty-policies" : {
@@ -285,6 +705,102 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/VisitFeeConfigResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/config/tracking-policies" : {
+      "get" : {
+        "tags" : [ "Admin Operational Policies" ],
+        "summary" : "List effective-dated tracking, staleness, session expiry, and retention policy versions",
+        "operationId" : "listTrackingPolicies",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TrackingPresencePolicyView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "Admin Operational Policies" ],
+        "summary" : "Create a new effective-dated tracking and presence policy version",
+        "operationId" : "createTrackingPolicy",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateTrackingPresencePolicyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrackingPresencePolicyView"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/config/tracking-policies/{id}/approve" : {
+      "post" : {
+        "tags" : [ "Admin Operational Policies" ],
+        "summary" : "Approve a tracking policy awaiting second Super Admin approval",
+        "operationId" : "approveTrackingPolicy",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApproveOperationalPolicyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrackingPresencePolicyView"
                 }
               }
             }
@@ -1045,6 +1561,229 @@
         }
       }
     },
+    "/api/technician/me/profile" : {
+      "get" : {
+        "tags" : [ "Technician Profile & Onboarding" ],
+        "summary" : "Return the signed-in technician profile, skills, areas, documents, terms, and eligibility",
+        "operationId" : "getOwnProfile",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TechnicianProfileResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      },
+      "patch" : {
+        "tags" : [ "Technician Profile & Onboarding" ],
+        "summary" : "Update permitted technician profile details, skills, and operating service areas",
+        "operationId" : "updateOwnProfile",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateTechnicianProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TechnicianProfileResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/technician/me/location-mode" : {
+      "patch" : {
+        "tags" : [ "Technician Presence" ],
+        "summary" : "Switch location update mode (WAITING, EN_ROUTE, ARRIVED)",
+        "operationId" : "updateLocationMode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateLocationModeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PresenceSessionView"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/technicians/{id}/verification" : {
+      "patch" : {
+        "tags" : [ "Admin Technician Verification" ],
+        "summary" : "Update technician verification status (PENDING, APPROVED, REJECTED, SUSPENDED) with audit log",
+        "operationId" : "updateVerification",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateTechnicianVerificationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TechnicianProfileResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/technicians/{id}/skills/{skillId}/verify" : {
+      "patch" : {
+        "tags" : [ "Admin Technician Verification" ],
+        "summary" : "Mark a technician's skill verified or unverified",
+        "operationId" : "verifySkill",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "skillId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VerifySkillRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TechnicianSkillResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/technicians/{id}/documents/{docId}/review" : {
+      "patch" : {
+        "tags" : [ "Admin Technician Verification" ],
+        "summary" : "Approve or reject a technician's private document",
+        "operationId" : "reviewDocument",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "docId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewDocumentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TechnicianDocumentResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
     "/api/admin/catalog/translations/{labelId}/review" : {
       "patch" : {
         "tags" : [ "Admin Service Catalogue" ],
@@ -1344,6 +2083,50 @@
         } ]
       }
     },
+    "/api/technician/me/presence" : {
+      "get" : {
+        "tags" : [ "Technician Presence" ],
+        "summary" : "Return current presence state, location freshness, session expiry, and tracking intervals",
+        "operationId" : "getPresence",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PresenceSessionView"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/technician/catalog/options" : {
+      "get" : {
+        "tags" : [ "Technician Profile & Onboarding" ],
+        "summary" : "Return active catalogue services and service areas for technician profile selection",
+        "operationId" : "catalogOptions",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TechnicianCatalogOptionsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
     "/api/technician/auth/csrf" : {
       "get" : {
         "tags" : [ "Technician Authentication" ],
@@ -1442,6 +2225,102 @@
             }
           }
         }
+      }
+    },
+    "/api/admin/technicians/{id}" : {
+      "get" : {
+        "tags" : [ "Admin Technician Verification" ],
+        "summary" : "Inspect full technician verification profile, skills, areas, terms, and document metadata",
+        "operationId" : "getTechnician",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TechnicianProfileResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/technicians/{id}/documents/{docId}/download" : {
+      "get" : {
+        "tags" : [ "Admin Technician Verification" ],
+        "summary" : "Download a private technician verification document (every access is audit logged)",
+        "operationId" : "downloadDocument",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "docId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/technicians/presence" : {
+      "get" : {
+        "tags" : [ "Admin Technician Presence" ],
+        "summary" : "List technician presence statuses with explicit LIVE/DEGRADED/STALE freshness",
+        "operationId" : "listPresence",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminTechnicianPresenceView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
       }
     },
     "/api/admin/support/status" : {
@@ -1886,6 +2765,304 @@
           }
         }
       },
+      "AcceptTermsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "agreementVersion" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          }
+        }
+      },
+      "TermsAcceptanceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "agreementVersion" : {
+            "type" : "string"
+          },
+          "placeholderAgreement" : {
+            "type" : "boolean"
+          },
+          "acceptedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CreateSupportTicketRequest" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "string",
+            "enum" : [ "LOCATION_ISSUE", "CUSTOMER_DISPUTE", "PAYMENT_MISMATCH", "SAFETY_CONCERN", "AVAILABILITY_PROBLEM", "OTHER" ]
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 5
+          }
+        },
+        "required" : [ "category" ]
+      },
+      "SupportTicketResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "LOCATION_ISSUE", "CUSTOMER_DISPUTE", "PAYMENT_MISMATCH", "SAFETY_CONCERN", "AVAILABILITY_PROBLEM", "OTHER" ]
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PresenceSessionView" : {
+        "type" : "object",
+        "properties" : {
+          "technicianId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "online" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OFFLINE", "LOGIN_PENDING", "WAITING_FOR_LOCATION", "AVAILABLE", "BUSY", "PAUSED", "LOCATION_STALE", "SUSPENDED" ]
+          },
+          "locationState" : {
+            "type" : "string",
+            "enum" : [ "LIVE", "DEGRADED", "STALE", "PERMISSION_DENIED", "GPS_UNAVAILABLE", "STOPPED" ]
+          },
+          "locationSharingEnabled" : {
+            "type" : "boolean"
+          },
+          "locationMode" : {
+            "type" : "string",
+            "enum" : [ "WAITING", "EN_ROUTE", "ARRIVED" ]
+          },
+          "sessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "onlineSince" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "onlineUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lastSeenAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "latestAccuracyM" : {
+            "type" : "number",
+            "format" : "float"
+          },
+          "latestLocationSource" : {
+            "type" : "string"
+          },
+          "latestLocationAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "waitingIntervalSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "enRouteIntervalSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "staleThresholdSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "degradedAccuracyMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "onlineSessionDurationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "GoOnlineRequest" : {
+        "type" : "object",
+        "properties" : {
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "accuracyM" : {
+            "type" : "number",
+            "format" : "float"
+          },
+          "recordedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "source" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "accuracyM", "latitude", "longitude", "recordedAt" ]
+      },
+      "LocationUpdateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "accuracyM" : {
+            "type" : "number",
+            "format" : "float"
+          },
+          "recordedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "source" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0
+          },
+          "requestContextId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "accuracyM", "latitude", "longitude", "recordedAt" ]
+      },
+      "LocationIngestionResultDto" : {
+        "type" : "object",
+        "properties" : {
+          "accepted" : {
+            "type" : "boolean"
+          },
+          "snapshotStored" : {
+            "type" : "boolean"
+          },
+          "throttled" : {
+            "type" : "boolean"
+          },
+          "throttleReason" : {
+            "type" : "string"
+          },
+          "locationState" : {
+            "type" : "string",
+            "enum" : [ "LIVE", "DEGRADED", "STALE", "PERMISSION_DENIED", "GPS_UNAVAILABLE", "STOPPED" ]
+          },
+          "presenceStatus" : {
+            "type" : "string",
+            "enum" : [ "OFFLINE", "LOGIN_PENDING", "WAITING_FOR_LOCATION", "AVAILABLE", "BUSY", "PAUSED", "LOCATION_STALE", "SUSPENDED" ]
+          },
+          "recordedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "serverReceivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "accuracyM" : {
+            "type" : "number",
+            "format" : "float"
+          }
+        }
+      },
+      "LocationIssueRequest" : {
+        "type" : "object",
+        "properties" : {
+          "locationState" : {
+            "type" : "string",
+            "enum" : [ "LIVE", "DEGRADED", "STALE", "PERMISSION_DENIED", "GPS_UNAVAILABLE", "STOPPED" ]
+          },
+          "detail" : {
+            "type" : "string",
+            "maxLength" : 250,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "locationState" ]
+      },
+      "TechnicianDocumentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "documentType" : {
+            "type" : "string",
+            "enum" : [ "GOVERNMENT_ID", "ADDRESS_PROOF", "SKILL_CERTIFICATE", "PROFILE_PHOTO", "OTHER" ]
+          },
+          "originalFilename" : {
+            "type" : "string"
+          },
+          "contentType" : {
+            "type" : "string"
+          },
+          "sizeBytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sha256Checksum" : {
+            "type" : "string"
+          },
+          "reviewStatus" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "APPROVED", "REJECTED" ]
+          },
+          "reviewNote" : {
+            "type" : "string"
+          },
+          "reviewedByName" : {
+            "type" : "string"
+          },
+          "reviewedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "syntheticTestFile" : {
+            "type" : "boolean"
+          },
+          "uploadedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "TechnicianPrincipalResponse" : {
         "type" : "object",
         "properties" : {
@@ -1920,6 +3097,224 @@
             "type" : "string",
             "maxLength" : 128,
             "minLength" : 8
+          }
+        }
+      },
+      "CreateTechnicianAccountRequest" : {
+        "type" : "object",
+        "properties" : {
+          "phoneE164" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^\\+[1-9]\\d{7,14}$"
+          },
+          "displayName" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 2
+          },
+          "initialPassword" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 8
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        }
+      },
+      "TechnicianAreaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serviceAreaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "areaName" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "priority" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "TechnicianEligibilityDto" : {
+        "type" : "object",
+        "properties" : {
+          "technicianId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "verificationStatus" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "APPROVED", "REJECTED", "SUSPENDED" ]
+          },
+          "activeStatus" : {
+            "type" : "boolean"
+          },
+          "termsAccepted" : {
+            "type" : "boolean"
+          },
+          "acceptedAgreementVersion" : {
+            "type" : "string"
+          },
+          "requiredAgreementVersion" : {
+            "type" : "string"
+          },
+          "profileComplete" : {
+            "type" : "boolean"
+          },
+          "canGoOnline" : {
+            "type" : "boolean"
+          },
+          "blockingReasons" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "TechnicianProfileResponse" : {
+        "type" : "object",
+        "properties" : {
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "phoneE164" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "accountStatus" : {
+            "type" : "string"
+          },
+          "verificationStatus" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "APPROVED", "REJECTED", "SUSPENDED" ]
+          },
+          "activeStatus" : {
+            "type" : "boolean"
+          },
+          "experienceYears" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "bio" : {
+            "type" : "string"
+          },
+          "preferredLanguage" : {
+            "type" : "string"
+          },
+          "spokenLanguages" : {
+            "type" : "string"
+          },
+          "emergencyContactName" : {
+            "type" : "string"
+          },
+          "emergencyContactPhone" : {
+            "type" : "string"
+          },
+          "agreementVersion" : {
+            "type" : "string"
+          },
+          "agreementAcceptedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requiredAgreementVersion" : {
+            "type" : "string"
+          },
+          "agreementIsPlaceholder" : {
+            "type" : "boolean"
+          },
+          "verificationReason" : {
+            "type" : "string"
+          },
+          "verifiedByName" : {
+            "type" : "string"
+          },
+          "verifiedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "profileCompletionPercent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "eligibility" : {
+            "$ref" : "#/components/schemas/TechnicianEligibilityDto"
+          },
+          "skills" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TechnicianSkillResponse"
+            }
+          },
+          "serviceAreas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TechnicianAreaResponse"
+            }
+          },
+          "documents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TechnicianDocumentResponse"
+            }
+          },
+          "termsHistory" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TermsAcceptanceResponse"
+            }
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "TechnicianSkillResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "skillLevel" : {
+            "type" : "string",
+            "enum" : [ "APPRENTICE", "STANDARD", "SENIOR" ]
+          },
+          "verified" : {
+            "type" : "boolean"
+          },
+          "verifiedAt" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -2060,6 +3455,200 @@
             "type" : "string",
             "maxLength" : 500,
             "minLength" : 3
+          }
+        }
+      },
+      "CreateTrackingPresencePolicyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "waitingIntervalSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 300,
+            "minimum" : 5
+          },
+          "enRouteIntervalSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 120,
+            "minimum" : 3
+          },
+          "staleThresholdSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 600,
+            "minimum" : 15
+          },
+          "degradedAccuracyMeters" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 10
+          },
+          "maxAcceptableAccuracyMeters" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 5000,
+            "minimum" : 10
+          },
+          "maxTimestampAgeSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 900,
+            "minimum" : 10
+          },
+          "maxFutureSkewSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 120,
+            "minimum" : 0
+          },
+          "minUpdateIntervalSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1
+          },
+          "minMovementMeters" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 500,
+            "minimum" : 0
+          },
+          "onlineSessionDurationMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 720,
+            "minimum" : 15
+          },
+          "rawLocationRetentionDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 1
+          },
+          "currentAgreementVersion" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "agreementIsPlaceholder" : {
+            "type" : "boolean"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requiresSecondApprover" : {
+            "type" : "boolean"
+          },
+          "changeReason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "effectiveFrom" ]
+      },
+      "TrackingPresencePolicyView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "trackingModel" : {
+            "type" : "string"
+          },
+          "waitingIntervalSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "enRouteIntervalSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "staleThresholdSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "degradedAccuracyMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxAcceptableAccuracyMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxTimestampAgeSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxFutureSkewSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minUpdateIntervalSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minMovementMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "onlineSessionDurationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rawLocationRetentionDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "currentAgreementVersion" : {
+            "type" : "string"
+          },
+          "agreementIsPlaceholder" : {
+            "type" : "boolean"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "approvalStatus" : {
+            "type" : "string",
+            "enum" : [ "APPROVED", "PENDING_SECOND_APPROVAL", "REJECTED" ]
+          },
+          "requiresSecondApprover" : {
+            "type" : "boolean"
+          },
+          "approvedByName" : {
+            "type" : "string"
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "changeReason" : {
+            "type" : "string"
+          },
+          "changedByName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -3171,6 +4760,143 @@
           }
         }
       },
+      "TechnicianAreaInput" : {
+        "type" : "object",
+        "properties" : {
+          "serviceAreaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "priority" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          }
+        },
+        "required" : [ "serviceAreaId" ]
+      },
+      "TechnicianSkillInput" : {
+        "type" : "object",
+        "properties" : {
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "skillLevel" : {
+            "type" : "string",
+            "enum" : [ "APPRENTICE", "STANDARD", "SENIOR" ]
+          }
+        },
+        "required" : [ "serviceId", "skillLevel" ]
+      },
+      "UpdateTechnicianProfileRequest" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 2
+          },
+          "experienceYears" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 0
+          },
+          "bio" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "preferredLanguage" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^(en|hi|mr)$"
+          },
+          "spokenLanguages" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "emergencyContactName" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "emergencyContactPhone" : {
+            "type" : "string",
+            "pattern" : "^$|^\\+[1-9]\\d{7,14}$"
+          },
+          "skills" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TechnicianSkillInput"
+            }
+          },
+          "serviceAreas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TechnicianAreaInput"
+            }
+          }
+        }
+      },
+      "UpdateLocationModeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "locationMode" : {
+            "type" : "string",
+            "enum" : [ "WAITING", "EN_ROUTE", "ARRIVED" ]
+          }
+        },
+        "required" : [ "locationMode" ]
+      },
+      "UpdateTechnicianVerificationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "verificationStatus" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "APPROVED", "REJECTED", "SUSPENDED" ]
+          },
+          "activeStatus" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "verificationStatus" ]
+      },
+      "VerifySkillRequest" : {
+        "type" : "object",
+        "properties" : {
+          "verified" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        }
+      },
+      "ReviewDocumentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reviewStatus" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "APPROVED", "REJECTED" ]
+          },
+          "reviewNote" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "reviewStatus" ]
+      },
       "UpdateTranslationReviewRequest" : {
         "type" : "object",
         "properties" : {
@@ -3332,16 +5058,76 @@
           }
         }
       },
+      "AreaOptionDto" : {
+        "type" : "object",
+        "properties" : {
+          "areaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "pincode" : {
+            "type" : "string"
+          },
+          "timezone" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ServiceOptionDto" : {
+        "type" : "object",
+        "properties" : {
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "nameEn" : {
+            "type" : "string"
+          },
+          "requiredSkill" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TechnicianCatalogOptionsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "services" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ServiceOptionDto"
+            }
+          },
+          "areas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AreaOptionDto"
+            }
+          }
+        }
+      },
       "CsrfToken" : {
         "type" : "object",
         "properties" : {
+          "token" : {
+            "type" : "string"
+          },
           "headerName" : {
             "type" : "string"
           },
           "parameterName" : {
-            "type" : "string"
-          },
-          "token" : {
             "type" : "string"
           }
         }
@@ -3518,6 +5304,122 @@
             "items" : {
               "$ref" : "#/components/schemas/BotIssueDto"
             }
+          }
+        }
+      },
+      "AdminTechnicianSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "phoneE164" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "accountStatus" : {
+            "type" : "string"
+          },
+          "verificationStatus" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "APPROVED", "REJECTED", "SUSPENDED" ]
+          },
+          "activeStatus" : {
+            "type" : "boolean"
+          },
+          "experienceYears" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "agreementVersion" : {
+            "type" : "string"
+          },
+          "termsAcceptedForCurrentVersion" : {
+            "type" : "boolean"
+          },
+          "skillCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "verifiedSkillCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "areaCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "documentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pendingDocumentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "verifiedByName" : {
+            "type" : "string"
+          },
+          "verifiedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "AdminTechnicianPresenceView" : {
+        "type" : "object",
+        "properties" : {
+          "technicianId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "online" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OFFLINE", "LOGIN_PENDING", "WAITING_FOR_LOCATION", "AVAILABLE", "BUSY", "PAUSED", "LOCATION_STALE", "SUSPENDED" ]
+          },
+          "locationState" : {
+            "type" : "string",
+            "enum" : [ "LIVE", "DEGRADED", "STALE", "PERMISSION_DENIED", "GPS_UNAVAILABLE", "STOPPED" ]
+          },
+          "locationSharingEnabled" : {
+            "type" : "boolean"
+          },
+          "locationMode" : {
+            "type" : "string",
+            "enum" : [ "WAITING", "EN_ROUTE", "ARRIVED" ]
+          },
+          "onlineSince" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "onlineUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lastSeenAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "latestAccuracyM" : {
+            "type" : "number",
+            "format" : "float"
+          },
+          "latestLocationAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "stale" : {
+            "type" : "boolean"
           }
         }
       },
