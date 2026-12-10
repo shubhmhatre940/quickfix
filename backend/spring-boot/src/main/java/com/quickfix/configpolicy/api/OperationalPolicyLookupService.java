@@ -10,4 +10,6 @@ public interface OperationalPolicyLookupService {
     WarrantyPolicyView resolveWarrantyPolicy(UUID serviceId, Instant atTime);
 
     WeeklyRemittancePolicyView resolveWeeklyRemittancePolicy(Instant atTime);
+
+    TrackingPresencePolicyView resolveTrackingPresencePolicy(Instant atTime);
 }

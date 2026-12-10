@@ -24,6 +24,10 @@ spring:
     password: ${FLYWAY_PASSWORD:${DB_APP_PASSWORD}}
     validate-on-migrate: true
     out-of-order: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 server:
   port: ${SERVER_PORT:8080}
@@ -74,3 +78,13 @@ quickfix:
     admin-dashboard-origin: ${CORS_ADMIN_DASHBOARD_ORIGIN}
     technician-portal-origin: ${CORS_TECHNICIAN_PORTAL_ORIGIN}
     customer-tracking-origin: ${CORS_CUSTOMER_TRACKING_ORIGIN}
+  storage:
+    local-root: ${STORAGE_LOCAL_ROOT:./local-storage/private}
+    max-file-size-bytes: ${STORAGE_MAX_FILE_SIZE_BYTES:5242880}
+  location-rate-limit:
+    max-requests: ${LOCATION_RATE_LIMIT_MAX_REQUESTS:20}
+    window-seconds: ${LOCATION_RATE_LIMIT_WINDOW_SECONDS:60}
+  scheduling:
+    enabled: ${QUICKFIX_SCHEDULING_ENABLED:true}
+    stale-check-ms: ${QUICKFIX_STALE_CHECK_MS:10000}
+    retention-check-ms: ${QUICKFIX_RETENTION_CHECK_MS:3600000}

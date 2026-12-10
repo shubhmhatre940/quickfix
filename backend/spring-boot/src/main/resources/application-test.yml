@@ -30,6 +30,14 @@ quickfix:
     admin-dashboard-origin: http://localhost:5174
     technician-portal-origin: http://localhost:5173
     customer-tracking-origin: http://localhost:5175
+  storage:
+    local-root: ${java.io.tmpdir}/quickfix-test-private-storage
+    max-file-size-bytes: 5242880
+  location-rate-limit:
+    max-requests: 15
+    window-seconds: 60
+  scheduling:
+    enabled: false
 
 logging:
   level:

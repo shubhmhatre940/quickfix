@@ -1,11 +1,13 @@
 package com.quickfix.configpolicy.web;
 
 import com.quickfix.configpolicy.api.DispatchPolicyView;
+import com.quickfix.configpolicy.api.TrackingPresencePolicyView;
 import com.quickfix.configpolicy.api.WarrantyPolicyView;
 import com.quickfix.configpolicy.api.WeeklyRemittancePolicyView;
 import com.quickfix.configpolicy.application.OperationalPolicyService;
 import com.quickfix.configpolicy.web.dto.ApproveOperationalPolicyRequest;
 import com.quickfix.configpolicy.web.dto.CreateDispatchPolicyRequest;
+import com.quickfix.configpolicy.web.dto.CreateTrackingPresencePolicyRequest;
 import com.quickfix.configpolicy.web.dto.CreateWarrantyPolicyRequest;
 import com.quickfix.configpolicy.web.dto.CreateWeeklyRemittancePolicyRequest;
 import com.quickfix.shared.security.AuthenticatedPrincipal;
@@ -126,6 +128,35 @@ public class AdminConfigPolicyController {
             @AuthenticationPrincipal AuthenticatedPrincipal principal,
             HttpServletRequest httpRequest) {
         return operationalPolicyService.approveWeeklyRemittancePolicy(id, request, principal, resolveIp(httpRequest));
+    }
+
+    @GetMapping("/tracking-policies")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','OPERATIONS_ADMIN','FINANCE_ADMIN','SUPPORT_AGENT','READ_ONLY_ANALYST')")
+    @Operation(summary = "List effective-dated tracking, staleness, session expiry, and retention policy versions")
+    public List<TrackingPresencePolicyView> listTrackingPolicies() {
+        return operationalPolicyService.listTrackingPresencePolicies();
+    }
+
+    @PostMapping("/tracking-policies")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @Operation(summary = "Create a new effective-dated tracking and presence policy version")
+    public TrackingPresencePolicyView createTrackingPolicy(
+            @Valid @RequestBody CreateTrackingPresencePolicyRequest request,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal,
+            HttpServletRequest httpRequest) {
+        return operationalPolicyService.createTrackingPresencePolicy(request, principal, resolveIp(httpRequest));
+    }
+
+    @PostMapping("/tracking-policies/{id}/approve")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @Operation(summary = "Approve a tracking policy awaiting second Super Admin approval")
+    public TrackingPresencePolicyView approveTrackingPolicy(
+            @PathVariable UUID id,
+            @Valid @RequestBody ApproveOperationalPolicyRequest request,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal,
+            HttpServletRequest httpRequest) {
+        return operationalPolicyService.approveTrackingPresencePolicy(id, request, principal, resolveIp(httpRequest));
     }
 
     private String resolveIp(HttpServletRequest request) {
