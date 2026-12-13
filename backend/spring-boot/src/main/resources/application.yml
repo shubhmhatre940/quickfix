@@ -88,3 +88,17 @@ quickfix:
     enabled: ${QUICKFIX_SCHEDULING_ENABLED:true}
     stale-check-ms: ${QUICKFIX_STALE_CHECK_MS:10000}
     retention-check-ms: ${QUICKFIX_RETENTION_CHECK_MS:3600000}
+  whatsapp:
+    templates:
+      default-language: ${WHATSAPP_DEFAULT_LANGUAGE:en}
+      booking-confirmed: ${WHATSAPP_TPL_BOOKING_CONFIRMED:booking_confirmed}
+      booking-scheduled-reminder: ${WHATSAPP_TPL_BOOKING_SCHEDULED_REMINDER:booking_scheduled_reminder}
+      technician-offer-alert: ${WHATSAPP_TPL_TECHNICIAN_OFFER_ALERT:technician_offer_alert}
+      technician-assigned-tracking: ${WHATSAPP_TPL_TECHNICIAN_ASSIGNED_TRACKING:technician_assigned_tracking}
+      arrival-otp-verification: ${WHATSAPP_TPL_ARRIVAL_OTP_VERIFICATION:arrival_otp_verification}
+      quote-approval-request: ${WHATSAPP_TPL_QUOTE_APPROVAL_REQUEST:quote_approval_request}
+      job-completion-confirmation: ${WHATSAPP_TPL_JOB_COMPLETION_CONFIRMATION:job_completion_confirmation}
+      payment-confirmation-request: ${WHATSAPP_TPL_PAYMENT_CONFIRMATION_REQUEST:payment_confirmation_request}
+      booking-followup-reminder: ${WHATSAPP_TPL_BOOKING_FOLLOWUP_REMINDER:booking_followup_reminder}
+      weekly-commission-statement: ${WHATSAPP_TPL_WEEKLY_COMMISSION_STATEMENT:weekly_commission_statement}
+      weekly-commission-reminder: ${WHATSAPP_TPL_WEEKLY_COMMISSION_REMINDER:weekly_commission_reminder}
