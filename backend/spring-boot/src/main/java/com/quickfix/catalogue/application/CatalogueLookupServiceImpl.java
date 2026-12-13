@@ -161,6 +161,16 @@ public class CatalogueLookupServiceImpl implements CatalogueLookupService {
                 .toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<AreaOptionDto> findNearestActiveArea(double latitude, double longitude, double maxMeters) {
+        return areaRepository
+                .findNearestActiveAreaId(latitude, longitude, maxMeters)
+                .flatMap(areaRepository::findById)
+                .filter(ServiceAreaEntity::isActive)
+                .map(a -> new AreaOptionDto(a.getId(), a.getCode(), a.getName(), a.getPincode(), a.getTimezone()));
+    }
+
     private Set<UUID> sanitize(Collection<UUID> ids) {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptySet();

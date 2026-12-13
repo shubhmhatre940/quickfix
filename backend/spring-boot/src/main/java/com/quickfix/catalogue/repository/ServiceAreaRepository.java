@@ -28,6 +28,16 @@ public interface ServiceAreaRepository extends JpaRepository<ServiceAreaEntity, 
             nativeQuery = true)
     List<AreaCentroidProjection> findAllCentroids();
 
+    @Query(
+            value = "SELECT id FROM service_areas "
+                    + "WHERE active = TRUE AND centroid IS NOT NULL "
+                    + "AND ST_DWithin(centroid, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, :maxMeters) "
+                    + "ORDER BY ST_Distance(centroid, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography) ASC "
+                    + "LIMIT 1",
+            nativeQuery = true)
+    Optional<UUID> findNearestActiveAreaId(
+            @Param("lat") double latitude, @Param("lng") double longitude, @Param("maxMeters") double maxMeters);
+
     interface AreaCentroidProjection {
         UUID getId();
 
