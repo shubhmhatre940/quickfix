@@ -18,6 +18,10 @@ public record OutboundWhatsAppPayload(
 
     public record InteractiveOption(String id, String title, String description) {}
 
+    public String kindName() {
+        return kind != null ? kind.name() : "TEXT";
+    }
+
     public static OutboundWhatsAppPayload text(String bodyText, String languageCode) {
         return new OutboundWhatsAppPayload(
                 OutboxMessageKind.TEXT, bodyText, null, null, List.of(), null, languageCode, List.of());
