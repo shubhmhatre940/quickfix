@@ -79,8 +79,8 @@ controller (DTOs, Bean Validation, RBAC, OpenAPI)
 
 | Module | Core Responsibility | Primary Tables |
 | --- | --- | --- |
-| `identity` | Auth, admin MFA, RBAC, sessions | `users`, `customers`, `technician_credentials` |
-| `whatsapp` | Meta webhooks, idempotency, EN/HI/MR bot state, off-hours scheduling, outbox | `conversations`, `webhook_events` |
+| `identity` | Auth, admin MFA, RBAC, sessions, and WhatsApp sender role resolution from registered phone numbers (`customers` + `users`) | `users`, `customers`, `technician_credentials` |
+| `whatsapp` | Meta Cloud API `GET`/`POST /api/webhooks/whatsapp` (verify token + `X-Hub-Signature-256` + rate limit), persist-before-process idempotent `webhook_events`, explicit EN/HI/MR conversation state machine with timeouts/cancel/restart/off-hours scheduling, dynamic reply-button/paginated-list menus (`WhatsAppMenuLimitsProperties`), 24h-window transactional outbox with retries & delivery status tracking, `WhatsAppTemplateResolver`, and `MetaCloudWhatsAppProvider` / `FakeWhatsAppProvider` + local simulator | `conversations`, `webhook_events`, `whatsapp_outbox_messages` |
 | `catalogue` | Dynamic categories (seeded: Electrician, Plumber, Carpenter), sub-services, 48 issue types, EN/HI/MR labels (`translation_review_status`), service areas (Azad Nagar `400053`), short-lived cached active bot read API invalidated on every admin write | `service_categories`, `services`, `service_issue_types`, `localised_labels`, `service_areas` |
 | `pricing` | Append-only effective-dated visit fees (integer paise, test placeholders), 5-scope commission rules (seeded `12%`, dynamic bounds `5%`–`25%`), 4-actor cancellation policies (disabled by default), optional second-approver workflow, and `CommercialPolicyResolver` for booking snapshots | `service_fee_configs`, `commission_rules`, `cancellation_policies` |
 | `configpolicy` | Append-only effective-dated dense-urban dispatch waves & IST operating hours, workmanship warranty terms (placeholder), weekly remittance cycle policies (placeholder), and tracking/presence policies (intervals, staleness, session expiry, retention, agreement version) with audit diffs and second-approver gate | `dispatch_policy_configs`, `warranty_policy_configs`, `weekly_remittance_policy_configs`, `tracking_presence_policy_configs` |
@@ -88,7 +88,7 @@ controller (DTOs, Bean Validation, RBAC, OpenAPI)
 | `presence` | Server-validated presence state machine (Appendix A.1) & location states (A.2), eligibility gating (`APPROVED` + `ACTIVE` + accepted terms + initial GPS fix), renewable online sessions (`120 min` seeded), scheduled stale detection (`45s` seeded) & session expiry sweep, and immediate suspension listener | `technician_presence` |
 | `tracking` | Authenticated, rate-limited browser GPS ingestion (`POST /api/technician/me/location`), coordinate/accuracy/timestamp/skew validation, duplicate & tiny-movement throttling, PostGIS `GEOGRAPHY(POINT, 4326)` append-only snapshots with GiST + latest indexes, offline rejection (`409`), and scheduled raw-snapshot retention purge | `technician_location_snapshots` |
 | `dispatch` | Operating-hours gate, PostGIS eligibility, dense-urban waves (`0–1`, `1–2`, `2–3`, max `5 km`, `15s`), atomic acceptance | `dispatch_rounds`, `technician_offers` |
-| `booking` | Requests, scheduled next-opening bookings, addresses, job lifecycle, arrival OTP | `customer_addresses`, `service_requests`, `jobs` |
+| `booking` | Customer addresses (PostGIS point + manual address), `service_requests` (`CREATED` -> `CANCELLED` pre-assignment in Phase 4) with immutable integer-paise visiting fee / commission / cancellation snapshots via `CommercialPolicyResolver`, private booking media storage (`service_request_media`), and off-hours operating check via `OperationalPolicyLookupService` | `customer_addresses`, `service_requests`, `service_request_media`, `jobs` *(Phase 5+)* |
 | `quotation` | Versioned quotes & immutable commission snapshots | `quotes`, `quote_items` |
 | `directpayment` | Cash/UPI dual confirmation, UTR-only UPI proof & mismatch disputes | `customer_payment_records` |
 | `commissionledger` | Paise-exact labour-only commission accruals & audited adjustments | `commission_ledger_entries` |
@@ -218,9 +218,9 @@ flowchart LR
 Per `FD-15`, `FD-16`, and [`docs/go-live-blockers.md`](go-live-blockers.md):
 
 - **WhatsApp Cloud API development path**:
-  - Use the **Meta Cloud API test phone number** and **allowlisted recipient list** during development.
-  - Expose the local backend webhook endpoint to Meta through an **HTTPS development tunnel** (preserving Meta webhook signature verification).
-  - Supply **all Meta tokens, secrets, and IDs exclusively via environment variables** (never committed or hardcoded).
+  - Use the **Meta Cloud API test phone number** and **allowlisted recipient list** during development, or `WHATSAPP_PROVIDER_MODE=fake` with `FakeWhatsAppProvider` + local-only admin simulator (`/api/admin/whatsapp/simulator/*`) for offline testing.
+  - Expose `GET`/`POST /api/webhooks/whatsapp` through an **HTTPS development tunnel** (preserving constant-time `WHATSAPP_WEBHOOK_VERIFY_TOKEN` and HMAC-SHA256 `X-Hub-Signature-256` verification via `WHATSAPP_APP_SECRET`).
+  - Supply **all Meta tokens, secrets, and IDs exclusively via environment variables** (failing fast on startup in `staging`/`production` or `meta` mode; never committed or logged). See [`docs/whatsapp-setup.md`](whatsapp-setup.md), [`docs/whatsapp-templates.md`](whatsapp-templates.md), and [`docs/adr/0009-whatsapp-webhook-outbox-and-conversation-engine.md`](adr/0009-whatsapp-webhook-outbox-and-conversation-engine.md).
 - **Mandatory `TEST MODE` / `PLACEHOLDER` labelling**:
   - Company bank account & official UPI ID (`GB-01`), production domain (`GB-02`), CA/lawyer-reviewed legal agreements (`GB-03`), and Meta Business verification (`GB-04`) are currently **`NOT YET AVAILABLE`**.
   - Until each blocker is formally resolved in [`docs/go-live-blockers.md`](go-live-blockers.md):
