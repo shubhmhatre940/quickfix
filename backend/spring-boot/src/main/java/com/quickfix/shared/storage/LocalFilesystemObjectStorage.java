@@ -24,11 +24,15 @@ public class LocalFilesystemObjectStorage implements PrivateObjectStorage {
     private static final Set<String> ALLOWED_CONTENT_TYPES =
             Set.of("image/jpeg", "image/png", "image/webp", "application/pdf");
 
+    private static final Set<String> BOOKING_MEDIA_VIDEO_TYPES = Set.of("video/mp4", "video/3gpp");
+
     private static final Map<String, String> EXTENSIONS = Map.of(
             "image/jpeg", ".jpg",
             "image/png", ".png",
             "image/webp", ".webp",
-            "application/pdf", ".pdf");
+            "application/pdf", ".pdf",
+            "video/mp4", ".mp4",
+            "video/3gpp", ".3gp");
 
     private final Path rootPath;
     private final long maxFileSizeBytes;
@@ -43,11 +47,14 @@ public class LocalFilesystemObjectStorage implements PrivateObjectStorage {
         if (namespace == null || !namespace.matches("^[a-z0-9-]+$")) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_STORAGE_NAMESPACE", "Invalid storage namespace");
         }
-        if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase())) {
+        String normalizedType = contentType == null ? "" : contentType.toLowerCase();
+        boolean allowed = ALLOWED_CONTENT_TYPES.contains(normalizedType)
+                || ("booking-media".equals(namespace) && BOOKING_MEDIA_VIDEO_TYPES.contains(normalizedType));
+        if (!allowed) {
             throw new ApiException(
                     HttpStatus.BAD_REQUEST,
                     "UNSUPPORTED_FILE_TYPE",
-                    "Only JPEG, PNG, WEBP, and PDF files are permitted");
+                    "Unsupported file content type for namespace " + namespace);
         }
         if (content == null || content.length == 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "EMPTY_FILE", "Uploaded file must not be empty");
@@ -58,7 +65,6 @@ public class LocalFilesystemObjectStorage implements PrivateObjectStorage {
                     "FILE_TOO_LARGE",
                     "Uploaded file exceeds maximum allowed size of " + (maxFileSizeBytes / (1024 * 1024)) + " MB");
         }
-        String normalizedType = contentType.toLowerCase();
         if (!matchesMagicBytes(normalizedType, content)) {
             throw new ApiException(
                     HttpStatus.BAD_REQUEST,
@@ -141,6 +147,11 @@ public class LocalFilesystemObjectStorage implements PrivateObjectStorage {
                     && data[2] == 'D'
                     && data[3] == 'F'
                     && data[4] == '-';
+            case "video/mp4", "video/3gpp" -> data.length >= 12
+                    && data[4] == 'f'
+                    && data[5] == 't'
+                    && data[6] == 'y'
+                    && data[7] == 'p';
             default -> false;
         };
     }

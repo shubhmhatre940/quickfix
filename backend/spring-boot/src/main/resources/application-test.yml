@@ -36,8 +36,20 @@ quickfix:
   location-rate-limit:
     max-requests: 15
     window-seconds: 60
+  webhook-rate-limit:
+    max-requests: 120
+    window-seconds: 60
   scheduling:
     enabled: false
+  whatsapp:
+    provider-mode: fake
+    api-base-url: https://graph.facebook.com/v21.0
+    phone-number-id: test-phone-number-id
+    business-account-id: test-waba-id
+    access-token: ""
+    app-secret: test-whatsapp-app-secret-for-hmac-256
+    webhook-verify-token: test-whatsapp-verify-token-32-chars
+    async-processing: false
 
 logging:
   level:

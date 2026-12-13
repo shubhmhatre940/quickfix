@@ -14,3 +14,4 @@ Every significant architectural, security, data-modelling, or tooling decision i
 | [0006](0006-cookie-session-jwt-mfa-and-rbac-auth.md) | Channel-Isolated Cookie Auth, Admin TOTP MFA, Refresh Rotation, and Deny-by-Default RBAC | Accepted |
 | [0007](0007-versioned-config-and-catalogue-caching.md) | Append-Only Effective-Dated Configuration, Policy Resolution, and Catalogue Cache Invalidation | Accepted |
 | [0008](0008-technician-presence-location-and-private-storage.md) | Technician Presence State Machine, Browser GPS Ingestion & Private Document Storage | Accepted |
+| [0009](0009-whatsapp-webhook-outbox-and-conversation-engine.md) | WhatsApp Webhook Security, Idempotent Async Pipeline, Transactional Outbox & Conversation Engine | Accepted |

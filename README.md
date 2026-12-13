@@ -66,6 +66,8 @@ quickfix/
 │   ├── adr/                             # Architecture Decision Records
 │   ├── api-contracts/                   # Exported OpenAPI specs for TS type generation
 │   ├── field-testing.md                 # Manual Android/iOS HTTPS browser GPS field-test checklist
+│   ├── whatsapp-setup.md                # Meta Cloud API sandbox, tunnel & local simulator guide
+│   ├── whatsapp-templates.md            # Meta UTILITY templates in EN/HI/MR with env overrides
 │   └── phases/                          # Phase execution plans (phase-1.md .. phase-9.md)
 ├── infrastructure/
 │   ├── docker/                          # Dockerfiles & local Docker Compose (Phase 1+)
@@ -81,7 +83,7 @@ quickfix/
 
 ## Current Status
 
-> **Phase 3 Complete — Technician Portal, Presence & Browser GPS Tracking**: Implemented Flyway V3 (`technicians`, `technician_skills`, `technician_service_areas`, `technician_presence`, `technician_location_snapshots` with PostGIS `GEOGRAPHY(POINT, 4326)` GiST + latest indexes, `technician_terms_acceptances`, `technician_documents`, `tracking_presence_policy_configs`, `technician_support_tickets`) + repeatable Phase 3 local/test seed (`database/seed/R__phase3_seed_data.sql`), backend `technician`, `presence`, `tracking`, tracking-policy `configpolicy` extension, and `PrivateObjectStorage` (magic-byte validated local filesystem dev adapter with `ADMIN_DOCUMENT_ACCESSED` audit logging), mobile-first **Technician Portal** (`frontend/technician-portal`) with EN/HI/MR i18n (zero `localStorage` tokens), optional installable PWA shell, explicit-click `navigator.geolocation.watchPosition` (`30s` waiting / `10s` en route), persistent `LOCATION SHARING ON` banner, offline retry without claiming `LIVE`, immediate `clearWatch` on `GO OFFLINE`, Admin Dashboard `/technicians` verification & audited document review screen, and manual field-testing guide (`docs/field-testing.md`). WhatsApp bot, dispatch, and payments begin in Phases 4–7.
+> **Phase 4 Complete — WhatsApp Customer Journey (Booking Capture)**: Implemented Flyway V4 (`customers`, `customer_addresses` with PostGIS `GEOGRAPHY(POINT, 4326)` + GiST index, `service_requests` with immutable integer-paise commercial & cancellation snapshots, `service_request_media`, `webhook_events`, `conversations`, `whatsapp_outbox_messages`), public CSRF-exempt `GET`/`POST /api/webhooks/whatsapp` protected by verify token, constant-time HMAC-SHA256 `X-Hub-Signature-256`, and `WebhookRateLimiter` (all other unmapped routes remain deny-by-default), fail-fast Meta env validation in non-local profiles (while permitting `WHATSAPP_PROVIDER_MODE=fake` in local/test), persist-before-process idempotency & out-of-order tolerance, phone-based sender role resolution, dynamic reply-button/paginated-list menus (`WhatsAppMenuLimitsProperties`), EN/HI/MR message bundles, explicit conversation state machine with timeouts/cancel/restart/off-hours scheduling (`FD-02`), transactional outbox with 24h window enforcement (`WhatsAppTemplateResolver`), `MetaCloudWhatsAppProvider` + `FakeWhatsAppProvider` + local-only simulator, and booking creation (`CREATED`) & pre-assignment cancellation (`CANCELLED`). Dispatch & live customer tracking begin in Phase 5.
 
 ## Prerequisites
 

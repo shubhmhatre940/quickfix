@@ -23,4 +23,6 @@ public interface CatalogueLookupService {
     List<ServiceOptionDto> listActiveServices();
 
     List<AreaOptionDto> listActiveAreas();
+
+    Optional<AreaOptionDto> findNearestActiveArea(double latitude, double longitude, double maxMeters);
 }

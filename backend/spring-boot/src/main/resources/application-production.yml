@@ -16,6 +16,8 @@ quickfix:
     cookie-same-site: Strict
   auth:
     dev-seed-enabled: false
+  whatsapp:
+    provider-mode: meta
 
 logging:
   level:
