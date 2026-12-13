@@ -19,6 +19,8 @@ quickfix:
     dev-seed-admin-totp-secret: ${QUICKFIX_DEV_SEED_ADMIN_TOTP_SECRET:}
     dev-seed-tech-phone: ${QUICKFIX_DEV_SEED_TECH_PHONE:}
     dev-seed-tech-password: ${QUICKFIX_DEV_SEED_TECH_PASSWORD:}
+  whatsapp:
+    provider-mode: ${WHATSAPP_PROVIDER_MODE:fake}
 
 logging:
   level:

@@ -60,7 +60,9 @@ public class SecurityConfig {
 
         http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .csrf(csrf -> csrf.csrfTokenRepository(csrfRepository).csrfTokenRequestHandler(csrfHandler))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/webhooks/whatsapp")
+                        .csrfTokenRepository(csrfRepository)
+                        .csrfTokenRequestHandler(csrfHandler))
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(restSecurityExceptionHandler)
                         .accessDeniedHandler(restSecurityExceptionHandler))
@@ -77,6 +79,10 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health", "/actuator/health/**")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/public/runtime-status", "/api/public/catalog/active")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/webhooks/whatsapp")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/webhooks/whatsapp")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/admin/auth/csrf", "/api/technician/auth/csrf")
                         .permitAll()

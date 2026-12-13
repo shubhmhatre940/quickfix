@@ -84,11 +84,34 @@ quickfix:
   location-rate-limit:
     max-requests: ${LOCATION_RATE_LIMIT_MAX_REQUESTS:20}
     window-seconds: ${LOCATION_RATE_LIMIT_WINDOW_SECONDS:60}
+  webhook-rate-limit:
+    max-requests: ${WHATSAPP_WEBHOOK_RATE_LIMIT_MAX_REQUESTS:60}
+    window-seconds: ${WHATSAPP_WEBHOOK_RATE_LIMIT_WINDOW_SECONDS:60}
   scheduling:
     enabled: ${QUICKFIX_SCHEDULING_ENABLED:true}
     stale-check-ms: ${QUICKFIX_STALE_CHECK_MS:10000}
     retention-check-ms: ${QUICKFIX_RETENTION_CHECK_MS:3600000}
   whatsapp:
+    provider-mode: ${WHATSAPP_PROVIDER_MODE:meta}
+    api-base-url: ${WHATSAPP_API_BASE_URL:https://graph.facebook.com/v21.0}
+    phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+    business-account-id: ${WHATSAPP_BUSINESS_ACCOUNT_ID:}
+    access-token: ${WHATSAPP_ACCESS_TOKEN:}
+    app-secret: ${WHATSAPP_APP_SECRET:}
+    webhook-verify-token: ${WHATSAPP_WEBHOOK_VERIFY_TOKEN:}
+    async-processing: ${WHATSAPP_ASYNC_PROCESSING:true}
+    outbox-poll-ms: ${WHATSAPP_OUTBOX_POLL_MS:5000}
+    menu-limits:
+      max-reply-buttons: 3
+      max-list-rows-per-message: 10
+      max-button-title-length: 20
+      max-list-row-title-length: 24
+      max-list-row-description-length: 72
+      customer-service-window-hours: 24
+      conversation-timeout-minutes: 30
+      max-media-items-per-request: 4
+      outbox-max-attempts: 5
+      outbox-base-backoff-seconds: 10
     templates:
       default-language: ${WHATSAPP_DEFAULT_LANGUAGE:en}
       booking-confirmed: ${WHATSAPP_TPL_BOOKING_CONFIRMED:booking_confirmed}
