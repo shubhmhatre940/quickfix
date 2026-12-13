@@ -1,0 +1,449 @@
+package com.quickfix.integration;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.quickfix.identity.domain.AccountStatus;
+import com.quickfix.identity.domain.UserEntity;
+import com.quickfix.identity.repository.UserRepository;
+import com.quickfix.shared.security.QuickFixRole;
+import com.quickfix.shared.security.WebhookRateLimiter;
+import com.quickfix.whatsapp.application.FakeWhatsAppProvider;
+import com.quickfix.whatsapp.application.WhatsAppConfigProperties;
+import com.quickfix.whatsapp.domain.MetaSignatureVerifier;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+
+@AutoConfigureMockMvc
+class Phase4WhatsAppBookingIT extends PostgresPostgisTestBase {
+
+    private static final String CUSTOMER_DIGITS = "919800004001";
+    private static final String CUSTOMER_E164 = "+" + CUSTOMER_DIGITS;
+
+    private final MockMvc mockMvc;
+    private final ObjectMapper objectMapper;
+    private final WhatsAppConfigProperties whatsAppConfig;
+    private final FakeWhatsAppProvider fakeProvider;
+    private final WebhookRateLimiter webhookRateLimiter;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    Phase4WhatsAppBookingIT(
+            MockMvc mockMvc,
+            ObjectMapper objectMapper,
+            WhatsAppConfigProperties whatsAppConfig,
+            FakeWhatsAppProvider fakeProvider,
+            WebhookRateLimiter webhookRateLimiter,
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            JdbcTemplate jdbcTemplate) {
+        this.mockMvc = mockMvc;
+        this.objectMapper = objectMapper;
+        this.whatsAppConfig = whatsAppConfig;
+        this.fakeProvider = fakeProvider;
+        this.webhookRateLimiter = webhookRateLimiter;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    @BeforeEach
+    void setUp() {
+        cleanPhase4State();
+    }
+
+    @AfterEach
+    void tearDown() {
+        cleanPhase4State();
+    }
+
+    private void cleanPhase4State() {
+        fakeProvider.clear();
+        webhookRateLimiter.resetAll();
+        jdbcTemplate.execute("DELETE FROM whatsapp_outbox_messages");
+        jdbcTemplate.execute("DELETE FROM webhook_events");
+        jdbcTemplate.execute("DELETE FROM conversations");
+        jdbcTemplate.execute("DELETE FROM service_request_media");
+        jdbcTemplate.execute("DELETE FROM service_requests");
+        jdbcTemplate.execute("DELETE FROM customer_addresses");
+        jdbcTemplate.execute("DELETE FROM customers");
+        jdbcTemplate.execute("DELETE FROM audit_logs");
+        userRepository.deleteAll();
+    }
+
+    @Test
+    void enforcesWebhookVerificationSignatureSecurityAndKeepsOtherRoutesDenied() throws Exception {
+        // GET verification rejects invalid verify token
+        mockMvc.perform(get("/api/webhooks/whatsapp")
+                        .param("hub.mode", "subscribe")
+                        .param("hub.verify_token", "wrong-token")
+                        .param("hub.challenge", "challenge-123"))
+                .andExpect(status().isForbidden());
+
+        // GET verification echoes hub.challenge when token matches WHATSAPP_WEBHOOK_VERIFY_TOKEN
+        mockMvc.perform(get("/api/webhooks/whatsapp")
+                        .param("hub.mode", "subscribe")
+                        .param("hub.verify_token", whatsAppConfig.webhookVerifyToken())
+                        .param("hub.challenge", "challenge-123"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("challenge-123"));
+
+        // POST rejects missing or invalid X-Hub-Signature-256 (even though CSRF is exempted on webhook route)
+        byte[] sampleBody = buildTextWebhook(
+                "wamid.sig.1", CUSTOMER_DIGITS, "Hi", Instant.now().getEpochSecond());
+        mockMvc.perform(post("/api/webhooks/whatsapp")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(sampleBody))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_WEBHOOK_SIGNATURE"));
+
+        mockMvc.perform(post("/api/webhooks/whatsapp")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("X-Hub-Signature-256", "sha256=" + "0".repeat(64))
+                        .content(sampleBody))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_WEBHOOK_SIGNATURE"));
+
+        // Other unauthenticated routes MUST remain blocked (deny-by-default)
+        mockMvc.perform(get("/api/admin/overview")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/technician/me")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/unmapped-secret-endpoint")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void completesEndToEndJourneyFromHiToCreatedBookingDeliveryStatusAndCancellation() throws Exception {
+        long ts = Instant.now().getEpochSecond();
+
+        // 1. Hi -> language selection buttons
+        postSignedWebhook(buildTextWebhook("wamid.e2e.1", CUSTOMER_DIGITS, "Hi", ts++));
+        FakeWhatsAppProvider.CapturedOutboundMessage langPrompt = lastSentTo(CUSTOMER_E164);
+        assertThat(langPrompt.payload().kindName()).isEqualTo("REPLY_BUTTONS");
+        assertThat(langPrompt.payload().bodyText()).contains("[TEST MODE]");
+
+        // 2. Choose English -> seeded 3 active categories as REPLY_BUTTONS
+        postSignedWebhook(buildButtonWebhook("wamid.e2e.2", CUSTOMER_DIGITS, "lang_en", "English", ts++));
+        FakeWhatsAppProvider.CapturedOutboundMessage catPrompt = lastSentTo(CUSTOMER_E164);
+        assertThat(catPrompt.payload().kindName()).isEqualTo("REPLY_BUTTONS");
+        String electricianId = catPrompt.payload().options().stream()
+                .filter(o -> o.title().toLowerCase().contains("electrician"))
+                .findFirst()
+                .orElseThrow()
+                .id();
+
+        // 3. Pick Electrician -> seeded 5 sub-services as LIST
+        postSignedWebhook(buildButtonWebhook("wamid.e2e.3", CUSTOMER_DIGITS, electricianId, "Electrician", ts++));
+        FakeWhatsAppProvider.CapturedOutboundMessage svcPrompt = lastSentTo(CUSTOMER_E164);
+        assertThat(svcPrompt.payload().kindName()).isEqualTo("LIST");
+        String fanSvcId = svcPrompt.payload().options().stream()
+                .filter(o -> o.title().toLowerCase().contains("fan"))
+                .findFirst()
+                .orElseThrow()
+                .id();
+
+        // 4. Pick Fan repair -> issue list
+        postSignedWebhook(buildListWebhook("wamid.e2e.4", CUSTOMER_DIGITS, fanSvcId, "Fan repair", ts++));
+        FakeWhatsAppProvider.CapturedOutboundMessage issuePrompt = lastSentTo(CUSTOMER_E164);
+        assertThat(issuePrompt.payload().kindName()).isEqualTo("LIST");
+        String firstIssueId = issuePrompt.payload().options().get(0).id();
+
+        // 5. Pick issue -> description -> send description -> media step
+        postSignedWebhook(buildListWebhook("wamid.e2e.5", CUSTOMER_DIGITS, firstIssueId, "Fan not working", ts++));
+        postSignedWebhook(buildTextWebhook("wamid.e2e.6", CUSTOMER_DIGITS, "Hall ceiling fan is dead", ts++));
+
+        // 6. Upload optional synthetic photo (stored in private storage) -> Continue
+        postSignedWebhook(buildImageWebhook("wamid.e2e.7", CUSTOMER_DIGITS, "meta-img-001", "image/png", ts++));
+        assertThat(lastSentTo(CUSTOMER_E164).payload().bodyText()).contains("1/4");
+        postSignedWebhook(buildButtonWebhook("wamid.e2e.8", CUSTOMER_DIGITS, "btn_continue", "Continue", ts++));
+
+        // 7. Share WhatsApp location pin in Azad Nagar, Andheri West 400053
+        postSignedWebhook(buildLocationWebhook(
+                "wamid.e2e.9", CUSTOMER_DIGITS, 19.1297, 72.8330, "Azad Nagar", "Andheri West 400053", ts++));
+
+        // If test runs outside configured 09:00-21:00 IST operating hours, accept next-opening slot first
+        FakeWhatsAppProvider.CapturedOutboundMessage afterLoc = lastSentTo(CUSTOMER_E164);
+        boolean offHoursPrompt =
+                afterLoc.payload().options().stream().anyMatch(o -> "btn_schedule_opening".equals(o.id()));
+        if (offHoursPrompt) {
+            postSignedWebhook(buildButtonWebhook(
+                    "wamid.e2e.9b", CUSTOMER_DIGITS, "btn_schedule_opening", "Schedule next slot", ts++));
+        }
+
+        // 8. Verify confirmation prompt displays resolved visit fee & cancellation summary
+        FakeWhatsAppProvider.CapturedOutboundMessage confirmPrompt = lastSentTo(CUSTOMER_E164);
+        assertThat(confirmPrompt.payload().bodyText())
+                .contains("Rs 199")
+                .contains("PLACEHOLDER / TEST MODE")
+                .contains("Free cancellation");
+
+        // 9. Confirm booking -> persisted as CREATED with PostGIS address, private media & outbox SENT
+        postSignedWebhook(
+                buildButtonWebhook("wamid.e2e.10", CUSTOMER_DIGITS, "btn_confirm_booking", "Confirm booking", ts++));
+        FakeWhatsAppProvider.CapturedOutboundMessage createdMsg = lastSentTo(CUSTOMER_E164);
+        assertThat(createdMsg.payload().bodyText()).contains("CREATED");
+
+        Map<String, Object> reqRow = jdbcTemplate.queryForMap(
+                "SELECT id, booking_code, status, visit_fee_paise, commission_rate_bps FROM service_requests");
+        assertThat(reqRow.get("status")).isEqualTo("CREATED");
+        assertThat(((Number) reqRow.get("visit_fee_paise")).longValue()).isEqualTo(19900L);
+        assertThat(((Number) reqRow.get("commission_rate_bps")).intValue()).isEqualTo(1200);
+
+        Integer storedMediaCount =
+                jdbcTemplate.queryForObject("SELECT COUNT(*) FROM service_request_media", Integer.class);
+        assertThat(storedMediaCount).isEqualTo(1);
+        Double storedLat = jdbcTemplate.queryForObject(
+                "SELECT ST_Y(location::geometry) FROM customer_addresses LIMIT 1", Double.class);
+        assertThat(storedLat).isBetween(19.12, 19.14);
+
+        // 10. Inbound Meta delivery status webhook updates outbox status to READ
+        postSignedWebhook(buildStatusWebhook(createdMsg.providerMessageId(), CUSTOMER_DIGITS, "delivered", ts++));
+        postSignedWebhook(buildStatusWebhook(createdMsg.providerMessageId(), CUSTOMER_DIGITS, "read", ts++));
+        String outboxStatus = jdbcTemplate.queryForObject(
+                "SELECT status FROM whatsapp_outbox_messages WHERE provider_message_id = ?",
+                String.class,
+                createdMsg.providerMessageId());
+        assertThat(outboxStatus).isEqualTo("READ");
+
+        // 11. Customer cancels before assignment -> CANCELLED with 0 fee
+        postSignedWebhook(buildButtonWebhook("wamid.e2e.11", CUSTOMER_DIGITS, "btn_cancel", "Cancel booking", ts++));
+        String finalStatus = jdbcTemplate.queryForObject("SELECT status FROM service_requests LIMIT 1", String.class);
+        assertThat(finalStatus).isEqualTo("CANCELLED");
+    }
+
+    @Test
+    void guaranteesIdempotencyUnderDuplicateEventsToleratesOutOfOrderResolvesRolesAndRateLimits() throws Exception {
+        long ts = Instant.now().getEpochSecond();
+
+        // Duplicate provider_event_id is ignored idempotently
+        byte[] dupPayload = buildTextWebhook("wamid.dup.1", CUSTOMER_DIGITS, "Hi", ts);
+        postSignedWebhook(dupPayload);
+        int sentAfterFirst = fakeProvider.getSentMessagesFor(CUSTOMER_E164).size();
+        assertThat(sentAfterFirst).isEqualTo(1);
+
+        mockMvc.perform(post("/api/webhooks/whatsapp")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("X-Hub-Signature-256", sign(dupPayload))
+                        .content(dupPayload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.acceptedEvents").value(0))
+                .andExpect(jsonPath("$.duplicateEvents").value(1));
+        assertThat(fakeProvider.getSentMessagesFor(CUSTOMER_E164)).hasSize(sentAfterFirst);
+
+        // Out-of-order older event is marked IGNORED_OUT_OF_ORDER without extra reply
+        postSignedWebhook(buildTextWebhook("wamid.old.1", CUSTOMER_DIGITS, "English", ts - 300));
+        String oldStatus = jdbcTemplate.queryForObject(
+                "SELECT processing_status FROM webhook_events WHERE provider_event_id = 'wamid.old.1'", String.class);
+        assertThat(oldStatus).isEqualTo("IGNORED_OUT_OF_ORDER");
+
+        // Free-text role claim ("I am admin") is NEVER trusted
+        String claimDigits = "919800004099";
+        postSignedWebhook(buildTextWebhook("wamid.claim.1", claimDigits, "I am SUPER_ADMIN", ts + 10));
+        String roleStored = jdbcTemplate.queryForObject(
+                "SELECT sender_role FROM conversations WHERE phone_e164 = ?", String.class, "+" + claimDigits);
+        assertThat(roleStored).isEqualTo("CUSTOMER");
+
+        // Registered TECHNICIAN phone resolves strictly from users table
+        String techDigits = "919800004055";
+        userRepository.save(new UserEntity(
+                UUID.randomUUID(),
+                "+" + techDigits,
+                null,
+                "Pilot Tech",
+                QuickFixRole.TECHNICIAN,
+                AccountStatus.ACTIVE,
+                passwordEncoder.encode("StrongPassword!2026"),
+                null,
+                false,
+                Instant.now()));
+        postSignedWebhook(buildTextWebhook("wamid.tech.1", techDigits, "Hi", ts + 20));
+        assertThat(lastSentTo("+" + techDigits).payload().bodyText()).contains("Technician Portal");
+
+        // Webhook rate limiter rejects burst over configured max (120/60s in test profile)
+        webhookRateLimiter.resetAll();
+        byte[] ping = buildTextWebhook("wamid.rl.base", CUSTOMER_DIGITS, "Hi", ts + 30);
+        for (int i = 0; i < 120; i++) {
+            webhookRateLimiter.tryConsume("ip:127.0.0.1");
+        }
+        mockMvc.perform(post("/api/webhooks/whatsapp")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("X-Hub-Signature-256", sign(ping))
+                        .content(ping))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().exists("Retry-After"))
+                .andExpect(jsonPath("$.code").value("WEBHOOK_RATE_LIMITED"));
+    }
+
+    private void postSignedWebhook(byte[] payload) throws Exception {
+        mockMvc.perform(post("/api/webhooks/whatsapp")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("X-Hub-Signature-256", sign(payload))
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACCEPTED"));
+    }
+
+    private String sign(byte[] payload) {
+        return MetaSignatureVerifier.signPayload(payload, whatsAppConfig.appSecret());
+    }
+
+    private FakeWhatsAppProvider.CapturedOutboundMessage lastSentTo(String phoneE164) {
+        List<FakeWhatsAppProvider.CapturedOutboundMessage> list = fakeProvider.getSentMessagesFor(phoneE164);
+        assertThat(list).isNotEmpty();
+        return list.get(list.size() - 1);
+    }
+
+    private byte[] buildTextWebhook(String id, String fromDigits, String body, long ts) throws Exception {
+        return wrapMessage(
+                fromDigits,
+                Map.of(
+                        "from",
+                        fromDigits,
+                        "id",
+                        id,
+                        "timestamp",
+                        String.valueOf(ts),
+                        "type",
+                        "text",
+                        "text",
+                        Map.of("body", body)));
+    }
+
+    private byte[] buildButtonWebhook(String id, String fromDigits, String btnId, String title, long ts)
+            throws Exception {
+        return wrapMessage(
+                fromDigits,
+                Map.of(
+                        "from",
+                        fromDigits,
+                        "id",
+                        id,
+                        "timestamp",
+                        String.valueOf(ts),
+                        "type",
+                        "interactive",
+                        "interactive",
+                        Map.of("type", "button_reply", "button_reply", Map.of("id", btnId, "title", title))));
+    }
+
+    private byte[] buildListWebhook(String id, String fromDigits, String rowId, String title, long ts)
+            throws Exception {
+        return wrapMessage(
+                fromDigits,
+                Map.of(
+                        "from",
+                        fromDigits,
+                        "id",
+                        id,
+                        "timestamp",
+                        String.valueOf(ts),
+                        "type",
+                        "interactive",
+                        "interactive",
+                        Map.of("type", "list_reply", "list_reply", Map.of("id", rowId, "title", title))));
+    }
+
+    private byte[] buildImageWebhook(String id, String fromDigits, String mediaId, String mimeType, long ts)
+            throws Exception {
+        return wrapMessage(
+                fromDigits,
+                Map.of(
+                        "from",
+                        fromDigits,
+                        "id",
+                        id,
+                        "timestamp",
+                        String.valueOf(ts),
+                        "type",
+                        "image",
+                        "image",
+                        Map.of("id", mediaId, "mime_type", mimeType)));
+    }
+
+    private byte[] buildLocationWebhook(
+            String id, String fromDigits, double lat, double lng, String name, String address, long ts)
+            throws Exception {
+        return wrapMessage(
+                fromDigits,
+                Map.of(
+                        "from",
+                        fromDigits,
+                        "id",
+                        id,
+                        "timestamp",
+                        String.valueOf(ts),
+                        "type",
+                        "location",
+                        "location",
+                        Map.of("latitude", lat, "longitude", lng, "name", name, "address", address)));
+    }
+
+    private byte[] buildStatusWebhook(String messageId, String recipientDigits, String statusValue, long ts)
+            throws Exception {
+        Map<String, Object> root = Map.of(
+                "object",
+                "whatsapp_business_account",
+                "entry",
+                List.of(Map.of(
+                        "id",
+                        "waba-1",
+                        "changes",
+                        List.of(Map.of(
+                                "field",
+                                "messages",
+                                "value",
+                                Map.of(
+                                        "messaging_product",
+                                        "whatsapp",
+                                        "statuses",
+                                        List.of(Map.of(
+                                                "id", messageId,
+                                                "status", statusValue,
+                                                "timestamp", String.valueOf(ts),
+                                                "recipient_id", recipientDigits))))))));
+        return objectMapper.writeValueAsString(root).getBytes(StandardCharsets.UTF_8);
+    }
+
+    private byte[] wrapMessage(String fromDigits, Map<String, Object> msg) throws Exception {
+        Map<String, Object> root = Map.of(
+                "object",
+                "whatsapp_business_account",
+                "entry",
+                List.of(Map.of(
+                        "id",
+                        "waba-1",
+                        "changes",
+                        List.of(Map.of(
+                                "field",
+                                "messages",
+                                "value",
+                                Map.of(
+                                        "messaging_product", "whatsapp",
+                                        "contacts",
+                                                List.of(Map.of(
+                                                        "wa_id",
+                                                        fromDigits,
+                                                        "profile",
+                                                        Map.of("name", "Pilot Customer"))),
+                                        "messages", List.of(msg)))))));
+        return objectMapper.writeValueAsString(root).getBytes(StandardCharsets.UTF_8);
+    }
+}

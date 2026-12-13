@@ -21,6 +21,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/webhooks/whatsapp': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Verify Meta WhatsApp webhook subscription using WHATSAPP_WEBHOOK_VERIFY_TOKEN */
+    get: operations['verifyWebhook'];
+    put?: never;
+    /** Receive signed Meta WhatsApp webhook events (verifies X-Hub-Signature-256) */
+    post: operations['receiveWebhook'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/technician/me/terms/accept': {
     parameters: {
       query?: never;
@@ -1195,6 +1213,13 @@ export interface components {
       /** Format: date-time */
       createdAt?: string;
     };
+    WebhookAckResponse: {
+      status?: string;
+      /** Format: int32 */
+      acceptedEvents?: number;
+      /** Format: int32 */
+      duplicateEvents?: number;
+    };
     AcceptTermsRequest: {
       agreementVersion?: string;
     };
@@ -2111,8 +2136,8 @@ export interface components {
     };
     CsrfToken: {
       token?: string;
-      headerName?: string;
       parameterName?: string;
+      headerName?: string;
     };
     CsrfTokenResponse: {
       headerName?: string;
@@ -2412,6 +2437,56 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['VisitFeeConfigResponse'];
+        };
+      };
+    };
+  };
+  verifyWebhook: {
+    parameters: {
+      query?: {
+        'hub.mode'?: string;
+        'hub.verify_token'?: string;
+        'hub.challenge'?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'text/plain': string;
+        };
+      };
+    };
+  };
+  receiveWebhook: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Hub-Signature-256'?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': string;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['WebhookAckResponse'];
         };
       };
     };

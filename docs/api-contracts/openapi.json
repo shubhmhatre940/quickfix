@@ -22,6 +22,9 @@
     "name" : "Admin Audit",
     "description" : "Immutable audit trail endpoints restricted to Super Admin"
   }, {
+    "name" : "WhatsApp Webhook",
+    "description" : "Meta Cloud API GET subscription verification and HMAC-SHA256 signed POST webhook ingestion"
+  }, {
     "name" : "Admin Technician Presence",
     "description" : "Authorised operational view of technician presence and GPS freshness"
   }, {
@@ -92,6 +95,83 @@
         "security" : [ {
           "adminCookieAuth" : [ ]
         } ]
+      }
+    },
+    "/api/webhooks/whatsapp" : {
+      "get" : {
+        "tags" : [ "WhatsApp Webhook" ],
+        "summary" : "Verify Meta WhatsApp webhook subscription using WHATSAPP_WEBHOOK_VERIFY_TOKEN",
+        "operationId" : "verifyWebhook",
+        "parameters" : [ {
+          "name" : "hub.mode",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "hub.verify_token",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "hub.challenge",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "text/plain" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "WhatsApp Webhook" ],
+        "summary" : "Receive signed Meta WhatsApp webhook events (verifies X-Hub-Signature-256)",
+        "operationId" : "receiveWebhook",
+        "parameters" : [ {
+          "name" : "X-Hub-Signature-256",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "byte"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WebhookAckResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/technician/me/terms/accept" : {
@@ -2765,6 +2845,22 @@
           }
         }
       },
+      "WebhookAckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string"
+          },
+          "acceptedEvents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "duplicateEvents" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "AcceptTermsRequest" : {
         "type" : "object",
         "properties" : {
@@ -5124,10 +5220,10 @@
           "token" : {
             "type" : "string"
           },
-          "headerName" : {
+          "parameterName" : {
             "type" : "string"
           },
-          "parameterName" : {
+          "headerName" : {
             "type" : "string"
           }
         }
