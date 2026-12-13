@@ -55,6 +55,22 @@ public class WhatsAppWebhookService {
 
     public String verifySubscription(String mode, String verifyToken, String challenge, String sourceIp) {
         enforceRateLimit("ip:" + sourceIp);
+        if (mode == null && verifyToken == null) {
+            LOGGER.warn("Rejected WhatsApp webhook GET request missing hub.mode and hub.verify_token query parameters");
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "INVALID_WEBHOOK_VERIFY_TOKEN",
+                    "Missing hub.mode and hub.verify_token query parameters; this endpoint is called by Meta during"
+                            + " webhook verification");
+        }
+        if (config.webhookVerifyToken() == null || config.webhookVerifyToken().isBlank()) {
+            LOGGER.warn("Rejected WhatsApp webhook GET verification because WHATSAPP_WEBHOOK_VERIFY_TOKEN is not"
+                    + " configured");
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "INVALID_WEBHOOK_VERIFY_TOKEN",
+                    "Webhook verify token is not configured in the running backend environment");
+        }
         if (!"subscribe".equals(mode)
                 || !MetaSignatureVerifier.constantTimeEquals(config.webhookVerifyToken(), verifyToken)) {
             LOGGER.warn("Rejected WhatsApp webhook GET verification challenge");
