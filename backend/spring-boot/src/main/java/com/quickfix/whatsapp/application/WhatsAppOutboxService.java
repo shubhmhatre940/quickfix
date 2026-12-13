@@ -7,6 +7,7 @@ import com.quickfix.whatsapp.api.WhatsAppTemplateResolver;
 import com.quickfix.whatsapp.domain.ConversationEntity;
 import com.quickfix.whatsapp.domain.OutboxMessageKind;
 import com.quickfix.whatsapp.domain.OutboxStatus;
+import com.quickfix.whatsapp.domain.WhatsAppLogMasker;
 import com.quickfix.whatsapp.domain.WhatsAppOutboxMessageEntity;
 import com.quickfix.whatsapp.repository.ConversationRepository;
 import com.quickfix.whatsapp.repository.WhatsAppOutboxRepository;
@@ -66,7 +67,14 @@ public class WhatsAppOutboxService {
                 true,
                 limits.outboxMaxAttempts(),
                 now);
-        return outboxRepository.save(entity);
+        WhatsAppOutboxMessageEntity saved = outboxRepository.save(entity);
+        LOGGER.info(
+                "WhatsApp reply queued: outboxId={}, kind={}, recipient={}, lang={}",
+                saved.getId(),
+                saved.getMessageKind(),
+                WhatsAppLogMasker.maskPhone(recipientPhoneE164),
+                saved.getLanguageCode());
+        return saved;
     }
 
     @Transactional
@@ -93,7 +101,15 @@ public class WhatsAppOutboxService {
                 false,
                 limits.outboxMaxAttempts(),
                 now);
-        return outboxRepository.save(entity);
+        WhatsAppOutboxMessageEntity saved = outboxRepository.save(entity);
+        LOGGER.info(
+                "WhatsApp reply queued: outboxId={}, kind={}, templateKey={}, recipient={}, lang={}",
+                saved.getId(),
+                saved.getMessageKind(),
+                saved.getTemplateKey(),
+                WhatsAppLogMasker.maskPhone(recipientPhoneE164),
+                saved.getLanguageCode());
+        return saved;
     }
 
     @Transactional
@@ -122,13 +138,18 @@ public class WhatsAppOutboxService {
     }
 
     private void dispatchSingle(WhatsAppOutboxMessageEntity message, Instant now) {
+        String maskedRecipient = WhatsAppLogMasker.maskPhone(message.getRecipientPhoneE164());
         if (message.getMessageKind() != OutboxMessageKind.TEMPLATE && message.isRequiresTemplateOutsideWindow()) {
             if (!isWithinCustomerServiceWindow(message, now)) {
                 message.markDeadLetter("OUTSIDE_24H_WINDOW_TEMPLATE_REQUIRED", now);
                 outboxRepository.save(message);
                 LOGGER.warn(
-                        "Blocked non-template WhatsApp outbox message {} outside 24-hour customer service window",
-                        message.getId());
+                        "WhatsApp send attempt result: outcome=BLOCKED_24H_WINDOW outboxId={} kind={} recipient={}"
+                                + " status={}",
+                        message.getId(),
+                        message.getMessageKind(),
+                        maskedRecipient,
+                        message.getStatus());
                 return;
             }
         }
@@ -137,16 +158,45 @@ public class WhatsAppOutboxService {
             WhatsAppProvider.ProviderSendResult result = provider.sendMessage(message.getRecipientPhoneE164(), payload);
             message.markSent(result.providerMessageId(), now);
             outboxRepository.save(message);
-        } catch (RuntimeException ex) {
-            message.recordAttemptFailure(
-                    ex.getClass().getSimpleName() + ": delivery failed", limits.outboxBaseBackoffSeconds(), now);
+            LOGGER.info(
+                    "WhatsApp send attempt result: outcome=SENT outboxId={} kind={} recipient={} adapter={}"
+                            + " providerMessageId={}",
+                    message.getId(),
+                    message.getMessageKind(),
+                    maskedRecipient,
+                    provider.adapterName(),
+                    result.providerMessageId());
+        } catch (WhatsAppProviderException ex) {
+            String safeError = ex.getSanitizedSummary();
+            message.recordAttemptFailure(safeError, limits.outboxBaseBackoffSeconds(), now);
             outboxRepository.save(message);
             LOGGER.warn(
-                    "WhatsApp outbox delivery attempt {}/{} failed for message {} (status={})",
+                    "WhatsApp send attempt result: outcome=FAILED attempt={}/{} outboxId={} kind={} recipient={}"
+                            + " httpStatus={} metaErrorCode={} metaErrorSubcode={} status={} error={}",
                     message.getAttemptCount(),
                     message.getMaxAttempts(),
                     message.getId(),
-                    message.getStatus());
+                    message.getMessageKind(),
+                    maskedRecipient,
+                    ex.getHttpStatus(),
+                    ex.getProviderErrorCode(),
+                    ex.getProviderErrorSubcode(),
+                    message.getStatus(),
+                    safeError);
+        } catch (RuntimeException ex) {
+            String safeError = ex.getClass().getSimpleName() + ": delivery failed";
+            message.recordAttemptFailure(safeError, limits.outboxBaseBackoffSeconds(), now);
+            outboxRepository.save(message);
+            LOGGER.warn(
+                    "WhatsApp send attempt result: outcome=FAILED attempt={}/{} outboxId={} kind={} recipient={}"
+                            + " status={} error={}",
+                    message.getAttemptCount(),
+                    message.getMaxAttempts(),
+                    message.getId(),
+                    message.getMessageKind(),
+                    maskedRecipient,
+                    message.getStatus(),
+                    safeError);
         }
     }
 

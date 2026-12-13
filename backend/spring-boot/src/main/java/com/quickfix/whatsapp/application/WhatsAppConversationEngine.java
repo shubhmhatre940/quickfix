@@ -21,6 +21,7 @@ import com.quickfix.whatsapp.domain.ConversationDraftContext;
 import com.quickfix.whatsapp.domain.ConversationEntity;
 import com.quickfix.whatsapp.domain.ConversationState;
 import com.quickfix.whatsapp.domain.MetaSignatureVerifier;
+import com.quickfix.whatsapp.domain.WhatsAppLogMasker;
 import com.quickfix.whatsapp.repository.ConversationRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -155,6 +156,11 @@ public class WhatsAppConversationEngine {
 
         conversation.syncRoleAndCustomer(sender.role().name(), sender.customerId());
         conversation.touchInbound(now, event.eventTimestamp());
+        LOGGER.info(
+                "WhatsApp sender resolved: sender={}, role={}, state={}",
+                WhatsAppLogMasker.maskPhone(sender.phoneE164()),
+                sender.role(),
+                conversation.getState());
 
         // Enforce server-resolved role strictly; never trust chat text claims
         if (sender.role() == WhatsAppSenderRole.TECHNICIAN) {

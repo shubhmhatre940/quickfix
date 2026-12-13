@@ -4,6 +4,7 @@ import com.quickfix.shared.error.ApiException;
 import com.quickfix.shared.security.WebhookRateLimiter;
 import com.quickfix.whatsapp.domain.MetaSignatureVerifier;
 import com.quickfix.whatsapp.domain.WebhookEventType;
+import com.quickfix.whatsapp.domain.WhatsAppLogMasker;
 import com.quickfix.whatsapp.web.dto.SimulatorInboundRequest;
 import com.quickfix.whatsapp.web.dto.WebhookAckResponse;
 import java.time.Instant;
@@ -88,6 +89,17 @@ public class WhatsAppWebhookService {
             }
         }
 
+        if (parsedEvents.isEmpty()) {
+            LOGGER.warn("WhatsApp inbound received: 0 actionable events parsed from signed webhook payload"
+                    + " (verify Meta webhook 'messages' field subscription)");
+        } else {
+            LOGGER.info(
+                    "WhatsApp inbound received: parsedEvents={}, acceptedEvents={}, duplicateEvents={}",
+                    parsedEvents.size(),
+                    workItems.size(),
+                    duplicates);
+        }
+
         if (!workItems.isEmpty()) {
             Runnable processor = () -> processRecordedBatch(workItems);
             if (config.asyncProcessing()) {
@@ -138,13 +150,24 @@ public class WhatsAppWebhookService {
         for (RecordedWorkItem item : items) {
             try {
                 MetaWebhookParser.ParsedWebhookEvent event = item.event();
+                String maskedSender = WhatsAppLogMasker.maskPhone(event.senderPhoneE164());
                 if (event.eventType() == WebhookEventType.STATUS && event.deliveryStatus() != null) {
+                    LOGGER.info(
+                            "WhatsApp inbound received: eventId={}, type=STATUS, deliveryStatus={}, sender={}",
+                            event.providerEventId(),
+                            event.deliveryStatus().status(),
+                            maskedSender);
                     outboxService.applyDeliveryStatus(
                             event.deliveryStatus().providerMessageId(),
                             event.deliveryStatus().status(),
                             event.deliveryStatus().timestamp());
                     eventRecorder.markProcessed(item.recordId());
                 } else if (event.eventType() == WebhookEventType.MESSAGE && event.message() != null) {
+                    LOGGER.info(
+                            "WhatsApp inbound received: eventId={}, type=MESSAGE, messageKind={}, sender={}",
+                            event.providerEventId(),
+                            event.message().kind(),
+                            maskedSender);
                     WhatsAppConversationEngine.HandlingOutcome outcome = conversationEngine.handleInboundMessage(event);
                     if (outcome == WhatsAppConversationEngine.HandlingOutcome.IGNORED_OUT_OF_ORDER) {
                         eventRecorder.markIgnoredOutOfOrder(item.recordId());
