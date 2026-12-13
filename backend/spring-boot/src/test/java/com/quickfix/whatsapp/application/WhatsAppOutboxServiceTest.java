@@ -133,4 +133,60 @@ class WhatsAppOutboxServiceTest {
         assertThat(msg.getStatus()).isEqualTo(OutboxStatus.DEAD_LETTER);
         assertThat(msg.getAttemptCount()).isEqualTo(3);
     }
+
+    @Test
+    void persistsSanitizedMetaHttpStatusAndErrorCodeInLastError() {
+        UUID convId = UUID.randomUUID();
+        Instant now = Instant.now();
+        ConversationEntity activeConv = new ConversationEntity(
+                convId,
+                "+919800003333",
+                "CUSTOMER",
+                UUID.randomUUID(),
+                ConversationState.AWAITING_LANGUAGE,
+                "en",
+                now,
+                now.plusSeconds(1800));
+        when(conversationRepository.findById(convId)).thenReturn(Optional.of(activeConv));
+
+        WhatsAppProvider failingMetaProvider = mock(WhatsAppProvider.class);
+        when(failingMetaProvider.adapterName()).thenReturn("META_CLOUD_API");
+        when(failingMetaProvider.sendMessage(any(), any()))
+                .thenThrow(new WhatsAppProviderException(
+                        400,
+                        131030,
+                        null,
+                        "HTTP 400 meta_code=131030: (#131030) Recipient phone number not in allowed list",
+                        null));
+
+        WhatsAppTemplateResolver resolver = new ConfigurableWhatsAppTemplateResolver(new WhatsAppTemplateProperties(
+                "en",
+                "booking_confirmed",
+                "booking_scheduled_reminder",
+                "technician_offer_alert",
+                "technician_assigned_tracking",
+                "arrival_otp_verification",
+                "quote_approval_request",
+                "job_completion_confirmation",
+                "payment_confirmation_request",
+                "booking_followup_reminder",
+                "weekly_commission_statement",
+                "weekly_commission_reminder"));
+        WhatsAppOutboxService metaOutbox = new WhatsAppOutboxService(
+                outboxRepository, conversationRepository, failingMetaProvider, resolver, limits, new ObjectMapper());
+
+        WhatsAppOutboxMessageEntity msg = metaOutbox.enqueueSessionMessage(
+                convId, "+919800003333", OutboundWhatsAppPayload.text("Welcome", "en"));
+        when(outboxRepository.findTop50ByStatusAndNextRetryAtLessThanEqualOrderByCreatedAtAsc(any(), any()))
+                .thenReturn(List.of(msg));
+
+        metaOutbox.dispatchDueMessages(now);
+
+        assertThat(msg.getStatus()).isEqualTo(OutboxStatus.PENDING);
+        assertThat(msg.getAttemptCount()).isEqualTo(1);
+        assertThat(msg.getLastError())
+                .contains("HTTP 400")
+                .contains("meta_code=131030")
+                .contains("Recipient phone number not in allowed list");
+    }
 }
