@@ -122,6 +122,12 @@ BEGIN
     IF to_regclass('public.auth_sessions') IS NOT NULL THEN
         REVOKE ALL ON TABLE public.auth_sessions FROM quickfix_readonly;
     END IF;
+    IF to_regclass('public.customer_addresses') IS NOT NULL THEN
+        REVOKE ALL ON TABLE public.customer_addresses FROM quickfix_readonly;
+    END IF;
+    IF to_regclass('public.technician_documents') IS NOT NULL THEN
+        REVOKE ALL ON TABLE public.technician_documents FROM quickfix_readonly;
+    END IF;
     IF to_regclass('public.users') IS NOT NULL THEN
         REVOKE SELECT ON TABLE public.users FROM quickfix_readonly;
         GRANT SELECT (id, role_code, account_status, mfa_enabled, created_at, updated_at)
