@@ -6,6 +6,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -61,6 +62,19 @@ public class WhatsAppOutboxMessageEntity {
     @Column(name = "last_error", length = 255)
     private String lastError;
 
+    @Column(name = "claimed_at")
+    private Instant claimedAt;
+
+    @Column(name = "source_event_id", length = 160)
+    private String sourceEventId;
+
+    @Column(name = "reply_seq", nullable = false)
+    private int replySeq;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private long version;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -105,10 +119,49 @@ public class WhatsAppOutboxMessageEntity {
         this.updatedAt = now;
     }
 
+    public WhatsAppOutboxMessageEntity(
+            UUID id,
+            UUID conversationId,
+            String recipientPhoneE164,
+            OutboxMessageKind messageKind,
+            String templateKey,
+            String languageCode,
+            String payloadJson,
+            boolean requiresTemplateOutsideWindow,
+            int maxAttempts,
+            String sourceEventId,
+            int replySeq,
+            Instant now) {
+        this(
+                id,
+                conversationId,
+                recipientPhoneE164,
+                messageKind,
+                templateKey,
+                languageCode,
+                payloadJson,
+                requiresTemplateOutsideWindow,
+                maxAttempts,
+                now);
+        this.sourceEventId = sourceEventId;
+        this.replySeq = replySeq;
+    }
+
+    public boolean markProcessing(Instant now) {
+        if (this.status != OutboxStatus.PENDING || this.providerMessageId != null) {
+            return false;
+        }
+        this.status = OutboxStatus.PROCESSING;
+        this.claimedAt = now;
+        this.updatedAt = now;
+        return true;
+    }
+
     public void markSent(String providerMessageId, Instant now) {
         this.attemptCount += 1;
         this.providerMessageId = providerMessageId;
         this.status = OutboxStatus.SENT;
+        this.claimedAt = null;
         this.sentAt = now;
         this.lastError = null;
         this.updatedAt = now;
@@ -116,6 +169,7 @@ public class WhatsAppOutboxMessageEntity {
 
     public void recordAttemptFailure(String errorMessage, long baseBackoffSeconds, Instant now) {
         this.attemptCount += 1;
+        this.claimedAt = null;
         this.lastError =
                 errorMessage != null && errorMessage.length() > 255 ? errorMessage.substring(0, 255) : errorMessage;
         this.updatedAt = now;
@@ -128,7 +182,16 @@ public class WhatsAppOutboxMessageEntity {
         }
     }
 
+    public void markAmbiguousTimeout(String reason, Instant now) {
+        this.attemptCount += 1;
+        this.claimedAt = null;
+        this.status = OutboxStatus.FAILED;
+        this.lastError = reason != null && reason.length() > 255 ? reason.substring(0, 255) : reason;
+        this.updatedAt = now;
+    }
+
     public void markDeadLetter(String reason, Instant now) {
+        this.claimedAt = null;
         this.status = OutboxStatus.DEAD_LETTER;
         this.lastError = reason != null && reason.length() > 255 ? reason.substring(0, 255) : reason;
         this.updatedAt = now;
@@ -238,5 +301,17 @@ public class WhatsAppOutboxMessageEntity {
 
     public Instant getReadAt() {
         return readAt;
+    }
+
+    public Instant getClaimedAt() {
+        return claimedAt;
+    }
+
+    public String getSourceEventId() {
+        return sourceEventId;
+    }
+
+    public int getReplySeq() {
+        return replySeq;
     }
 }
