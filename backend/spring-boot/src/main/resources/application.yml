@@ -105,8 +105,14 @@ quickfix:
       max-reply-buttons: 3
       max-list-rows-per-message: 10
       max-button-title-length: 20
+      max-list-button-text-length: 20
+      max-list-section-title-length: 24
       max-list-row-title-length: 24
       max-list-row-description-length: 72
+      max-reply-button-body-length: 1024
+      max-list-body-length: 4096
+      max-reply-button-id-length: 256
+      max-list-row-id-length: 200
       customer-service-window-hours: 24
       conversation-timeout-minutes: 30
       max-media-items-per-request: 4
