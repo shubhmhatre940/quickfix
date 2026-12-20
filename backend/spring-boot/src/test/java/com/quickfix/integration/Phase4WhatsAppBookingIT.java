@@ -9,19 +9,34 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.quickfix.catalogue.api.BotCataloguePageDto;
+import com.quickfix.catalogue.api.BotCatalogueService;
+import com.quickfix.catalogue.api.BotCategoryDto;
+import com.quickfix.catalogue.api.BotIssueDto;
+import com.quickfix.catalogue.api.BotServiceDto;
 import com.quickfix.identity.domain.AccountStatus;
 import com.quickfix.identity.domain.UserEntity;
 import com.quickfix.identity.repository.UserRepository;
 import com.quickfix.shared.security.QuickFixRole;
 import com.quickfix.shared.security.WebhookRateLimiter;
 import com.quickfix.whatsapp.application.FakeWhatsAppProvider;
+import com.quickfix.whatsapp.application.OutboundWhatsAppPayload;
 import com.quickfix.whatsapp.application.WhatsAppConfigProperties;
+import com.quickfix.whatsapp.application.WhatsAppMenuBuilder;
+import com.quickfix.whatsapp.application.WhatsAppMessageLocalizer;
+import com.quickfix.whatsapp.application.WhatsAppOutboxService;
 import com.quickfix.whatsapp.domain.MetaSignatureVerifier;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,8 +61,13 @@ class Phase4WhatsAppBookingIT extends PostgresPostgisTestBase {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JdbcTemplate jdbcTemplate;
+    private final BotCatalogueService botCatalogueService;
+    private final WhatsAppMenuBuilder menuBuilder;
+    private final WhatsAppMessageLocalizer localizer;
+    private final WhatsAppOutboxService outboxService;
 
     @Autowired
+    @SuppressWarnings("checkstyle:ParameterNumber")
     Phase4WhatsAppBookingIT(
             MockMvc mockMvc,
             ObjectMapper objectMapper,
@@ -56,7 +76,11 @@ class Phase4WhatsAppBookingIT extends PostgresPostgisTestBase {
             WebhookRateLimiter webhookRateLimiter,
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            JdbcTemplate jdbcTemplate) {
+            JdbcTemplate jdbcTemplate,
+            BotCatalogueService botCatalogueService,
+            WhatsAppMenuBuilder menuBuilder,
+            WhatsAppMessageLocalizer localizer,
+            WhatsAppOutboxService outboxService) {
         this.mockMvc = mockMvc;
         this.objectMapper = objectMapper;
         this.whatsAppConfig = whatsAppConfig;
@@ -65,6 +89,10 @@ class Phase4WhatsAppBookingIT extends PostgresPostgisTestBase {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jdbcTemplate = jdbcTemplate;
+        this.botCatalogueService = botCatalogueService;
+        this.menuBuilder = menuBuilder;
+        this.localizer = localizer;
+        this.outboxService = outboxService;
     }
 
     @BeforeEach
@@ -290,6 +318,157 @@ class Phase4WhatsAppBookingIT extends PostgresPostgisTestBase {
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().exists("Retry-After"))
                 .andExpect(jsonPath("$.code").value("WEBHOOK_RATE_LIMITED"));
+    }
+
+    @Test
+    void validatesEverySeededCategorySubServiceAndIssueAcrossAllLanguagesWithinMetaLimits() {
+        for (String lang : List.of("en", "hi", "mr")) {
+            BotCataloguePageDto page = botCatalogueService.getActiveCatalogue(lang, null, 0, 50);
+            assertThat(page.categories()).hasSize(3);
+
+            // 1. Category menu
+            List<WhatsAppMenuBuilder.MenuChoice> catChoices = page.categories().stream()
+                    .map(c -> new WhatsAppMenuBuilder.MenuChoice("cat_" + c.id(), c.label(), null))
+                    .toList();
+            OutboundWhatsAppPayload catMenu = menuBuilder.buildMenu(
+                    localizer.get(lang, "prompt.category"),
+                    localizer.get(lang, "list.select.button"),
+                    localizer.get(lang, "list.categories.title"),
+                    catChoices,
+                    0,
+                    localizer.get(lang, "btn.prev.page"),
+                    localizer.get(lang, "btn.next.page"),
+                    lang);
+            menuBuilder.validateMetaCompliance(catMenu);
+            assertThat(catMenu.options()).hasSize(3);
+
+            int totalServices = 0;
+            int totalIssues = 0;
+            for (BotCategoryDto category : page.categories()) {
+                // 2. Sub-service menu per category
+                List<WhatsAppMenuBuilder.MenuChoice> svcChoices = category.services().stream()
+                        .map(s -> new WhatsAppMenuBuilder.MenuChoice("svc_" + s.id(), s.label(), null))
+                        .toList();
+                totalServices += svcChoices.size();
+                OutboundWhatsAppPayload svcMenu = menuBuilder.buildMenu(
+                        localizer.get(lang, "prompt.subservice", category.label()),
+                        localizer.get(lang, "list.select.button"),
+                        localizer.get(lang, "list.services.title"),
+                        svcChoices,
+                        0,
+                        localizer.get(lang, "btn.prev.page"),
+                        localizer.get(lang, "btn.next.page"),
+                        lang);
+                menuBuilder.validateMetaCompliance(svcMenu);
+                assertThat(svcMenu.options()).hasSize(svcChoices.size());
+                for (int i = 0; i < svcChoices.size(); i++) {
+                    OutboundWhatsAppPayload.InteractiveOption row =
+                            svcMenu.options().get(i);
+                    String fullLabel = svcChoices.get(i).title();
+                    assertThat(row.id()).isEqualTo(svcChoices.get(i).id());
+                    assertThat(row.title().length()).isLessThanOrEqualTo(24);
+                    if (fullLabel.length() > 24) {
+                        assertThat(row.description()).isEqualTo(fullLabel);
+                        assertThat(row.description().length()).isLessThanOrEqualTo(72);
+                    }
+                }
+
+                // 3. Issue menu per sub-service
+                for (BotServiceDto service : category.services()) {
+                    List<WhatsAppMenuBuilder.MenuChoice> issueChoices = new ArrayList<>();
+                    for (BotIssueDto issue : service.issues()) {
+                        issueChoices.add(new WhatsAppMenuBuilder.MenuChoice("iss_" + issue.id(), issue.label(), null));
+                    }
+                    totalIssues += service.issues().size();
+                    issueChoices.add(new WhatsAppMenuBuilder.MenuChoice(
+                            "iss_other", localizer.get(lang, "btn.other.issue"), null));
+                    OutboundWhatsAppPayload issueMenu = menuBuilder.buildMenu(
+                            localizer.get(lang, "prompt.issue", service.label()),
+                            localizer.get(lang, "list.select.button"),
+                            localizer.get(lang, "list.issues.title"),
+                            issueChoices,
+                            0,
+                            localizer.get(lang, "btn.prev.page"),
+                            localizer.get(lang, "btn.next.page"),
+                            lang);
+                    menuBuilder.validateMetaCompliance(issueMenu);
+                    assertThat(issueMenu.options()).hasSize(issueChoices.size());
+                    for (int i = 0; i < issueChoices.size(); i++) {
+                        OutboundWhatsAppPayload.InteractiveOption row =
+                                issueMenu.options().get(i);
+                        String fullLabel = issueChoices.get(i).title();
+                        assertThat(row.id()).isEqualTo(issueChoices.get(i).id());
+                        assertThat(row.title().length()).isLessThanOrEqualTo(24);
+                        if (fullLabel.length() > 24) {
+                            assertThat(row.description()).isEqualTo(fullLabel);
+                            assertThat(row.description().length()).isLessThanOrEqualTo(72);
+                        }
+                    }
+                }
+            }
+            assertThat(totalServices).isEqualTo(15);
+            assertThat(totalIssues).isEqualTo(48);
+        }
+    }
+
+    @Test
+    void preventsDuplicateOutboundSendUnderConcurrentWorkersAndDuplicateCustomerTaps() throws Exception {
+        long ts = Instant.now().getEpochSecond();
+
+        // 1. Hi -> English -> duplicate redelivery of English + stale double-tap of English
+        postSignedWebhook(buildTextWebhook("wamid.dedup.1", CUSTOMER_DIGITS, "Hi", ts++));
+        byte[] langEn = buildButtonWebhook("wamid.dedup.2", CUSTOMER_DIGITS, "lang_en", "English", ts++);
+        postSignedWebhook(langEn);
+        // Exact Meta webhook redelivery (same wamid) -> ignored as duplicate
+        mockMvc.perform(post("/api/webhooks/whatsapp")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("X-Hub-Signature-256", sign(langEn))
+                        .content(langEn))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.duplicateEvents").value(1));
+        // Stale double-tap of English button (new wamid) -> ignored cleanly, zero extra category menus
+        postSignedWebhook(buildButtonWebhook("wamid.dedup.3", CUSTOMER_DIGITS, "lang_en", "English", ts++));
+
+        long categoryMenusSent = fakeProvider.getSentMessagesFor(CUSTOMER_E164).stream()
+                .filter(m -> m.payload().bodyText().contains("Choose a service category"))
+                .count();
+        assertThat(categoryMenusSent).isEqualTo(1);
+
+        // 2. Concurrent outbox dispatchers (simulating webhook thread + 5-second scheduler race)
+        fakeProvider.clear();
+        UUID convId = jdbcTemplate.queryForObject(
+                "SELECT id FROM conversations WHERE phone_e164 = ?", UUID.class, CUSTOMER_E164);
+        OutboundWhatsAppPayload concurrentCategoryMenu = OutboundWhatsAppPayload.replyButtons(
+                "[TEST MODE] Choose a service category:",
+                List.of(new OutboundWhatsAppPayload.InteractiveOption("cat_1", "Electrician", null)),
+                "en");
+        outboxService.enqueueSessionMessage(convId, CUSTOMER_E164, concurrentCategoryMenu, "wamid.race.1", 0);
+
+        int workers = 8;
+        CountDownLatch ready = new CountDownLatch(workers);
+        CountDownLatch start = new CountDownLatch(1);
+        ExecutorService pool = Executors.newFixedThreadPool(workers);
+        try {
+            List<Future<Integer>> futures = new ArrayList<>();
+            for (int i = 0; i < workers; i++) {
+                Callable<Integer> task = () -> {
+                    ready.countDown();
+                    start.await();
+                    return outboxService.dispatchDueMessages(Instant.now());
+                };
+                futures.add(pool.submit(task));
+            }
+            ready.await();
+            start.countDown();
+            int totalClaimed = 0;
+            for (Future<Integer> future : futures) {
+                totalClaimed += future.get();
+            }
+            assertThat(totalClaimed).isEqualTo(1);
+            assertThat(fakeProvider.getSentMessagesFor(CUSTOMER_E164)).hasSize(1);
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     private void postSignedWebhook(byte[] payload) throws Exception {
