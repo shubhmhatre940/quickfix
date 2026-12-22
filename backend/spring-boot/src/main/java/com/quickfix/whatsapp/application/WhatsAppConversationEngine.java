@@ -93,6 +93,7 @@ public class WhatsAppConversationEngine {
     private final RuntimeStatusService runtimeStatusService;
     private final ObjectMapper objectMapper;
     private final Clock clock;
+    private final ThreadLocal<ReplyCursor> replyCursor = new ThreadLocal<>();
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     public WhatsAppConversationEngine(
@@ -129,13 +130,22 @@ public class WhatsAppConversationEngine {
 
     @Transactional
     public HandlingOutcome handleInboundMessage(MetaWebhookParser.ParsedWebhookEvent event) {
+        replyCursor.set(new ReplyCursor(event.providerEventId()));
+        try {
+            return handleInboundMessageInternal(event);
+        } finally {
+            replyCursor.remove();
+        }
+    }
+
+    private HandlingOutcome handleInboundMessageInternal(MetaWebhookParser.ParsedWebhookEvent event) {
         Instant now = clock.instant();
         ResolvedWhatsAppSenderDto sender =
                 senderLookupService.resolveOrRegisterSender(event.senderPhoneE164(), event.profileName());
         String senderHash = shortHash(sender.phoneE164());
 
         ConversationEntity conversation = conversationRepository
-                .findByPhoneE164(sender.phoneE164())
+                .findByPhoneE164ForUpdate(sender.phoneE164())
                 .orElseGet(() -> conversationRepository.saveAndFlush(new ConversationEntity(
                         UUID.randomUUID(),
                         sender.phoneE164(),
@@ -167,10 +177,7 @@ public class WhatsAppConversationEngine {
             String msg = prefixTestMode(
                     conversation.getLanguage(),
                     localizer.get(conversation.getLanguage(), "role.technician", safeName(sender.displayName())));
-            outboxService.enqueueSessionMessage(
-                    conversation.getId(),
-                    sender.phoneE164(),
-                    OutboundWhatsAppPayload.text(msg, conversation.getLanguage()));
+            enqueueReply(conversation, menuBuilder.buildText(msg, conversation.getLanguage()));
             conversationRepository.save(conversation);
             return HandlingOutcome.PROCESSED;
         }
@@ -178,10 +185,7 @@ public class WhatsAppConversationEngine {
             String msg = prefixTestMode(
                     conversation.getLanguage(),
                     localizer.get(conversation.getLanguage(), "role.admin", safeName(sender.displayName())));
-            outboxService.enqueueSessionMessage(
-                    conversation.getId(),
-                    sender.phoneE164(),
-                    OutboundWhatsAppPayload.text(msg, conversation.getLanguage()));
+            enqueueReply(conversation, menuBuilder.buildText(msg, conversation.getLanguage()));
             conversationRepository.save(conversation);
             return HandlingOutcome.PROCESSED;
         }
@@ -261,7 +265,7 @@ public class WhatsAppConversationEngine {
                 localizer.get(lang, "btn.prev.page"),
                 localizer.get(lang, "btn.next.page"),
                 lang);
-        outboxService.enqueueSessionMessage(conversation.getId(), conversation.getPhoneE164(), menu);
+        enqueueReply(conversation, menu);
     }
 
     private void handleLanguageSelection(
@@ -272,8 +276,10 @@ public class WhatsAppConversationEngine {
             Instant now) {
         String selectedLang = resolveLanguageChoice(interactiveId, textNormalized);
         if (selectedLang == null) {
-            sendInvalidPrompt(conversation);
-            sendLanguagePrompt(conversation, localizer.get(conversation.getLanguage(), "welcome.language"));
+            String combined = localizer.get(conversation.getLanguage(), "invalid.input")
+                    + "\n\n"
+                    + localizer.get(conversation.getLanguage(), "welcome.language");
+            sendLanguagePrompt(conversation, combined);
             return;
         }
         conversation.updateLanguage(selectedLang, now);
@@ -291,6 +297,11 @@ public class WhatsAppConversationEngine {
             String interactiveId,
             String textNormalized,
             Instant now) {
+        // Ignore stale duplicate tap on the already-selected language button from the previous step
+        if (isDuplicateLanguageTap(interactiveId, conversation.getLanguage())) {
+            LOGGER.info("Ignoring duplicate language button tap in AWAITING_CATEGORY state");
+            return;
+        }
         if (WhatsAppMenuBuilder.NEXT_PAGE_ID.equals(interactiveId) || "next".equals(textNormalized)) {
             ctx.setMenuPage(ctx.getMenuPage() + 1);
             conversation.transition(ConversationState.AWAITING_CATEGORY, writeContext(ctx), now, nextExpiry(now));
@@ -309,8 +320,7 @@ public class WhatsAppConversationEngine {
         List<BotCategoryDto> categories = fetchAllActiveCategories(conversation.getLanguage());
         BotCategoryDto matched = matchCategory(categories, interactiveId, textNormalized);
         if (matched == null) {
-            sendInvalidPrompt(conversation);
-            sendCategoryMenu(conversation, ctx.getMenuPage());
+            sendCategoryMenu(conversation, ctx.getMenuPage(), true);
             return;
         }
         ctx.setCategoryId(matched.id());
@@ -327,6 +337,11 @@ public class WhatsAppConversationEngine {
             String interactiveId,
             String textNormalized,
             Instant now) {
+        // Ignore stale duplicate tap on the already-selected category button from the previous step
+        if (ctx.getCategoryId() != null && (CAT_PREFIX + ctx.getCategoryId()).equalsIgnoreCase(interactiveId)) {
+            LOGGER.info("Ignoring duplicate category button tap in AWAITING_SUB_SERVICE state");
+            return;
+        }
         BotCategoryDto category = fetchCategoryById(conversation.getLanguage(), ctx.getCategoryId());
         if (category == null
                 || category.services() == null
@@ -351,8 +366,7 @@ public class WhatsAppConversationEngine {
 
         BotServiceDto matched = matchService(category.services(), interactiveId, textNormalized);
         if (matched == null) {
-            sendInvalidPrompt(conversation);
-            sendSubServiceMenu(conversation, category, ctx.getMenuPage());
+            sendSubServiceMenu(conversation, category, ctx.getMenuPage(), true);
             return;
         }
         ctx.setServiceId(matched.id());
@@ -378,6 +392,10 @@ public class WhatsAppConversationEngine {
             String interactiveId,
             String textNormalized,
             Instant now) {
+        if (ctx.getServiceId() != null && (SVC_PREFIX + ctx.getServiceId()).equalsIgnoreCase(interactiveId)) {
+            LOGGER.info("Ignoring duplicate sub-service tap in AWAITING_ISSUE_SELECTION state");
+            return;
+        }
         BotServiceDto service = fetchServiceById(conversation.getLanguage(), ctx.getCategoryId(), ctx.getServiceId());
         if (service == null) {
             sendNoServicesAndReset(conversation, now);
@@ -412,8 +430,7 @@ public class WhatsAppConversationEngine {
 
         BotIssueDto matched = matchIssue(service.issues(), interactiveId, textNormalized);
         if (matched == null) {
-            sendInvalidPrompt(conversation);
-            sendIssueMenu(conversation, service, ctx.getMenuPage());
+            sendIssueMenu(conversation, service, ctx.getMenuPage(), true);
             return;
         }
         ctx.setIssueTypeId(matched.id());
@@ -434,7 +451,7 @@ public class WhatsAppConversationEngine {
                 localizer.get(lang, "btn.prev.page"),
                 localizer.get(lang, "btn.next.page"),
                 lang);
-        outboxService.enqueueSessionMessage(conversation.getId(), conversation.getPhoneE164(), payload);
+        enqueueReply(conversation, payload);
     }
 
     private void handleIssueDescription(
@@ -593,8 +610,7 @@ public class WhatsAppConversationEngine {
         }
         BookingPreviewDto preview =
                 bookingCaptureService.previewBooking(ctx.getServiceId(), ctx.getServiceAreaId(), now);
-        sendInvalidPrompt(conversation);
-        sendOffHoursPrompt(conversation, preview);
+        sendOffHoursPrompt(conversation, preview, true);
     }
 
     private void handleConfirmation(
@@ -610,8 +626,7 @@ public class WhatsAppConversationEngine {
                 || "yes".equals(textNormalized))) {
             BookingPreviewDto preview =
                     bookingCaptureService.previewBooking(ctx.getServiceId(), ctx.getServiceAreaId(), now);
-            sendInvalidPrompt(conversation);
-            sendConfirmationPrompt(conversation, ctx, preview);
+            sendConfirmationPrompt(conversation, ctx, preview, true);
             return;
         }
 
@@ -659,7 +674,7 @@ public class WhatsAppConversationEngine {
                 localizer.get(lang, "btn.prev.page"),
                 localizer.get(lang, "btn.next.page"),
                 lang);
-        outboxService.enqueueSessionMessage(conversation.getId(), conversation.getPhoneE164(), msg);
+        enqueueReply(conversation, msg);
     }
 
     private void handlePostBookingState(ConversationEntity conversation, ConversationDraftContext ctx, Instant now) {
@@ -679,7 +694,7 @@ public class WhatsAppConversationEngine {
                 lang);
         conversation.transition(ConversationState.BOOKING_CREATED, writeContext(ctx), now, nextExpiry(now));
         conversationRepository.save(conversation);
-        outboxService.enqueueSessionMessage(conversation.getId(), conversation.getPhoneE164(), msg);
+        enqueueReply(conversation, msg);
     }
 
     private void handleCancel(
@@ -713,6 +728,10 @@ public class WhatsAppConversationEngine {
     }
 
     private void sendCategoryMenu(ConversationEntity conversation, int page) {
+        sendCategoryMenu(conversation, page, false);
+    }
+
+    private void sendCategoryMenu(ConversationEntity conversation, int page, boolean prefixInvalid) {
         String lang = conversation.getLanguage();
         List<BotCategoryDto> categories = fetchAllActiveCategories(lang);
         if (categories.isEmpty()) {
@@ -722,8 +741,11 @@ public class WhatsAppConversationEngine {
         List<WhatsAppMenuBuilder.MenuChoice> choices = categories.stream()
                 .map(c -> new WhatsAppMenuBuilder.MenuChoice(CAT_PREFIX + c.id(), c.label(), null))
                 .toList();
+        String prompt = prefixInvalid
+                ? localizer.get(lang, "invalid.input") + "\n\n" + localizer.get(lang, "prompt.category")
+                : localizer.get(lang, "prompt.category");
         OutboundWhatsAppPayload menu = menuBuilder.buildMenu(
-                prefixTestMode(lang, localizer.get(lang, "prompt.category")),
+                prefixTestMode(lang, prompt),
                 localizer.get(lang, "list.select.button"),
                 localizer.get(lang, "list.categories.title"),
                 choices,
@@ -731,16 +753,26 @@ public class WhatsAppConversationEngine {
                 localizer.get(lang, "btn.prev.page"),
                 localizer.get(lang, "btn.next.page"),
                 lang);
-        outboxService.enqueueSessionMessage(conversation.getId(), conversation.getPhoneE164(), menu);
+        enqueueReply(conversation, menu);
     }
 
     private void sendSubServiceMenu(ConversationEntity conversation, BotCategoryDto category, int page) {
+        sendSubServiceMenu(conversation, category, page, false);
+    }
+
+    private void sendSubServiceMenu(
+            ConversationEntity conversation, BotCategoryDto category, int page, boolean prefixInvalid) {
         String lang = conversation.getLanguage();
         List<WhatsAppMenuBuilder.MenuChoice> choices = category.services().stream()
                 .map(s -> new WhatsAppMenuBuilder.MenuChoice(SVC_PREFIX + s.id(), s.label(), null))
                 .toList();
+        String prompt = prefixInvalid
+                ? localizer.get(lang, "invalid.input")
+                        + "\n\n"
+                        + localizer.get(lang, "prompt.subservice", category.label())
+                : localizer.get(lang, "prompt.subservice", category.label());
         OutboundWhatsAppPayload menu = menuBuilder.buildMenu(
-                prefixTestMode(lang, localizer.get(lang, "prompt.subservice", category.label())),
+                prefixTestMode(lang, prompt),
                 localizer.get(lang, "list.select.button"),
                 localizer.get(lang, "list.services.title"),
                 choices,
@@ -748,18 +780,26 @@ public class WhatsAppConversationEngine {
                 localizer.get(lang, "btn.prev.page"),
                 localizer.get(lang, "btn.next.page"),
                 lang);
-        outboxService.enqueueSessionMessage(conversation.getId(), conversation.getPhoneE164(), menu);
+        enqueueReply(conversation, menu);
     }
 
     private void sendIssueMenu(ConversationEntity conversation, BotServiceDto service, int page) {
+        sendIssueMenu(conversation, service, page, false);
+    }
+
+    private void sendIssueMenu(
+            ConversationEntity conversation, BotServiceDto service, int page, boolean prefixInvalid) {
         String lang = conversation.getLanguage();
         List<WhatsAppMenuBuilder.MenuChoice> choices = new ArrayList<>();
         for (BotIssueDto issue : service.issues()) {
             choices.add(new WhatsAppMenuBuilder.MenuChoice(ISS_PREFIX + issue.id(), issue.label(), null));
         }
         choices.add(new WhatsAppMenuBuilder.MenuChoice(ISSUE_OTHER_ID, localizer.get(lang, "btn.other.issue"), null));
+        String prompt = prefixInvalid
+                ? localizer.get(lang, "invalid.input") + "\n\n" + localizer.get(lang, "prompt.issue", service.label())
+                : localizer.get(lang, "prompt.issue", service.label());
         OutboundWhatsAppPayload menu = menuBuilder.buildMenu(
-                prefixTestMode(lang, localizer.get(lang, "prompt.issue", service.label())),
+                prefixTestMode(lang, prompt),
                 localizer.get(lang, "list.select.button"),
                 localizer.get(lang, "list.issues.title"),
                 choices,
@@ -767,7 +807,7 @@ public class WhatsAppConversationEngine {
                 localizer.get(lang, "btn.prev.page"),
                 localizer.get(lang, "btn.next.page"),
                 lang);
-        outboxService.enqueueSessionMessage(conversation.getId(), conversation.getPhoneE164(), menu);
+        enqueueReply(conversation, menu);
     }
 
     private void sendMediaPrompt(ConversationEntity conversation, String bodyText) {
@@ -784,13 +824,18 @@ public class WhatsAppConversationEngine {
                 localizer.get(lang, "btn.prev.page"),
                 localizer.get(lang, "btn.next.page"),
                 lang);
-        outboxService.enqueueSessionMessage(conversation.getId(), conversation.getPhoneE164(), menu);
+        enqueueReply(conversation, menu);
     }
 
     private void sendOffHoursPrompt(ConversationEntity conversation, BookingPreviewDto preview) {
+        sendOffHoursPrompt(conversation, preview, false);
+    }
+
+    private void sendOffHoursPrompt(ConversationEntity conversation, BookingPreviewDto preview, boolean prefixInvalid) {
         String lang = conversation.getLanguage();
         String slotText = preview.nextOpeningSlot() != null ? SLOT_FORMATTER.format(preview.nextOpeningSlot()) : "";
-        String body = localizer.get(lang, "prompt.offhours", preview.operatingHoursSummary(), slotText);
+        String baseBody = localizer.get(lang, "prompt.offhours", preview.operatingHoursSummary(), slotText);
+        String body = prefixInvalid ? localizer.get(lang, "invalid.input") + "\n\n" + baseBody : baseBody;
         OutboundWhatsAppPayload menu = menuBuilder.buildMenu(
                 prefixTestMode(lang, body),
                 localizer.get(lang, "list.select.button"),
@@ -803,11 +848,19 @@ public class WhatsAppConversationEngine {
                 localizer.get(lang, "btn.prev.page"),
                 localizer.get(lang, "btn.next.page"),
                 lang);
-        outboxService.enqueueSessionMessage(conversation.getId(), conversation.getPhoneE164(), menu);
+        enqueueReply(conversation, menu);
     }
 
     private void sendConfirmationPrompt(
             ConversationEntity conversation, ConversationDraftContext ctx, BookingPreviewDto preview) {
+        sendConfirmationPrompt(conversation, ctx, preview, false);
+    }
+
+    private void sendConfirmationPrompt(
+            ConversationEntity conversation,
+            ConversationDraftContext ctx,
+            BookingPreviewDto preview,
+            boolean prefixInvalid) {
         String lang = conversation.getLanguage();
         String serviceText = ctx.getServiceLabel() != null ? ctx.getServiceLabel() : preview.serviceName();
         String locText = !preview.areaName().isBlank() ? preview.areaName() : safeLocationDisplay(ctx);
@@ -815,7 +868,7 @@ public class WhatsAppConversationEngine {
         String scheduledLine = ctx.getScheduledFor() != null
                 ? localizer.get(lang, "scheduled.line", SLOT_FORMATTER.format(ctx.getScheduledFor()))
                 : "";
-        String body = localizer.get(
+        String baseBody = localizer.get(
                 lang,
                 "prompt.confirmation",
                 serviceText,
@@ -825,6 +878,7 @@ public class WhatsAppConversationEngine {
                 placeholderTag,
                 preview.cancellationSummary(),
                 scheduledLine);
+        String body = prefixInvalid ? localizer.get(lang, "invalid.input") + "\n\n" + baseBody : baseBody;
         OutboundWhatsAppPayload menu = menuBuilder.buildMenu(
                 prefixTestMode(lang, body),
                 localizer.get(lang, "list.select.button"),
@@ -837,11 +891,7 @@ public class WhatsAppConversationEngine {
                 localizer.get(lang, "btn.prev.page"),
                 localizer.get(lang, "btn.next.page"),
                 lang);
-        outboxService.enqueueSessionMessage(conversation.getId(), conversation.getPhoneE164(), menu);
-    }
-
-    private void sendInvalidPrompt(ConversationEntity conversation) {
-        enqueueText(conversation, localizer.get(conversation.getLanguage(), "invalid.input"));
+        enqueueReply(conversation, menu);
     }
 
     private void sendNoServicesAndReset(ConversationEntity conversation, Instant now) {
@@ -853,10 +903,35 @@ public class WhatsAppConversationEngine {
 
     private void enqueueText(ConversationEntity conversation, String text) {
         String lang = conversation.getLanguage();
-        outboxService.enqueueSessionMessage(
-                conversation.getId(),
-                conversation.getPhoneE164(),
-                OutboundWhatsAppPayload.text(prefixTestMode(lang, text), lang));
+        enqueueReply(conversation, menuBuilder.buildText(prefixTestMode(lang, text), lang));
+    }
+
+    private void enqueueReply(ConversationEntity conversation, OutboundWhatsAppPayload payload) {
+        ReplyCursor cursor = replyCursor.get();
+        if (cursor != null && cursor.sourceEventId != null && !cursor.sourceEventId.isBlank()) {
+            outboxService.enqueueSessionMessage(
+                    conversation.getId(), conversation.getPhoneE164(), payload, cursor.sourceEventId, cursor.nextSeq++);
+        } else {
+            outboxService.enqueueSessionMessage(conversation.getId(), conversation.getPhoneE164(), payload);
+        }
+    }
+
+    private boolean isDuplicateLanguageTap(String interactiveId, String currentLang) {
+        if (interactiveId == null || interactiveId.isBlank()) {
+            return false;
+        }
+        return (BTN_LANG_EN.equals(interactiveId) && "en".equalsIgnoreCase(currentLang))
+                || (BTN_LANG_HI.equals(interactiveId) && "hi".equalsIgnoreCase(currentLang))
+                || (BTN_LANG_MR.equals(interactiveId) && "mr".equalsIgnoreCase(currentLang));
+    }
+
+    private static final class ReplyCursor {
+        private final String sourceEventId;
+        private int nextSeq;
+
+        private ReplyCursor(String sourceEventId) {
+            this.sourceEventId = sourceEventId;
+        }
     }
 
     private List<BotCategoryDto> fetchAllActiveCategories(String lang) {

@@ -6,23 +6,26 @@ import com.quickfix.whatsapp.api.WhatsAppTemplateKey;
 import com.quickfix.whatsapp.api.WhatsAppTemplateResolver;
 import com.quickfix.whatsapp.domain.ConversationEntity;
 import com.quickfix.whatsapp.domain.OutboxMessageKind;
-import com.quickfix.whatsapp.domain.OutboxStatus;
 import com.quickfix.whatsapp.domain.WhatsAppLogMasker;
 import com.quickfix.whatsapp.domain.WhatsAppOutboxMessageEntity;
 import com.quickfix.whatsapp.repository.ConversationRepository;
 import com.quickfix.whatsapp.repository.WhatsAppOutboxRepository;
+import java.net.SocketTimeoutException;
+import java.net.http.HttpTimeoutException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Transactional outbox for outbound WhatsApp messages with 24-hour customer-service window
- * enforcement, approved template resolution, exponential backoff retries, and delivery status updates.
+ * enforcement, approved template resolution, atomic worker claiming (preventing concurrent
+ * duplicate sends), per-event deduplication, safe retry/timeout handling, and delivery status updates.
  */
 @Service
 public class WhatsAppOutboxService {
@@ -30,30 +33,60 @@ public class WhatsAppOutboxService {
     private static final Logger LOGGER = LoggerFactory.getLogger(WhatsAppOutboxService.class);
 
     private final WhatsAppOutboxRepository outboxRepository;
+    private final WhatsAppOutboxClaimStore claimStore;
     private final ConversationRepository conversationRepository;
     private final WhatsAppProvider provider;
     private final WhatsAppTemplateResolver templateResolver;
     private final WhatsAppMenuLimitsProperties limits;
+    private final WhatsAppMenuBuilder menuBuilder;
     private final ObjectMapper objectMapper;
 
+    @SuppressWarnings("checkstyle:ParameterNumber")
     public WhatsAppOutboxService(
             WhatsAppOutboxRepository outboxRepository,
+            WhatsAppOutboxClaimStore claimStore,
             ConversationRepository conversationRepository,
             WhatsAppProvider provider,
             WhatsAppTemplateResolver templateResolver,
             WhatsAppMenuLimitsProperties limits,
+            WhatsAppMenuBuilder menuBuilder,
             ObjectMapper objectMapper) {
         this.outboxRepository = outboxRepository;
+        this.claimStore = claimStore;
         this.conversationRepository = conversationRepository;
         this.provider = provider;
         this.templateResolver = templateResolver;
         this.limits = limits;
+        this.menuBuilder = menuBuilder;
         this.objectMapper = objectMapper;
     }
 
     @Transactional
     public WhatsAppOutboxMessageEntity enqueueSessionMessage(
             UUID conversationId, String recipientPhoneE164, OutboundWhatsAppPayload payload) {
+        return enqueueSessionMessage(conversationId, recipientPhoneE164, payload, null, 0);
+    }
+
+    @Transactional
+    public WhatsAppOutboxMessageEntity enqueueSessionMessage(
+            UUID conversationId,
+            String recipientPhoneE164,
+            OutboundWhatsAppPayload payload,
+            String sourceEventId,
+            int replySeq) {
+        menuBuilder.validateMetaCompliance(payload);
+        if (sourceEventId != null && !sourceEventId.isBlank()) {
+            Optional<WhatsAppOutboxMessageEntity> existing =
+                    outboxRepository.findBySourceEventIdAndReplySeq(sourceEventId, replySeq);
+            if (existing.isPresent()) {
+                LOGGER.info(
+                        "Skipping duplicate WhatsApp outbox enqueue for event {} seq {} (existing outboxId={})",
+                        sourceEventId,
+                        replySeq,
+                        existing.get().getId());
+                return existing.get();
+            }
+        }
         Instant now = Instant.now();
         String json = serialize(payload);
         WhatsAppOutboxMessageEntity entity = new WhatsAppOutboxMessageEntity(
@@ -66,15 +99,26 @@ public class WhatsAppOutboxService {
                 json,
                 true,
                 limits.outboxMaxAttempts(),
+                sourceEventId != null && !sourceEventId.isBlank() ? sourceEventId : null,
+                replySeq,
                 now);
-        WhatsAppOutboxMessageEntity saved = outboxRepository.save(entity);
-        LOGGER.info(
-                "WhatsApp reply queued: outboxId={}, kind={}, recipient={}, lang={}",
-                saved.getId(),
-                saved.getMessageKind(),
-                WhatsAppLogMasker.maskPhone(recipientPhoneE164),
-                saved.getLanguageCode());
-        return saved;
+        try {
+            WhatsAppOutboxMessageEntity saved = outboxRepository.save(entity);
+            LOGGER.info(
+                    "WhatsApp reply queued: outboxId={}, kind={}, recipient={}, lang={}",
+                    saved.getId(),
+                    saved.getMessageKind(),
+                    WhatsAppLogMasker.maskPhone(recipientPhoneE164),
+                    saved.getLanguageCode());
+            return saved;
+        } catch (DataIntegrityViolationException ex) {
+            if (sourceEventId != null && !sourceEventId.isBlank()) {
+                return outboxRepository
+                        .findBySourceEventIdAndReplySeq(sourceEventId, replySeq)
+                        .orElseThrow(() -> ex);
+            }
+            throw ex;
+        }
     }
 
     @Transactional
@@ -112,15 +156,17 @@ public class WhatsAppOutboxService {
         return saved;
     }
 
-    @Transactional
+    /**
+     * Atomically claims due {@code PENDING} rows ({@code FOR UPDATE SKIP LOCKED -> PROCESSING}) in a
+     * short transaction, then sends each claimed message outside any row lock so concurrent callers
+     * (webhook thread + scheduler) can never double-send the same outbox message.
+     */
     public int dispatchDueMessages(Instant now) {
         Instant evalTime = now != null ? now : Instant.now();
-        List<WhatsAppOutboxMessageEntity> due =
-                outboxRepository.findTop50ByStatusAndNextRetryAtLessThanEqualOrderByCreatedAtAsc(
-                        OutboxStatus.PENDING, evalTime);
+        List<WhatsAppOutboxMessageEntity> claimed = claimStore.claimDueMessages(evalTime);
         int processed = 0;
-        for (WhatsAppOutboxMessageEntity message : due) {
-            dispatchSingle(message, evalTime);
+        for (WhatsAppOutboxMessageEntity message : claimed) {
+            dispatchClaimed(message, evalTime);
             processed++;
         }
         return processed;
@@ -137,27 +183,30 @@ public class WhatsAppOutboxService {
         });
     }
 
-    private void dispatchSingle(WhatsAppOutboxMessageEntity message, Instant now) {
+    private void dispatchClaimed(WhatsAppOutboxMessageEntity message, Instant now) {
         String maskedRecipient = WhatsAppLogMasker.maskPhone(message.getRecipientPhoneE164());
+        if (message.getProviderMessageId() != null
+                && !message.getProviderMessageId().isBlank()) {
+            LOGGER.warn("Skipping already-sent WhatsApp outbox message {}", message.getId());
+            return;
+        }
         if (message.getMessageKind() != OutboxMessageKind.TEMPLATE && message.isRequiresTemplateOutsideWindow()) {
             if (!isWithinCustomerServiceWindow(message, now)) {
-                message.markDeadLetter("OUTSIDE_24H_WINDOW_TEMPLATE_REQUIRED", now);
-                outboxRepository.save(message);
+                claimStore.markDeadLetter(message.getId(), "OUTSIDE_24H_WINDOW_TEMPLATE_REQUIRED", now);
                 LOGGER.warn(
                         "WhatsApp send attempt result: outcome=BLOCKED_24H_WINDOW outboxId={} kind={} recipient={}"
-                                + " status={}",
+                                + " status=DEAD_LETTER",
                         message.getId(),
                         message.getMessageKind(),
-                        maskedRecipient,
-                        message.getStatus());
+                        maskedRecipient);
                 return;
             }
         }
         try {
             OutboundWhatsAppPayload payload = deserialize(message.getPayloadJson());
+            menuBuilder.validateMetaCompliance(payload);
             WhatsAppProvider.ProviderSendResult result = provider.sendMessage(message.getRecipientPhoneE164(), payload);
-            message.markSent(result.providerMessageId(), now);
-            outboxRepository.save(message);
+            claimStore.markSent(message.getId(), result.providerMessageId(), now);
             LOGGER.info(
                     "WhatsApp send attempt result: outcome=SENT outboxId={} kind={} recipient={} adapter={}"
                             + " providerMessageId={}",
@@ -166,38 +215,62 @@ public class WhatsAppOutboxService {
                     maskedRecipient,
                     provider.adapterName(),
                     result.providerMessageId());
-        } catch (WhatsAppProviderException ex) {
-            String safeError = ex.getSanitizedSummary();
-            message.recordAttemptFailure(safeError, limits.outboxBaseBackoffSeconds(), now);
-            outboxRepository.save(message);
-            LOGGER.warn(
-                    "WhatsApp send attempt result: outcome=FAILED attempt={}/{} outboxId={} kind={} recipient={}"
-                            + " httpStatus={} metaErrorCode={} metaErrorSubcode={} status={} error={}",
-                    message.getAttemptCount(),
-                    message.getMaxAttempts(),
-                    message.getId(),
-                    message.getMessageKind(),
-                    maskedRecipient,
-                    ex.getHttpStatus(),
-                    ex.getProviderErrorCode(),
-                    ex.getProviderErrorSubcode(),
-                    message.getStatus(),
-                    safeError);
         } catch (RuntimeException ex) {
+            if (isAmbiguousTimeout(ex)) {
+                // Request may already have been delivered by Meta before read timeout; do NOT auto-retry
+                claimStore.markAmbiguousTimeout(message.getId(), "AMBIGUOUS_TIMEOUT_NO_AUTO_RETRY", now);
+                LOGGER.warn(
+                        "WhatsApp send attempt result: outcome=AMBIGUOUS_TIMEOUT outboxId={} kind={} recipient={}"
+                                + " status=FAILED error=AMBIGUOUS_TIMEOUT_NO_AUTO_RETRY",
+                        message.getId(),
+                        message.getMessageKind(),
+                        maskedRecipient);
+                return;
+            }
+            if (ex instanceof WhatsAppProviderException pex) {
+                String safeError = pex.getSanitizedSummary();
+                WhatsAppOutboxMessageEntity updated = claimStore.recordAttemptFailure(
+                        message.getId(), safeError, limits.outboxBaseBackoffSeconds(), now);
+                LOGGER.warn(
+                        "WhatsApp send attempt result: outcome=FAILED attempt={}/{} outboxId={} kind={} recipient={}"
+                                + " httpStatus={} metaErrorCode={} metaErrorSubcode={} status={} error={}",
+                        updated != null ? updated.getAttemptCount() : message.getAttemptCount() + 1,
+                        message.getMaxAttempts(),
+                        message.getId(),
+                        message.getMessageKind(),
+                        maskedRecipient,
+                        pex.getHttpStatus(),
+                        pex.getProviderErrorCode(),
+                        pex.getProviderErrorSubcode(),
+                        updated != null ? updated.getStatus() : "UNKNOWN",
+                        safeError);
+                return;
+            }
             String safeError = ex.getClass().getSimpleName() + ": delivery failed";
-            message.recordAttemptFailure(safeError, limits.outboxBaseBackoffSeconds(), now);
-            outboxRepository.save(message);
+            WhatsAppOutboxMessageEntity updated =
+                    claimStore.recordAttemptFailure(message.getId(), safeError, limits.outboxBaseBackoffSeconds(), now);
             LOGGER.warn(
                     "WhatsApp send attempt result: outcome=FAILED attempt={}/{} outboxId={} kind={} recipient={}"
                             + " status={} error={}",
-                    message.getAttemptCount(),
+                    updated != null ? updated.getAttemptCount() : message.getAttemptCount() + 1,
                     message.getMaxAttempts(),
                     message.getId(),
                     message.getMessageKind(),
                     maskedRecipient,
-                    message.getStatus(),
+                    updated != null ? updated.getStatus() : "UNKNOWN",
                     safeError);
         }
+    }
+
+    static boolean isAmbiguousTimeout(Throwable ex) {
+        Throwable cursor = ex;
+        while (cursor != null) {
+            if (cursor instanceof SocketTimeoutException || cursor instanceof HttpTimeoutException) {
+                return true;
+            }
+            cursor = cursor.getCause();
+        }
+        return false;
     }
 
     private boolean isWithinCustomerServiceWindow(WhatsAppOutboxMessageEntity message, Instant now) {

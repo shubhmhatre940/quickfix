@@ -35,16 +35,22 @@ public class MetaCloudWhatsAppProvider implements WhatsAppProvider {
     private final WhatsAppConfigProperties config;
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
+    private final WhatsAppMenuBuilder menuBuilder;
 
     public MetaCloudWhatsAppProvider(
-            WhatsAppConfigProperties config, RestClient.Builder restClientBuilder, ObjectMapper objectMapper) {
+            WhatsAppConfigProperties config,
+            RestClient.Builder restClientBuilder,
+            ObjectMapper objectMapper,
+            WhatsAppMenuBuilder menuBuilder) {
         this.config = config;
         this.restClient = restClientBuilder.build();
         this.objectMapper = objectMapper;
+        this.menuBuilder = menuBuilder;
     }
 
     @Override
     public ProviderSendResult sendMessage(String recipientPhoneE164, OutboundWhatsAppPayload payload) {
+        menuBuilder.validateMetaCompliance(payload);
         String normalizedTo = recipientPhoneE164.replaceAll("[^0-9]", "");
         String maskedRecipient = WhatsAppLogMasker.maskPhone(recipientPhoneE164);
         Map<String, Object> body = buildMetaRequestBody(normalizedTo, payload);

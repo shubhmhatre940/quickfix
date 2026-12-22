@@ -74,6 +74,8 @@ class WhatsAppConversationEngineTest {
         conversationRepository = mock(ConversationRepository.class);
         when(conversationRepository.findByPhoneE164(anyString()))
                 .thenAnswer(inv -> Optional.ofNullable(conversationsByPhone.get(inv.getArgument(0))));
+        when(conversationRepository.findByPhoneE164ForUpdate(anyString()))
+                .thenAnswer(inv -> Optional.ofNullable(conversationsByPhone.get(inv.getArgument(0))));
         when(conversationRepository.save(any())).thenAnswer(inv -> {
             ConversationEntity entity = inv.getArgument(0);
             conversationsByPhone.put(entity.getPhoneE164(), entity);
@@ -129,6 +131,11 @@ class WhatsAppConversationEngineTest {
             enqueuedPayloads.add(inv.getArgument(2));
             return null;
         });
+        when(outboxService.enqueueSessionMessage(any(), anyString(), any(), any(), anyInt()))
+                .thenAnswer(inv -> {
+                    enqueuedPayloads.add(inv.getArgument(2));
+                    return null;
+                });
 
         RuntimeStatusService runtimeStatusService = mock(RuntimeStatusService.class);
         when(runtimeStatusService.getRuntimeStatus())
@@ -353,6 +360,34 @@ class WhatsAppConversationEngineTest {
         engine.handleInboundMessage(techMsg);
         assertThat(lastPayload().bodyText()).contains("Technician Portal");
         verify(bookingCaptureService, never()).createServiceRequest(any());
+    }
+
+    @Test
+    void producesExactlyOneReplyPerActionAndIgnoresStaleDuplicateButtonTaps() {
+        enqueuedPayloads.clear();
+        sendText("dup-1", "Hi");
+        assertThat(enqueuedPayloads).hasSize(1);
+        assertState(ConversationState.AWAITING_LANGUAGE);
+
+        // Tap English -> exactly 1 category menu reply
+        sendInteractive("dup-2", "lang_en");
+        assertThat(enqueuedPayloads).hasSize(2);
+        assertState(ConversationState.AWAITING_CATEGORY);
+
+        // Stale duplicate tap of English right after entering AWAITING_CATEGORY -> 0 extra replies
+        sendInteractive("dup-3", "lang_en");
+        assertThat(enqueuedPayloads).hasSize(2);
+        assertState(ConversationState.AWAITING_CATEGORY);
+
+        // Tap Electrician -> exactly 1 sub-service reply
+        sendInteractive("dup-4", "cat_" + CAT_ID);
+        assertThat(enqueuedPayloads).hasSize(3);
+        assertState(ConversationState.AWAITING_SUB_SERVICE);
+
+        // Stale duplicate tap of Electrician right after entering AWAITING_SUB_SERVICE -> 0 extra replies
+        sendInteractive("dup-5", "cat_" + CAT_ID);
+        assertThat(enqueuedPayloads).hasSize(3);
+        assertState(ConversationState.AWAITING_SUB_SERVICE);
     }
 
     private void sendText(String eventId, String text) {

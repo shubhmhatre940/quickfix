@@ -44,7 +44,8 @@ class MetaCloudWhatsAppProviderTest {
                 "synthetic-verify-token-30chars",
                 false,
                 5000);
-        provider = new MetaCloudWhatsAppProvider(config, builder, new ObjectMapper());
+        WhatsAppMenuLimitsProperties limits = new WhatsAppMenuLimitsProperties(3, 10, 20, 24, 72, 24, 30, 4, 3, 10);
+        provider = new MetaCloudWhatsAppProvider(config, builder, new ObjectMapper(), new WhatsAppMenuBuilder(limits));
     }
 
     @Test
