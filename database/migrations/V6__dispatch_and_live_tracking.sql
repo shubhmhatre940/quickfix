@@ -2,7 +2,7 @@
 -- Flyway Migration V6: Dispatch Engine, Atomic Acceptance & Live Tracking
 -- Plan V2.0 Sections 4.3, 4.4, 6, 11, 12.1–12.3, 14, Appendix A
 -- Binding Decisions: FD-12, FD-17, FD-18, FD-19
--- Governance: UUID PKs, TIMESTAMPTZ, integer paise/meters/ratings (no float money).
+-- Governance: UUID PKs, TIMESTAMPTZ, integer paise/meters/ratings only.
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
