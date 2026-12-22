@@ -59,10 +59,22 @@ public class WhatsAppConfigurationValidator implements InitializingBean {
                 throw new IllegalStateException(
                         "Missing or placeholder Meta WhatsApp environment variables: " + String.join(", ", missing));
             }
-            LOGGER.info("WhatsApp Cloud API configuration validated (providerMode=meta)");
+            LOGGER.info(
+                    "WhatsApp Cloud API configuration validated (providerMode=meta, apiBaseUrl={}, phoneNumberIdLen={},"
+                            + " wabaIdLen={}, accessTokenLen={}, appSecretLen={}, verifyTokenLen={})",
+                    config.apiBaseUrl(),
+                    safeLength(config.phoneNumberId()),
+                    safeLength(config.businessAccountId()),
+                    safeLength(config.accessToken()),
+                    safeLength(config.appSecret()),
+                    safeLength(config.webhookVerifyToken()));
         } else {
             LOGGER.info("WhatsApp configured in local/test fake adapter mode (providerMode=fake)");
         }
+    }
+
+    private int safeLength(String value) {
+        return value != null ? value.length() : 0;
     }
 
     private void checkRequired(List<String> missing, String envName, String value) {

@@ -33,10 +33,14 @@ public class WhatsAppSenderLookupServiceImpl implements WhatsAppSenderLookupServ
         Optional<UserEntity> registeredUser = userRepository.findByPhoneE164(normalized);
         if (registeredUser.isPresent()) {
             UserEntity user = registeredUser.get();
-            WhatsAppSenderRole role = user.getRole() == QuickFixRole.TECHNICIAN
-                    ? WhatsAppSenderRole.TECHNICIAN
-                    : WhatsAppSenderRole.ADMIN;
-            return new ResolvedWhatsAppSenderDto(role, user.getId(), null, normalized, user.getDisplayName(), "en");
+            if (user.getRole() == QuickFixRole.TECHNICIAN) {
+                return new ResolvedWhatsAppSenderDto(
+                        WhatsAppSenderRole.TECHNICIAN, user.getId(), null, normalized, user.getDisplayName(), "en");
+            }
+            if (user.getRole().isAdminRole()) {
+                return new ResolvedWhatsAppSenderDto(
+                        WhatsAppSenderRole.ADMIN, user.getId(), null, normalized, user.getDisplayName(), "en");
+            }
         }
 
         Instant now = Instant.now();

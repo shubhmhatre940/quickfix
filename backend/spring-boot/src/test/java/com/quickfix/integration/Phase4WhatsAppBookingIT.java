@@ -308,6 +308,48 @@ class Phase4WhatsAppBookingIT extends PostgresPostgisTestBase {
                 .andExpect(jsonPath("$.code").value("WEBHOOK_RATE_LIMITED"));
     }
 
+    @Test
+    void resolvesUnknownFirstTimeSenderCreatesCustomerAndDispatchesWelcomeMenu() throws Exception {
+        String brandNewDigits = "919800009999";
+        String brandNewE164 = "+" + brandNewDigits;
+
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT count(*) FROM customers WHERE phone_e164 = ?", Integer.class, brandNewE164))
+                .isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT count(*) FROM users WHERE phone_e164 = ?", Integer.class, brandNewE164))
+                .isZero();
+
+        byte[] hiPayload = buildTextWebhook(
+                "wamid.first.contact.1", brandNewDigits, "Hi", Instant.now().getEpochSecond());
+        postSignedWebhook(hiPayload);
+
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT processing_status FROM webhook_events WHERE provider_event_id = ?",
+                        String.class,
+                        "wamid.first.contact.1"))
+                .isEqualTo("PROCESSED");
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT opted_in FROM customers WHERE phone_e164 = ?", Boolean.class, brandNewE164))
+                .isTrue();
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT sender_role || ':' || state FROM conversations WHERE phone_e164 = ?",
+                        String.class,
+                        brandNewE164))
+                .isEqualTo("CUSTOMER:AWAITING_LANGUAGE");
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT status || ':' || message_kind FROM whatsapp_outbox_messages"
+                                + " WHERE recipient_phone_e164 = ?",
+                        String.class,
+                        brandNewE164))
+                .isEqualTo("SENT:REPLY_BUTTONS");
+
+        FakeWhatsAppProvider.CapturedOutboundMessage welcome = lastSentTo(brandNewE164);
+        assertThat(welcome.payload().kindName()).isEqualTo("REPLY_BUTTONS");
+        assertThat(welcome.payload().bodyText()).contains("Welcome to QuickFix");
+        assertThat(welcome.payload().options()).hasSize(3);
+    }
+
     private void postSignedWebhook(byte[] payload) throws Exception {
         mockMvc.perform(post("/api/webhooks/whatsapp")
                         .contentType(MediaType.APPLICATION_JSON)
