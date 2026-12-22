@@ -15,3 +15,4 @@ Every significant architectural, security, data-modelling, or tooling decision i
 | [0007](0007-versioned-config-and-catalogue-caching.md) | Append-Only Effective-Dated Configuration, Policy Resolution, and Catalogue Cache Invalidation | Accepted |
 | [0008](0008-technician-presence-location-and-private-storage.md) | Technician Presence State Machine, Browser GPS Ingestion & Private Document Storage | Accepted |
 | [0009](0009-whatsapp-webhook-outbox-and-conversation-engine.md) | WhatsApp Webhook Security, Idempotent Async Pipeline, Transactional Outbox & Conversation Engine | Accepted |
+| [0010](0010-dispatch-engine-atomic-acceptance-and-live-tracking.md) | Dispatch Engine, Atomic First-Valid Acceptance, Signed Tracking Tokens & Real-Time WebSockets | Accepted |
