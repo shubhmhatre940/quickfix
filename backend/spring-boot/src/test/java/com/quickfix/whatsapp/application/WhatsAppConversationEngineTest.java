@@ -23,6 +23,7 @@ import com.quickfix.catalogue.api.BotCategoryDto;
 import com.quickfix.catalogue.api.BotIssueDto;
 import com.quickfix.catalogue.api.BotServiceDto;
 import com.quickfix.catalogue.api.TranslationReviewStatus;
+import com.quickfix.dispatch.api.DispatchOfferActionService;
 import com.quickfix.identity.api.ResolvedWhatsAppSenderDto;
 import com.quickfix.identity.api.WhatsAppSenderLookupService;
 import com.quickfix.identity.api.WhatsAppSenderRole;
@@ -58,6 +59,7 @@ class WhatsAppConversationEngineTest {
     private WhatsAppSenderLookupService senderLookupService;
     private BotCatalogueService botCatalogueService;
     private BookingCaptureService bookingCaptureService;
+    private DispatchOfferActionService dispatchOfferActionService;
     private FakeWhatsAppProvider fakeProvider;
     private WhatsAppOutboxService outboxService;
     private AtomicReference<Instant> currentClock;
@@ -126,6 +128,10 @@ class WhatsAppConversationEngineTest {
                 .thenReturn(new BookingMediaDraftDto("IMAGE", "m1", "booking-media/1.png", "image/png", 12, "abc"));
 
         fakeProvider = new FakeWhatsAppProvider();
+        dispatchOfferActionService = mock(DispatchOfferActionService.class);
+        when(dispatchOfferActionService.retryCustomerNoTechnicianBooking(any())).thenReturn(Optional.empty());
+        when(dispatchOfferActionService.findLatestPendingOfferIdForTechnician(any()))
+                .thenReturn(Optional.empty());
         outboxService = mock(WhatsAppOutboxService.class);
         when(outboxService.enqueueSessionMessage(any(), anyString(), any())).thenAnswer(inv -> {
             enqueuedPayloads.add(inv.getArgument(2));
@@ -182,6 +188,7 @@ class WhatsAppConversationEngineTest {
                 senderLookupService,
                 botCatalogueService,
                 bookingCaptureService,
+                dispatchOfferActionService,
                 fakeProvider,
                 outboxService,
                 menuBuilder,
