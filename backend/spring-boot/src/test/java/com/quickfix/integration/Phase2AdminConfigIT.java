@@ -345,6 +345,7 @@ class Phase2AdminConfigIT extends PostgresPostgisTestBase {
                 LocalTime.of(21, 0),
                 "Asia/Kolkata",
                 "SCHEDULE_OR_WAITLIST",
+                false,
                 Instant.parse("2026-08-01T00:00:00Z"),
                 null,
                 false,

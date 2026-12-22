@@ -58,6 +58,27 @@ public class TechnicianEntity {
     @Column(name = "verified_at")
     private Instant verifiedAt;
 
+    @Column(name = "completed_jobs_count", nullable = false)
+    private int completedJobsCount;
+
+    @Column(name = "cancelled_jobs_count", nullable = false)
+    private int cancelledJobsCount;
+
+    @Column(name = "rating_avg_x100", nullable = false)
+    private int ratingAvgX100;
+
+    @Column(name = "last_offered_at")
+    private Instant lastOfferedAt;
+
+    @Column(name = "last_assigned_at")
+    private Instant lastAssignedAt;
+
+    @Column(name = "reliability_review_required", nullable = false)
+    private boolean reliabilityReviewRequired;
+
+    @Column(name = "reliability_review_flagged_at")
+    private Instant reliabilityReviewFlaggedAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -73,6 +94,10 @@ public class TechnicianEntity {
         this.experienceYears = 0;
         this.preferredLanguage = "en";
         this.spokenLanguages = "en";
+        this.completedJobsCount = 0;
+        this.cancelledJobsCount = 0;
+        this.ratingAvgX100 = 500;
+        this.reliabilityReviewRequired = false;
         this.createdAt = now;
         this.updatedAt = now;
     }
@@ -133,6 +158,34 @@ public class TechnicianEntity {
         return verifiedAt;
     }
 
+    public int getCompletedJobsCount() {
+        return completedJobsCount;
+    }
+
+    public int getCancelledJobsCount() {
+        return cancelledJobsCount;
+    }
+
+    public int getRatingAvgX100() {
+        return ratingAvgX100;
+    }
+
+    public Instant getLastOfferedAt() {
+        return lastOfferedAt;
+    }
+
+    public Instant getLastAssignedAt() {
+        return lastAssignedAt;
+    }
+
+    public boolean isReliabilityReviewRequired() {
+        return reliabilityReviewRequired;
+    }
+
+    public Instant getReliabilityReviewFlaggedAt() {
+        return reliabilityReviewFlaggedAt;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }
@@ -171,6 +224,25 @@ public class TechnicianEntity {
         this.verificationReason = reason;
         this.verifiedBy = adminUserId;
         this.verifiedAt = now;
+        this.updatedAt = now;
+    }
+
+    public void recordOfferSent(Instant now) {
+        this.lastOfferedAt = now;
+        this.updatedAt = now;
+    }
+
+    public void recordAssignmentWon(Instant now) {
+        this.lastAssignedAt = now;
+        this.updatedAt = now;
+    }
+
+    public void recordPostAcceptanceCancellation(boolean openAdminReview, Instant now) {
+        this.cancelledJobsCount++;
+        if (openAdminReview && !this.reliabilityReviewRequired) {
+            this.reliabilityReviewRequired = true;
+            this.reliabilityReviewFlaggedAt = now;
+        }
         this.updatedAt = now;
     }
 }

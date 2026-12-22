@@ -7,6 +7,8 @@ import com.quickfix.configpolicy.api.TrackingPresencePolicyView;
 import com.quickfix.presence.api.ActiveLocationSessionDto;
 import com.quickfix.presence.api.LocationMode;
 import com.quickfix.presence.api.LocationState;
+import com.quickfix.presence.api.OnlineTechnicianPresenceDto;
+import com.quickfix.presence.api.PostGisCandidateDistanceDto;
 import com.quickfix.presence.api.PresenceSessionView;
 import com.quickfix.presence.api.PresenceStateMachine;
 import com.quickfix.presence.api.PresenceStateService;
@@ -16,6 +18,8 @@ import com.quickfix.presence.repository.TechnicianPresenceRepository;
 import com.quickfix.presence.web.dto.AdminTechnicianPresenceView;
 import com.quickfix.presence.web.dto.GoOnlineRequest;
 import com.quickfix.shared.error.ApiException;
+import com.quickfix.shared.events.BookingCancelledEvent;
+import com.quickfix.shared.events.TechnicianLocationUpdatedEvent;
 import com.quickfix.shared.events.TechnicianOnlineLocationEvent;
 import com.quickfix.shared.events.TechnicianStatusChangedEvent;
 import com.quickfix.shared.security.AuthenticatedPrincipal;
@@ -24,6 +28,7 @@ import com.quickfix.technician.api.TechnicianEligibilityService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -117,6 +122,8 @@ public class PresenceService implements PresenceStateService {
                 source,
                 LocationMode.WAITING.name(),
                 request.recordedAt()));
+        publishLocationUpdate(
+                presence, request.latitude(), request.longitude(), request.accuracyM(), request.recordedAt(), now);
 
         auditService.record(new AuditEventCommand(
                 principal.userId(),
@@ -239,6 +246,7 @@ public class PresenceService implements PresenceStateService {
             PresenceStateMachine.assertCanTransition(previous, PresenceStatus.OFFLINE);
             presence.goOffline(now);
             presenceRepository.save(presence);
+            publishLocationUpdate(presence, null, null, null, null, now);
         }
 
         auditService.record(new AuditEventCommand(
@@ -347,6 +355,7 @@ public class PresenceService implements PresenceStateService {
             presence.recordFreshLocation(accuracyM, source, recordedAt, locationState, now);
             presenceRepository.save(presence);
             presenceRepository.updateLatestLocation(technicianId, longitude, latitude);
+            publishLocationUpdate(presence, latitude, longitude, accuracyM, recordedAt, now);
         } else {
             presence.recordHeartbeatOnly(now);
             presenceRepository.save(presence);
@@ -368,7 +377,158 @@ public class PresenceService implements PresenceStateService {
         TechnicianPresenceEntity presence = getOrCreatePresence(technicianId, now);
         presence.markLocationIssue(issueState, now);
         presenceRepository.save(presence);
+        publishLocationUpdate(presence, null, null, presence.getLatestAccuracyM(), presence.getLatestLocationAt(), now);
         return toView(presence, policy, now);
+    }
+
+    @Override
+    @Transactional
+    public void markTechnicianBusy(UUID technicianId, UUID requestId) {
+        Instant now = Instant.now(clock);
+        TechnicianPresenceEntity presence = getOrCreatePresence(technicianId, now);
+        if (presence.getStatus() != PresenceStatus.BUSY) {
+            presence.transitionStatus(PresenceStatus.BUSY, now);
+        }
+        if (presence.isOnline()) {
+            presence.updateLocationMode(LocationMode.EN_ROUTE, now);
+        }
+        presenceRepository.save(presence);
+        Optional<TechnicianPresenceRepository.LatestCoordinateProjection> coord =
+                presenceRepository.findLatestCoordinate(technicianId);
+        publishLocationUpdate(
+                presence,
+                coord.map(TechnicianPresenceRepository.LatestCoordinateProjection::getLatitude)
+                        .orElse(null),
+                coord.map(TechnicianPresenceRepository.LatestCoordinateProjection::getLongitude)
+                        .orElse(null),
+                presence.getLatestAccuracyM(),
+                presence.getLatestLocationAt(),
+                now);
+    }
+
+    @Override
+    @Transactional
+    public void releaseTechnicianFromJob(UUID technicianId) {
+        if (technicianId == null) {
+            return;
+        }
+        Instant now = Instant.now(clock);
+        TrackingPresencePolicyView policy = policyLookupService.resolveTrackingPresencePolicy(now);
+        presenceRepository.findById(technicianId).ifPresent(presence -> {
+            if (!presence.isOnline()
+                    || (presence.getOnlineUntil() != null
+                            && !presence.getOnlineUntil().isAfter(now))) {
+                presence.goOffline(now);
+            } else {
+                presence.updateLocationMode(LocationMode.WAITING, now);
+                if (isLocationStale(presence, policy, now)) {
+                    presence.markStale(now);
+                } else if (presence.getStatus() == PresenceStatus.BUSY) {
+                    presence.transitionStatus(PresenceStatus.AVAILABLE, now);
+                }
+            }
+            presenceRepository.save(presence);
+            Optional<TechnicianPresenceRepository.LatestCoordinateProjection> coord =
+                    presenceRepository.findLatestCoordinate(technicianId);
+            publishLocationUpdate(
+                    presence,
+                    coord.map(TechnicianPresenceRepository.LatestCoordinateProjection::getLatitude)
+                            .orElse(null),
+                    coord.map(TechnicianPresenceRepository.LatestCoordinateProjection::getLongitude)
+                            .orElse(null),
+                    presence.getLatestAccuracyM(),
+                    presence.getLatestLocationAt(),
+                    now);
+        });
+    }
+
+    @Override
+    @Transactional
+    public void setJobLocationMode(UUID technicianId, LocationMode mode) {
+        if (technicianId == null || mode == null) {
+            return;
+        }
+        Instant now = Instant.now(clock);
+        presenceRepository.findById(technicianId).ifPresent(presence -> {
+            if (presence.isOnline()) {
+                presence.updateLocationMode(mode, now);
+                presenceRepository.save(presence);
+            }
+        });
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<OnlineTechnicianPresenceDto> listTechniciansWithCoordinates() {
+        Instant now = Instant.now(clock);
+        TrackingPresencePolicyView policy = policyLookupService.resolveTrackingPresencePolicy(now);
+        Map<UUID, TechnicianPresenceRepository.TechnicianCoordinateProjection> coords = new HashMap<>();
+        for (TechnicianPresenceRepository.TechnicianCoordinateProjection c :
+                presenceRepository.findAllLatestCoordinates()) {
+            coords.put(c.getTechnicianId(), c);
+        }
+        return presenceRepository.findAll().stream()
+                .map(entity -> toOnlineDto(entity, coords.get(entity.getTechnicianId()), policy, now))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<OnlineTechnicianPresenceDto> getTechnicianLiveSnapshot(UUID technicianId) {
+        if (technicianId == null) {
+            return Optional.empty();
+        }
+        Instant now = Instant.now(clock);
+        TrackingPresencePolicyView policy = policyLookupService.resolveTrackingPresencePolicy(now);
+        return presenceRepository.findById(technicianId).map(entity -> {
+            Optional<TechnicianPresenceRepository.LatestCoordinateProjection> coord =
+                    presenceRepository.findLatestCoordinate(technicianId);
+            PresenceSessionView view = toView(entity, policy, now);
+            boolean stale = view.locationState() == LocationState.STALE
+                    || view.status() == PresenceStatus.LOCATION_STALE
+                    || !view.online();
+            return new OnlineTechnicianPresenceDto(
+                    view.technicianId(),
+                    view.online(),
+                    view.status(),
+                    view.locationState(),
+                    view.locationMode(),
+                    view.onlineUntil(),
+                    coord.map(TechnicianPresenceRepository.LatestCoordinateProjection::getLatitude)
+                            .orElse(null),
+                    coord.map(TechnicianPresenceRepository.LatestCoordinateProjection::getLongitude)
+                            .orElse(null),
+                    view.latestAccuracyM(),
+                    view.latestLocationAt(),
+                    view.lastSeenAt(),
+                    stale);
+        });
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PostGisCandidateDistanceDto> findFreshPostGisCandidates(
+            double latitude, double longitude, double minMeters, double maxMeters, Instant freshAfter, Instant now) {
+        return presenceRepository
+                .findFreshCandidatesWithinBand(latitude, longitude, minMeters, maxMeters, freshAfter, now)
+                .stream()
+                .map(p -> new PostGisCandidateDistanceDto(
+                        p.getTechnicianId(),
+                        p.getLatitude(),
+                        p.getLongitude(),
+                        p.getAccuracyM(),
+                        p.getLocationAt(),
+                        p.getDistanceMeters() != null ? p.getDistanceMeters() : 0,
+                        LocationState.valueOf(p.getLocationState())))
+                .toList();
+    }
+
+    @EventListener
+    @Transactional
+    public void onBookingCancelled(BookingCancelledEvent event) {
+        if (event.previouslyAssignedTechnicianId() != null) {
+            releaseTechnicianFromJob(event.previouslyAssignedTechnicianId());
+        }
     }
 
     @EventListener
@@ -427,6 +587,17 @@ public class PresenceService implements PresenceStateService {
                 presence.markStale(now);
                 presenceRepository.save(presence);
                 staleMarkedCount++;
+                Optional<TechnicianPresenceRepository.LatestCoordinateProjection> coord =
+                        presenceRepository.findLatestCoordinate(presence.getTechnicianId());
+                publishLocationUpdate(
+                        presence,
+                        coord.map(TechnicianPresenceRepository.LatestCoordinateProjection::getLatitude)
+                                .orElse(null),
+                        coord.map(TechnicianPresenceRepository.LatestCoordinateProjection::getLongitude)
+                                .orElse(null),
+                        presence.getLatestAccuracyM(),
+                        presence.getLatestLocationAt(),
+                        now);
             }
         }
 
@@ -536,7 +707,9 @@ public class PresenceService implements PresenceStateService {
             effectiveSharing = false;
         } else if (effectiveOnline && isLocationStale(entity, policy, now)) {
             // Never report stale data as LIVE even before the next scheduled sweep tick
-            effectiveStatus = PresenceStatus.LOCATION_STALE;
+            if (effectiveStatus != PresenceStatus.BUSY) {
+                effectiveStatus = PresenceStatus.LOCATION_STALE;
+            }
             if (effectiveLocationState == LocationState.LIVE || effectiveLocationState == LocationState.DEGRADED) {
                 effectiveLocationState = LocationState.STALE;
             }
@@ -561,6 +734,50 @@ public class PresenceService implements PresenceStateService {
                 policy.staleThresholdSeconds(),
                 policy.degradedAccuracyMeters(),
                 policy.onlineSessionDurationMinutes());
+    }
+
+    private OnlineTechnicianPresenceDto toOnlineDto(
+            TechnicianPresenceEntity entity,
+            TechnicianPresenceRepository.TechnicianCoordinateProjection coord,
+            TrackingPresencePolicyView policy,
+            Instant now) {
+        PresenceSessionView view = toView(entity, policy, now);
+        boolean stale = view.locationState() == LocationState.STALE
+                || view.status() == PresenceStatus.LOCATION_STALE
+                || !view.online();
+        return new OnlineTechnicianPresenceDto(
+                view.technicianId(),
+                view.online(),
+                view.status(),
+                view.locationState(),
+                view.locationMode(),
+                view.onlineUntil(),
+                coord != null ? coord.getLatitude() : null,
+                coord != null ? coord.getLongitude() : null,
+                view.latestAccuracyM(),
+                view.latestLocationAt(),
+                view.lastSeenAt(),
+                stale);
+    }
+
+    private void publishLocationUpdate(
+            TechnicianPresenceEntity entity,
+            Double latitude,
+            Double longitude,
+            Float accuracyM,
+            Instant recordedAt,
+            Instant now) {
+        eventPublisher.publishEvent(new TechnicianLocationUpdatedEvent(
+                entity.getTechnicianId(),
+                entity.isOnline(),
+                entity.getStatus().name(),
+                entity.getLocationState().name(),
+                entity.getLocationMode().name(),
+                latitude,
+                longitude,
+                accuracyM,
+                recordedAt,
+                now));
     }
 
     public record MaintenanceSweepResult(int expiredSessions, int markedStale) {}

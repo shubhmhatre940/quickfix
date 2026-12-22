@@ -112,6 +112,36 @@ public class ServiceRequestEntity {
     @Column(name = "cancellation_fee_collection_status", length = 30)
     private String cancellationFeeCollectionStatus;
 
+    @Column(name = "assigned_technician_id")
+    private UUID assignedTechnicianId;
+
+    @Column(name = "assigned_at")
+    private Instant assignedAt;
+
+    @Column(name = "en_route_at")
+    private Instant enRouteAt;
+
+    @Column(name = "arrived_at")
+    private Instant arrivedAt;
+
+    @Column(name = "dispatch_started_at")
+    private Instant dispatchStartedAt;
+
+    @Column(name = "current_wave", nullable = false)
+    private int currentWave;
+
+    @Column(name = "reassignment_count", nullable = false)
+    private int reassignmentCount;
+
+    @Column(name = "no_technician_at")
+    private Instant noTechnicianAt;
+
+    @Column(name = "dispatch_policy_id")
+    private UUID dispatchPolicyId;
+
+    @Column(name = "dispatch_policy_version")
+    private Integer dispatchPolicyVersion;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -191,6 +221,66 @@ public class ServiceRequestEntity {
         this.updatedAt = now;
     }
 
+    public void markDispatching(UUID policyId, int policyVersion, int wave, Instant now) {
+        BookingStateMachine.assertCanTransition(this.status, BookingStatus.DISPATCHING);
+        this.status = BookingStatus.DISPATCHING;
+        if (this.dispatchStartedAt == null) {
+            this.dispatchStartedAt = now;
+        }
+        this.dispatchPolicyId = policyId;
+        this.dispatchPolicyVersion = policyVersion;
+        this.currentWave = wave;
+        this.noTechnicianAt = null;
+        this.updatedAt = now;
+    }
+
+    public void markOffered(int wave, Instant now) {
+        BookingStateMachine.assertCanTransition(this.status, BookingStatus.OFFERED);
+        this.status = BookingStatus.OFFERED;
+        this.currentWave = wave;
+        this.updatedAt = now;
+    }
+
+    public void markNoTechnician(Instant now) {
+        BookingStateMachine.assertCanTransition(this.status, BookingStatus.NO_TECHNICIAN);
+        this.status = BookingStatus.NO_TECHNICIAN;
+        this.noTechnicianAt = now;
+        this.updatedAt = now;
+    }
+
+    public void markReassigning(Instant now) {
+        BookingStateMachine.assertCanTransition(this.status, BookingStatus.REASSIGNING);
+        this.status = BookingStatus.REASSIGNING;
+        this.assignedTechnicianId = null;
+        this.assignedAt = null;
+        this.enRouteAt = null;
+        this.arrivedAt = null;
+        this.reassignmentCount++;
+        this.updatedAt = now;
+    }
+
+    public void markEnRoute(Instant now) {
+        BookingStateMachine.assertCanTransition(this.status, BookingStatus.EN_ROUTE);
+        this.status = BookingStatus.EN_ROUTE;
+        this.enRouteAt = now;
+        this.updatedAt = now;
+    }
+
+    public void markArrived(Instant now) {
+        BookingStateMachine.assertCanTransition(this.status, BookingStatus.ARRIVED);
+        this.status = BookingStatus.ARRIVED;
+        this.arrivedAt = now;
+        this.updatedAt = now;
+    }
+
+    public void restartFromNoTechnician(Instant now) {
+        BookingStateMachine.assertCanTransition(this.status, BookingStatus.DISPATCHING);
+        this.status = BookingStatus.DISPATCHING;
+        this.noTechnicianAt = null;
+        this.currentWave = 0;
+        this.updatedAt = now;
+    }
+
     public UUID getId() {
         return id;
     }
@@ -261,6 +351,46 @@ public class ServiceRequestEntity {
 
     public Instant getCancelledAt() {
         return cancelledAt;
+    }
+
+    public UUID getAssignedTechnicianId() {
+        return assignedTechnicianId;
+    }
+
+    public Instant getAssignedAt() {
+        return assignedAt;
+    }
+
+    public Instant getEnRouteAt() {
+        return enRouteAt;
+    }
+
+    public Instant getArrivedAt() {
+        return arrivedAt;
+    }
+
+    public Instant getDispatchStartedAt() {
+        return dispatchStartedAt;
+    }
+
+    public int getCurrentWave() {
+        return currentWave;
+    }
+
+    public int getReassignmentCount() {
+        return reassignmentCount;
+    }
+
+    public Instant getNoTechnicianAt() {
+        return noTechnicianAt;
+    }
+
+    public UUID getDispatchPolicyId() {
+        return dispatchPolicyId;
+    }
+
+    public Integer getDispatchPolicyVersion() {
+        return dispatchPolicyVersion;
     }
 
     public Instant getCreatedAt() {

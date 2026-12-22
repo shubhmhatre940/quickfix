@@ -25,4 +25,8 @@ public interface IdentityAdminSummaryService {
     void updateTechnicianDisplayName(UUID userId, String displayName);
 
     void updateTechnicianAccountStatus(UUID userId, String accountStatus);
+
+    Optional<CustomerContactDto> findCustomerContact(UUID customerId);
+
+    Map<UUID, CustomerContactDto> findCustomerContactsByIds(Collection<UUID> customerIds);
 }

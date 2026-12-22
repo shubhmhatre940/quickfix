@@ -197,7 +197,9 @@ public class TechnicianPresenceEntity {
     }
 
     public void markStale(Instant now) {
-        this.status = PresenceStatus.LOCATION_STALE;
+        if (this.status != PresenceStatus.BUSY) {
+            this.status = PresenceStatus.LOCATION_STALE;
+        }
         this.locationState = LocationState.STALE;
         this.updatedAt = now;
     }

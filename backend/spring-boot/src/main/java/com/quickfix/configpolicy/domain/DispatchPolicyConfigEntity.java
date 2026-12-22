@@ -49,6 +49,9 @@ public class DispatchPolicyConfigEntity {
     @Column(name = "no_tech_fallback", nullable = false, length = 40, updatable = false)
     private String noTechFallback;
 
+    @Column(name = "allow_offers_without_fresh_gps", nullable = false, updatable = false)
+    private boolean allowOffersWithoutFreshGps;
+
     @Column(name = "effective_from", nullable = false, updatable = false)
     private Instant effectiveFrom;
 
@@ -79,6 +82,7 @@ public class DispatchPolicyConfigEntity {
 
     protected DispatchPolicyConfigEntity() {}
 
+    @SuppressWarnings("checkstyle:ParameterNumber")
     public DispatchPolicyConfigEntity(
             UUID id,
             int version,
@@ -90,6 +94,7 @@ public class DispatchPolicyConfigEntity {
             LocalTime operatingEndLocal,
             String timezone,
             String noTechFallback,
+            boolean allowOffersWithoutFreshGps,
             Instant effectiveFrom,
             Instant effectiveTo,
             OperationalApprovalStatus approvalStatus,
@@ -109,6 +114,7 @@ public class DispatchPolicyConfigEntity {
         this.operatingEndLocal = operatingEndLocal;
         this.timezone = timezone;
         this.noTechFallback = noTechFallback;
+        this.allowOffersWithoutFreshGps = allowOffersWithoutFreshGps;
         this.effectiveFrom = effectiveFrom;
         this.effectiveTo = effectiveTo;
         this.approvalStatus = approvalStatus;
@@ -158,6 +164,10 @@ public class DispatchPolicyConfigEntity {
 
     public String getNoTechFallback() {
         return noTechFallback;
+    }
+
+    public boolean isAllowOffersWithoutFreshGps() {
+        return allowOffersWithoutFreshGps;
     }
 
     public Instant getEffectiveFrom() {

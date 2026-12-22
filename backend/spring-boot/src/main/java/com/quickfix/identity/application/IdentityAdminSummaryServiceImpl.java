@@ -1,10 +1,13 @@
 package com.quickfix.identity.application;
 
+import com.quickfix.identity.api.CustomerContactDto;
 import com.quickfix.identity.api.IdentityAdminSummaryService;
 import com.quickfix.identity.api.TechnicianIdentityDto;
 import com.quickfix.identity.domain.AccountStatus;
+import com.quickfix.identity.domain.CustomerEntity;
 import com.quickfix.identity.domain.TechnicianCredentialEntity;
 import com.quickfix.identity.domain.UserEntity;
+import com.quickfix.identity.repository.CustomerRepository;
 import com.quickfix.identity.repository.TechnicianCredentialRepository;
 import com.quickfix.identity.repository.UserRepository;
 import com.quickfix.shared.error.ApiException;
@@ -37,16 +40,19 @@ public class IdentityAdminSummaryServiceImpl implements IdentityAdminSummaryServ
             QuickFixRole.READ_ONLY_ANALYST);
 
     private final UserRepository userRepository;
+    private final CustomerRepository customerRepository;
     private final TechnicianCredentialRepository credentialRepository;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
 
     public IdentityAdminSummaryServiceImpl(
             UserRepository userRepository,
+            CustomerRepository customerRepository,
             TechnicianCredentialRepository credentialRepository,
             PasswordEncoder passwordEncoder,
             Clock clock) {
         this.userRepository = userRepository;
+        this.customerRepository = customerRepository;
         this.credentialRepository = credentialRepository;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
@@ -170,6 +176,37 @@ public class IdentityAdminSummaryServiceImpl implements IdentityAdminSummaryServ
         }
         user.updateAccountStatus(targetStatus, Instant.now(clock));
         userRepository.save(user);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<CustomerContactDto> findCustomerContact(UUID customerId) {
+        if (customerId == null) {
+            return Optional.empty();
+        }
+        return customerRepository.findById(customerId).map(this::toCustomerContact);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, CustomerContactDto> findCustomerContactsByIds(Collection<UUID> customerIds) {
+        if (customerIds == null || customerIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Set<UUID> nonNullIds = customerIds.stream().filter(Objects::nonNull).collect(Collectors.toSet());
+        if (nonNullIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<UUID, CustomerContactDto> map = new HashMap<>();
+        for (CustomerEntity c : customerRepository.findAllById(nonNullIds)) {
+            map.put(c.getId(), toCustomerContact(c));
+        }
+        return map;
+    }
+
+    private CustomerContactDto toCustomerContact(CustomerEntity customer) {
+        return new CustomerContactDto(
+                customer.getId(), customer.getDisplayName(), customer.getPhoneE164(), customer.getPreferredLanguage());
     }
 
     private TechnicianIdentityDto toTechIdentity(UserEntity user) {

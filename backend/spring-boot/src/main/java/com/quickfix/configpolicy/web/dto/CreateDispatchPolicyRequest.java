@@ -21,7 +21,13 @@ public record CreateDispatchPolicyRequest(
         @NotNull LocalTime operatingEndLocal,
         @NotBlank @Size(max = 64) String timezone,
         @NotBlank @Size(max = 40) String noTechFallback,
+        Boolean allowOffersWithoutFreshGps,
         @NotNull Instant effectiveFrom,
         Instant effectiveTo,
         boolean requiresSecondApprover,
-        @NotBlank @Size(min = 3, max = 500) String changeReason) {}
+        @NotBlank @Size(min = 3, max = 500) String changeReason) {
+
+    public boolean allowOffersWithoutFreshGpsEnabled() {
+        return Boolean.TRUE.equals(allowOffersWithoutFreshGps);
+    }
+}

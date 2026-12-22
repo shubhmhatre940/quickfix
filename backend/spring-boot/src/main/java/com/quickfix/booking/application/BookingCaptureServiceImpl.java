@@ -27,6 +27,8 @@ import com.quickfix.pricing.api.ResolvedCommercialSnapshot;
 import com.quickfix.pricing.api.ResolvedCommissionDto;
 import com.quickfix.pricing.api.ResolvedVisitFeeDto;
 import com.quickfix.shared.error.ApiException;
+import com.quickfix.shared.events.BookingCancelledEvent;
+import com.quickfix.shared.events.BookingCreatedEvent;
 import com.quickfix.shared.storage.PrivateObjectStorage;
 import com.quickfix.shared.storage.StoredObjectRef;
 import java.security.SecureRandom;
@@ -41,6 +43,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -61,7 +64,9 @@ public class BookingCaptureServiceImpl implements BookingCaptureService {
     private final OperationalPolicyLookupService operationalPolicyLookupService;
     private final PrivateObjectStorage privateObjectStorage;
     private final AuditService auditService;
+    private final ApplicationEventPublisher eventPublisher;
 
+    @SuppressWarnings("checkstyle:ParameterNumber")
     public BookingCaptureServiceImpl(
             CustomerAddressRepository addressRepository,
             ServiceRequestRepository requestRepository,
@@ -70,7 +75,8 @@ public class BookingCaptureServiceImpl implements BookingCaptureService {
             CommercialPolicyResolver commercialPolicyResolver,
             OperationalPolicyLookupService operationalPolicyLookupService,
             PrivateObjectStorage privateObjectStorage,
-            AuditService auditService) {
+            AuditService auditService,
+            ApplicationEventPublisher eventPublisher) {
         this.addressRepository = addressRepository;
         this.requestRepository = requestRepository;
         this.mediaRepository = mediaRepository;
@@ -79,6 +85,7 @@ public class BookingCaptureServiceImpl implements BookingCaptureService {
         this.operationalPolicyLookupService = operationalPolicyLookupService;
         this.privateObjectStorage = privateObjectStorage;
         this.auditService = auditService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -233,6 +240,9 @@ public class BookingCaptureServiceImpl implements BookingCaptureService {
                 "whatsapp-webhook",
                 null));
 
+        eventPublisher.publishEvent(new BookingCreatedEvent(
+                entity.getId(), entity.getBookingCode(), entity.getScheduledFor(), entity.isOutsideOperatingHours()));
+
         return toDto(entity, mediaCount);
     }
 
@@ -247,7 +257,7 @@ public class BookingCaptureServiceImpl implements BookingCaptureService {
             throw new ApiException(
                     HttpStatus.FORBIDDEN, "BOOKING_ACCESS_DENIED", "Booking belongs to another customer");
         }
-        if (!BookingStateMachine.canCancelBeforeAssignment(entity.getStatus())) {
+        if (!BookingStateMachine.canTransition(entity.getStatus(), BookingStatus.CANCELLED)) {
             throw new ApiException(
                     HttpStatus.CONFLICT,
                     "BOOKING_CANNOT_BE_CANCELLED",
@@ -255,10 +265,14 @@ public class BookingCaptureServiceImpl implements BookingCaptureService {
         }
 
         BookingStatus beforeStatus = entity.getStatus();
+        UUID previouslyAssignedTech = entity.getAssignedTechnicianId();
         Instant now = Instant.now();
         String safeReason = (reason == null || reason.isBlank()) ? "Cancelled by customer via WhatsApp" : reason.trim();
         entity.cancel("CUSTOMER", safeReason, 0L, "NOT_APPLICABLE", now);
         requestRepository.save(entity);
+
+        eventPublisher.publishEvent(new BookingCancelledEvent(
+                entity.getId(), entity.getBookingCode(), previouslyAssignedTech, "CUSTOMER", safeReason, now));
 
         auditService.record(new AuditEventCommand(
                 null,
@@ -273,6 +287,9 @@ public class BookingCaptureServiceImpl implements BookingCaptureService {
                 null));
 
         int mediaCount = (int) mediaRepository.countByServiceRequestId(entity.getId());
+        eventPublisher.publishEvent(new BookingCreatedEvent(
+                entity.getId(), entity.getBookingCode(), entity.getScheduledFor(), entity.isOutsideOperatingHours()));
+
         return toDto(entity, mediaCount);
     }
 
@@ -284,7 +301,16 @@ public class BookingCaptureServiceImpl implements BookingCaptureService {
         }
         return requestRepository
                 .findFirstByCustomerIdAndStatusInOrderByCreatedAtDesc(
-                        customerId, List.of(BookingStatus.CREATED, BookingStatus.SEARCHING, BookingStatus.OFFERED))
+                        customerId,
+                        List.of(
+                                BookingStatus.CREATED,
+                                BookingStatus.SEARCHING,
+                                BookingStatus.DISPATCHING,
+                                BookingStatus.OFFERED,
+                                BookingStatus.ASSIGNED,
+                                BookingStatus.EN_ROUTE,
+                                BookingStatus.NO_TECHNICIAN,
+                                BookingStatus.REASSIGNING))
                 .map(req -> toDto(req, (int) mediaRepository.countByServiceRequestId(req.getId())));
     }
 

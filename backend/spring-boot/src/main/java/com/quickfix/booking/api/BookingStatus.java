@@ -3,6 +3,7 @@ package com.quickfix.booking.api;
 public enum BookingStatus {
     CREATED,
     SEARCHING,
+    DISPATCHING,
     OFFERED,
     ASSIGNED,
     EN_ROUTE,
@@ -14,5 +15,6 @@ public enum BookingStatus {
     COMPLETED,
     DISPUTED,
     CANCELLED,
-    NO_TECHNICIAN
+    NO_TECHNICIAN,
+    REASSIGNING
 }

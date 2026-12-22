@@ -16,6 +16,7 @@ public record DispatchPolicyView(
         LocalTime operatingEndLocal,
         String timezone,
         String noTechFallback,
+        boolean allowOffersWithoutFreshGps,
         Instant effectiveFrom,
         Instant effectiveTo,
         OperationalApprovalStatus approvalStatus,

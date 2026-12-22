@@ -141,6 +141,7 @@ public class OperationalPolicyService implements OperationalPolicyLookupService 
                 request.operatingEndLocal(),
                 request.timezone().trim(),
                 request.noTechFallback().trim(),
+                request.allowOffersWithoutFreshGpsEnabled(),
                 request.effectiveFrom(),
                 request.effectiveTo(),
                 status,
@@ -532,6 +533,7 @@ public class OperationalPolicyService implements OperationalPolicyLookupService 
                         r.getOperatingEndLocal(),
                         r.getTimezone(),
                         r.getNoTechFallback(),
+                        r.isAllowOffersWithoutFreshGps(),
                         r.getEffectiveFrom(),
                         r.getEffectiveTo(),
                         r.getApprovalStatus(),
@@ -822,6 +824,7 @@ public class OperationalPolicyService implements OperationalPolicyLookupService 
         map.put("operatingEndLocal", e.getOperatingEndLocal().toString());
         map.put("timezone", e.getTimezone());
         map.put("noTechFallback", e.getNoTechFallback());
+        map.put("allowOffersWithoutFreshGps", e.isAllowOffersWithoutFreshGps());
         map.put("effectiveFrom", e.getEffectiveFrom().toString());
         map.put("effectiveTo", e.getEffectiveTo() != null ? e.getEffectiveTo().toString() : null);
         map.put("approvalStatus", e.getApprovalStatus().name());
