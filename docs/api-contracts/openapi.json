@@ -13,6 +13,9 @@
     "name" : "Admin Commercial Pricing & Policies",
     "description" : "Append-only effective-dated visiting fees, commission rules, cancellation policies, and resolver"
   }, {
+    "name" : "Admin Dispatch Operations",
+    "description" : "Live dispatch monitoring, alerts, and manual assignment"
+  }, {
     "name" : "Platform Runtime",
     "description" : "Public non-sensitive runtime status and test-mode flags"
   }, {
@@ -25,6 +28,9 @@
     "name" : "WhatsApp Webhook",
     "description" : "Meta Cloud API GET subscription verification and HMAC-SHA256 signed POST webhook ingestion"
   }, {
+    "name" : "Customer Live Tracking",
+    "description" : "Token-protected single-booking live tracking"
+  }, {
     "name" : "Admin Technician Presence",
     "description" : "Authorised operational view of technician presence and GPS freshness"
   }, {
@@ -33,6 +39,9 @@
   }, {
     "name" : "Admin Technician Verification",
     "description" : "Technician onboarding, verification status workflow, skill approval, and audited document access"
+  }, {
+    "name" : "Local Dev Tools",
+    "description" : "Local/test-only diagnostic endpoints (disabled in staging/production)"
   }, {
     "name" : "Technician Profile & Onboarding",
     "description" : "Technician profile, skills, service areas, terms acceptance, private documents, and support"
@@ -43,8 +52,14 @@
     "name" : "Technician Presence",
     "description" : "Online/offline presence state machine, session renewal, and tracking mode control"
   }, {
+    "name" : "Technician Offers & Jobs",
+    "description" : "Technician dispatch offer responses and travel status updates"
+  }, {
     "name" : "Admin Authentication",
     "description" : "Admin login (password + TOTP MFA), refresh rotation, CSRF, and MFA setup"
+  }, {
+    "name" : "Admin Live Operations Map",
+    "description" : "Authorised real-time operations map snapshot"
   }, {
     "name" : "Admin Operational Policies",
     "description" : "Effective-dated dispatch waves, operating hours, warranty, and weekly remittance policies"
@@ -594,6 +609,152 @@
         }
       }
     },
+    "/api/offers/{id}/decline" : {
+      "post" : {
+        "tags" : [ "Technician Offers & Jobs" ],
+        "summary" : "Decline a pending dispatch offer",
+        "operationId" : "declineOffer",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OfferDeclineRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/offers/{id}/accept" : {
+      "post" : {
+        "tags" : [ "Technician Offers & Jobs" ],
+        "summary" : "Atomically accept a pending dispatch offer; reveals full address only to the winner",
+        "operationId" : "acceptOffer",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TechnicianJobDto"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/jobs/{id}/status" : {
+      "post" : {
+        "tags" : [ "Technician Offers & Jobs" ],
+        "summary" : "Update assigned job travel status (EN_ROUTE or ARRIVED)",
+        "operationId" : "updateJobStatus",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/JobStatusUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TechnicianJobDto"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/jobs/{id}/cancel" : {
+      "post" : {
+        "tags" : [ "Technician Offers & Jobs" ],
+        "summary" : "Cancel an assigned job (triggers REASSIGNING and records reliability history)",
+        "operationId" : "cancelAssignedJob",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TechnicianJobCancelRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TechnicianCancellationResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
     "/api/admin/technicians" : {
       "get" : {
         "tags" : [ "Admin Technician Verification" ],
@@ -648,6 +809,103 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/TechnicianProfileResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/requests/{id}/retry-dispatch" : {
+      "post" : {
+        "tags" : [ "Admin Dispatch Operations" ],
+        "summary" : "Restart automated dispatch waves for a NO_TECHNICIAN request (audit logged)",
+        "operationId" : "retryNoTechnician",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminRequestDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/requests/{id}/assign" : {
+      "post" : {
+        "tags" : [ "Admin Dispatch Operations" ],
+        "summary" : "Manually assign a technician to a request with mandatory reason (audit logged)",
+        "operationId" : "manualAssign",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ManualAssignRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminRequestDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/dev/seed-pilot-technicians" : {
+      "post" : {
+        "tags" : [ "Local Dev Tools" ],
+        "summary" : "Seed 6 synthetic approved online test technicians around Azad Nagar (local/test only)",
+        "operationId" : "seedPilotTechnicians",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SeededPilotTechnicianDto"
+                  }
                 }
               }
             }
@@ -2185,6 +2443,56 @@
         } ]
       }
     },
+    "/api/technician/me/offers" : {
+      "get" : {
+        "tags" : [ "Technician Offers & Jobs" ],
+        "summary" : "List active pending offers for the signed-in technician (locality only before acceptance)",
+        "operationId" : "listMyOffers",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TechnicianOfferDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/technician/me/jobs" : {
+      "get" : {
+        "tags" : [ "Technician Offers & Jobs" ],
+        "summary" : "List current and historical jobs assigned to the signed-in technician",
+        "operationId" : "listMyJobs",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TechnicianJobDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "technicianCookieAuth" : [ ]
+        } ]
+      }
+    },
     "/api/technician/catalog/options" : {
       "get" : {
         "tags" : [ "Technician Profile & Onboarding" ],
@@ -2227,6 +2535,74 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/CsrfTokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/track/{signedToken}" : {
+      "get" : {
+        "tags" : [ "Customer Live Tracking" ],
+        "summary" : "Fetch live/last-known status of the assigned technician for a single booking token",
+        "operationId" : "getTrackingByToken",
+        "parameters" : [ {
+          "name" : "signedToken",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "lang",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerTrackingViewDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/track/{signedToken}" : {
+      "get" : {
+        "tags" : [ "Customer Live Tracking" ],
+        "summary" : "Fetch live/last-known status of the assigned technician for a single booking token",
+        "operationId" : "getTrackingByToken_1",
+        "parameters" : [ {
+          "name" : "signedToken",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "lang",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerTrackingViewDto"
                 }
               }
             }
@@ -2475,6 +2851,28 @@
         } ]
       }
     },
+    "/api/admin/live-map" : {
+      "get" : {
+        "tags" : [ "Admin Live Operations Map" ],
+        "summary" : "View authorised current technician locations and open dispatch requests (audit logged)",
+        "operationId" : "getLiveMap",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminLiveMapResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
     "/api/admin/finance/status" : {
       "get" : {
         "tags" : [ "Admin Foundation" ],
@@ -2489,6 +2887,129 @@
                   "type" : "object",
                   "additionalProperties" : {
                     "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/dispatch/requests" : {
+      "get" : {
+        "tags" : [ "Admin Dispatch Operations" ],
+        "summary" : "List open booking requests with current dispatch wave and assignment status",
+        "operationId" : "listOpenRequests",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminOpenRequestSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/dispatch/requests/{id}" : {
+      "get" : {
+        "tags" : [ "Admin Dispatch Operations" ],
+        "summary" : "Get booking request dispatch detail including full wave and offer history",
+        "operationId" : "getRequestDetail",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminRequestDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/dispatch/alerts/no-technician" : {
+      "get" : {
+        "tags" : [ "Admin Dispatch Operations" ],
+        "summary" : "List NO_TECHNICIAN requests awaiting admin attention or manual assignment",
+        "operationId" : "listNoTechnicianAlerts",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminOpenRequestSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "adminCookieAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/dev/outbox" : {
+      "get" : {
+        "tags" : [ "Local Dev Tools" ],
+        "summary" : "Inspect latest WhatsApp outbox messages with masked phone numbers (local/test only)",
+        "operationId" : "listLatestOutbox",
+        "parameters" : [ {
+          "name" : "phoneLast2",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 25
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MaskedOutboxMessageDto"
                   }
                 }
               }
@@ -3196,6 +3717,121 @@
           }
         }
       },
+      "OfferDeclineRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        }
+      },
+      "TechnicianJobDto" : {
+        "type" : "object",
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bookingCode" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "issueDescription" : {
+            "type" : "string"
+          },
+          "localitySummary" : {
+            "type" : "string"
+          },
+          "fullAddressLine" : {
+            "type" : "string"
+          },
+          "landmark" : {
+            "type" : "string"
+          },
+          "pincode" : {
+            "type" : "string"
+          },
+          "destinationLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "googleMapsNavigationUrl" : {
+            "type" : "string"
+          },
+          "customerDisplayName" : {
+            "type" : "string"
+          },
+          "customerPhoneE164" : {
+            "type" : "string"
+          },
+          "visitFeePaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "visitFeeIsPlaceholder" : {
+            "type" : "boolean"
+          },
+          "assignedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "enRouteAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "arrivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "JobStatusUpdateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "CREATED", "SEARCHING", "DISPATCHING", "OFFERED", "ASSIGNED", "EN_ROUTE", "ARRIVED", "QUOTE_PENDING", "QUOTE_APPROVED", "IN_PROGRESS", "COMPLETION_PENDING", "COMPLETED", "DISPUTED", "CANCELLED", "NO_TECHNICIAN", "REASSIGNING" ]
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "TechnicianJobCancelRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 400,
+            "minLength" : 5
+          }
+        }
+      },
+      "TechnicianCancellationResultDto" : {
+        "type" : "object",
+        "properties" : {
+          "cancellationsInLast7Days" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "adminReviewOpened" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "CreateTechnicianAccountRequest" : {
         "type" : "object",
         "properties" : {
@@ -3411,6 +4047,249 @@
           "verifiedAt" : {
             "type" : "string",
             "format" : "date-time"
+          }
+        }
+      },
+      "AdminRequestDetailDto" : {
+        "type" : "object",
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bookingCode" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "issueDescription" : {
+            "type" : "string"
+          },
+          "localitySummary" : {
+            "type" : "string"
+          },
+          "fullAddressLine" : {
+            "type" : "string"
+          },
+          "landmark" : {
+            "type" : "string"
+          },
+          "pincode" : {
+            "type" : "string"
+          },
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "visitFeePaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "visitFeeIsPlaceholder" : {
+            "type" : "boolean"
+          },
+          "currentWave" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reassignmentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "assignedTechnicianId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "assignedTechnicianName" : {
+            "type" : "string"
+          },
+          "assignedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "enRouteAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "arrivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "noTechnicianAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "rounds" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DispatchRoundDto"
+            }
+          },
+          "offers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OfferHistoryDto"
+            }
+          }
+        }
+      },
+      "DispatchRoundDto" : {
+        "type" : "object",
+        "properties" : {
+          "roundId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "roundNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "waveNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minRadiusKm" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxRadiusKm" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "offersSentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "completedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "OfferHistoryDto" : {
+        "type" : "object",
+        "properties" : {
+          "offerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "dispatchRoundId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "technicianId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "technicianName" : {
+            "type" : "string"
+          },
+          "waveNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rankPosition" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "distanceMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "usedLiveGps" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "responseChannel" : {
+            "type" : "string"
+          },
+          "declineReason" : {
+            "type" : "string"
+          },
+          "offeredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "respondedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ManualAssignRequest" : {
+        "type" : "object",
+        "properties" : {
+          "technicianId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 5
+          }
+        },
+        "required" : [ "technicianId" ]
+      },
+      "SeededPilotTechnicianDto" : {
+        "type" : "object",
+        "properties" : {
+          "technicianId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "phoneMasked" : {
+            "type" : "string"
+          },
+          "preferredLanguage" : {
+            "type" : "string"
+          },
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "verifiedSkillsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string"
           }
         }
       },
@@ -3929,6 +4808,9 @@
             "maxLength" : 40,
             "minLength" : 0
           },
+          "allowOffersWithoutFreshGps" : {
+            "type" : "boolean"
+          },
           "effectiveFrom" : {
             "type" : "string",
             "format" : "date-time"
@@ -4010,6 +4892,9 @@
           },
           "noTechFallback" : {
             "type" : "string"
+          },
+          "allowOffersWithoutFreshGps" : {
+            "type" : "boolean"
           },
           "effectiveFrom" : {
             "type" : "string",
@@ -5154,6 +6039,64 @@
           }
         }
       },
+      "TechnicianOfferDto" : {
+        "type" : "object",
+        "properties" : {
+          "offerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serviceRequestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bookingCode" : {
+            "type" : "string"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "issueDescription" : {
+            "type" : "string"
+          },
+          "localitySummary" : {
+            "type" : "string"
+          },
+          "visitFeePaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "visitFeeIsPlaceholder" : {
+            "type" : "boolean"
+          },
+          "waveNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "distanceMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "usedLiveGps" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "offeredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "remainingSeconds" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "AreaOptionDto" : {
         "type" : "object",
         "properties" : {
@@ -5217,10 +6160,10 @@
       "CsrfToken" : {
         "type" : "object",
         "properties" : {
-          "token" : {
+          "parameterName" : {
             "type" : "string"
           },
-          "parameterName" : {
+          "token" : {
             "type" : "string"
           },
           "headerName" : {
@@ -5239,6 +6182,91 @@
           },
           "token" : {
             "type" : "string"
+          }
+        }
+      },
+      "CustomerTrackingViewDto" : {
+        "type" : "object",
+        "properties" : {
+          "bookingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bookingCode" : {
+            "type" : "string"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "bookingStatus" : {
+            "type" : "string"
+          },
+          "technicianFirstName" : {
+            "type" : "string"
+          },
+          "locationStatus" : {
+            "type" : "string",
+            "enum" : [ "LIVE", "DEGRADED", "STALE", "OFFLINE", "UNAVAILABLE" ]
+          },
+          "statusMessage" : {
+            "type" : "string"
+          },
+          "statusMessageKey" : {
+            "type" : "string"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "translationNeedsReview" : {
+            "type" : "boolean"
+          },
+          "technicianLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "technicianLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "accuracyMeters" : {
+            "type" : "number",
+            "format" : "float"
+          },
+          "lastUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "minutesSinceUpdate" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "destinationLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "destinationLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "localitySummary" : {
+            "type" : "string"
+          },
+          "etaReliable" : {
+            "type" : "boolean"
+          },
+          "estimatedMinutesMin" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "estimatedMinutesMax" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "websocketTopic" : {
+            "type" : "string"
+          },
+          "testMode" : {
+            "type" : "boolean"
           }
         }
       },
@@ -5541,6 +6569,241 @@
             "format" : "int32"
           },
           "generatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "AdminLiveMapResponseDto" : {
+        "type" : "object",
+        "properties" : {
+          "generatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "staleThresholdSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "onlineCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "liveCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "degradedCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "staleCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "openRequestsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "noTechnicianAlertsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "technicians" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdminMapTechnicianDto"
+            }
+          },
+          "openRequests" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdminMapRequestDto"
+            }
+          }
+        }
+      },
+      "AdminMapRequestDto" : {
+        "type" : "object",
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bookingCode" : {
+            "type" : "string"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "currentWave" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reassignmentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "localitySummary" : {
+            "type" : "string"
+          },
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "assignedTechnicianId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "assignedTechnicianName" : {
+            "type" : "string"
+          },
+          "visitFeePaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "noTechnicianAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "AdminMapTechnicianDto" : {
+        "type" : "object",
+        "properties" : {
+          "technicianId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "online" : {
+            "type" : "boolean"
+          },
+          "presenceStatus" : {
+            "type" : "string"
+          },
+          "locationState" : {
+            "type" : "string"
+          },
+          "locationMode" : {
+            "type" : "string"
+          },
+          "stale" : {
+            "type" : "boolean"
+          },
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "accuracyMeters" : {
+            "type" : "number",
+            "format" : "float"
+          },
+          "lastUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "onlineUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "AdminOpenRequestSummaryDto" : {
+        "type" : "object",
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bookingCode" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "localitySummary" : {
+            "type" : "string"
+          },
+          "currentWave" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reassignmentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "assignedTechnicianId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "assignedTechnicianName" : {
+            "type" : "string"
+          },
+          "visitFeePaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "noTechnicianAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "MaskedOutboxMessageDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recipientMasked" : {
+            "type" : "string"
+          },
+          "messageKind" : {
+            "type" : "string"
+          },
+          "templateKey" : {
+            "type" : "string"
+          },
+          "languageCode" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "bodyText" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "sentAt" : {
             "type" : "string",
             "format" : "date-time"
           }
