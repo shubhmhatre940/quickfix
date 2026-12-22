@@ -334,6 +334,78 @@ class Phase4WhatsAppBookingIT extends PostgresPostgisTestBase {
         assertThat(welcome.payload().options()).hasSize(3);
     }
 
+    @Test
+    void handlesRestartAfterBookingCreatedCancelledTimeoutClockSkewAndSecondPhoneEndToEnd() throws Exception {
+        long ts = Instant.now().getEpochSecond();
+
+        // 1. Start conversation on phone 1 and advance to AWAITING_CATEGORY
+        postSignedWebhook(buildTextWebhook("wamid.rst.1", CUSTOMER_DIGITS, "Hi", ts));
+        postSignedWebhook(buildButtonWebhook("wamid.rst.2", CUSTOMER_DIGITS, "lang_en", "English", ts + 1));
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT state FROM conversations WHERE phone_e164 = ?", String.class, CUSTOMER_E164))
+                .isEqualTo("AWAITING_CATEGORY");
+
+        // 2. Minor Meta clock skew (-5s) MUST still process (not drop genuine customer message)
+        postSignedWebhook(buildTextWebhook("wamid.rst.skew", CUSTOMER_DIGITS, "  MENU  ", ts - 4));
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT processing_status FROM webhook_events WHERE provider_event_id = 'wamid.rst.skew'",
+                        String.class))
+                .isEqualTo("PROCESSED");
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT state FROM conversations WHERE phone_e164 = ?", String.class, CUSTOMER_E164))
+                .isEqualTo("AWAITING_LANGUAGE");
+        assertThat(lastSentTo(CUSTOMER_E164).payload().bodyText()).contains("Welcome to QuickFix");
+
+        // 3. "hi" after BOOKING_CREATED state resets cleanly and sends welcome menu
+        jdbcTemplate.update("UPDATE conversations SET state = 'BOOKING_CREATED' WHERE phone_e164 = ?", CUSTOMER_E164);
+        fakeProvider.clear();
+        postSignedWebhook(buildTextWebhook("wamid.rst.3", CUSTOMER_DIGITS, "  hi  ", ts + 10));
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT state FROM conversations WHERE phone_e164 = ?", String.class, CUSTOMER_E164))
+                .isEqualTo("AWAITING_LANGUAGE");
+        assertThat(lastSentTo(CUSTOMER_E164).payload().bodyText()).contains("Welcome to QuickFix");
+
+        // 4. "hi" after CANCELLED state resets cleanly and sends welcome menu
+        jdbcTemplate.update("UPDATE conversations SET state = 'CANCELLED' WHERE phone_e164 = ?", CUSTOMER_E164);
+        fakeProvider.clear();
+        postSignedWebhook(buildTextWebhook("wamid.rst.4", CUSTOMER_DIGITS, "Hello", ts + 20));
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT state FROM conversations WHERE phone_e164 = ?", String.class, CUSTOMER_E164))
+                .isEqualTo("AWAITING_LANGUAGE");
+        assertThat(lastSentTo(CUSTOMER_E164).payload().bodyText()).contains("Welcome to QuickFix");
+
+        // 5. "hi" after 30-minute expiry resets cleanly and sends welcome menu
+        jdbcTemplate.update(
+                "UPDATE conversations SET state = 'AWAITING_CATEGORY',"
+                        + " expires_at = NOW() - INTERVAL '35 minutes' WHERE phone_e164 = ?",
+                CUSTOMER_E164);
+        fakeProvider.clear();
+        postSignedWebhook(buildTextWebhook("wamid.rst.5", CUSTOMER_DIGITS, "hi", ts + 30));
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT state FROM conversations WHERE phone_e164 = ?", String.class, CUSTOMER_E164))
+                .isEqualTo("AWAITING_LANGUAGE");
+        assertThat(lastSentTo(CUSTOMER_E164).payload().bodyText()).contains("Welcome to QuickFix");
+
+        // 6. "cancel" returns conversation to IDLE
+        postSignedWebhook(buildTextWebhook("wamid.rst.6", CUSTOMER_DIGITS, "cancel", ts + 40));
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT state FROM conversations WHERE phone_e164 = ?", String.class, CUSTOMER_E164))
+                .isEqualTo("IDLE");
+
+        // 7. Second phone number starts an independent conversation and gets welcome menu
+        String secondDigits = "919800007777";
+        String secondE164 = "+" + secondDigits;
+        postSignedWebhook(buildTextWebhook("wamid.rst.second.1", secondDigits, "hi", ts + 50));
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT state FROM conversations WHERE phone_e164 = ?", String.class, secondE164))
+                .isEqualTo("AWAITING_LANGUAGE");
+        assertThat(lastSentTo(secondE164).payload().bodyText()).contains("Welcome to QuickFix");
+        // First phone remains IDLE
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT state FROM conversations WHERE phone_e164 = ?", String.class, CUSTOMER_E164))
+                .isEqualTo("IDLE");
+    }
+
     private void postSignedWebhook(byte[] payload) throws Exception {
         mockMvc.perform(post("/api/webhooks/whatsapp")
                         .contentType(MediaType.APPLICATION_JSON)

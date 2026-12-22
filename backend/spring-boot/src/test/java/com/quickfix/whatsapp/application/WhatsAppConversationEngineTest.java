@@ -296,14 +296,14 @@ class WhatsAppConversationEngineTest {
         assertState(ConversationState.AWAITING_CONFIRMATION);
         assertThat(lastPayload().bodyText()).contains("Rs 199").contains("PLACEHOLDER / TEST MODE");
 
-        // 13. Confirm -> BOOKING_CREATED
+        // 13. Confirm -> booking CREATED and conversation returns to IDLE so next message starts fresh
         sendInteractive("e14", "btn_confirm_booking");
-        assertState(ConversationState.BOOKING_CREATED);
+        assertState(ConversationState.IDLE);
         assertThat(lastPayload().bodyText()).contains("QF-2026-999111");
 
-        // 14. Cancel before assignment -> CANCELLED
+        // 14. Cancel before assignment -> cancels active booking and returns conversation to IDLE
         sendInteractive("e15", "btn_cancel");
-        assertState(ConversationState.CANCELLED);
+        assertState(ConversationState.IDLE);
         verify(bookingCaptureService).cancelBeforeAssignment(eq(bookingId), eq(CUSTOMER_ID), anyString());
     }
 
@@ -353,6 +353,147 @@ class WhatsAppConversationEngineTest {
         engine.handleInboundMessage(techMsg);
         assertThat(lastPayload().bodyText()).contains("Technician Portal");
         verify(bookingCaptureService, never()).createServiceRequest(any());
+    }
+
+    @Test
+    void restartsCleanlyFromEveryConversationStateUsingAllKeywords() {
+        List<String> keywords = List.of("  hi  ", "Hello!", "RESTART", " menu ", "Start.");
+        int idx = 0;
+        for (ConversationState state : ConversationState.values()) {
+            Instant now = currentClock.get().plusSeconds(10);
+            currentClock.set(now);
+            ConversationEntity existing = new ConversationEntity(
+                    UUID.randomUUID(),
+                    CUSTOMER_PHONE,
+                    "CUSTOMER",
+                    CUSTOMER_ID,
+                    state,
+                    "en",
+                    now.minusSeconds(60),
+                    now.plusSeconds(1800));
+            conversationsByPhone.put(CUSTOMER_PHONE, existing);
+            enqueuedPayloads.clear();
+
+            String keyword = keywords.get(idx % keywords.size());
+            sendText("restart-" + state.name() + "-" + idx, keyword);
+
+            assertState(ConversationState.AWAITING_LANGUAGE);
+            assertThat(enqueuedPayloads).hasSize(1);
+            assertThat(lastPayload().bodyText()).contains("Welcome to QuickFix");
+            idx++;
+        }
+    }
+
+    @Test
+    void handlesHiAfterBookingCreatedCancelledThirtyMinuteTimeoutAndSecondPhone() {
+        // 1. "hi" after BOOKING_CREATED resets cleanly to welcome menu
+        Instant base = currentClock.get();
+        conversationsByPhone.put(
+                CUSTOMER_PHONE,
+                new ConversationEntity(
+                        UUID.randomUUID(),
+                        CUSTOMER_PHONE,
+                        "CUSTOMER",
+                        CUSTOMER_ID,
+                        ConversationState.BOOKING_CREATED,
+                        "en",
+                        base.minusSeconds(30),
+                        base.plusSeconds(1800)));
+        enqueuedPayloads.clear();
+        sendText("after-created", "hi");
+        assertState(ConversationState.AWAITING_LANGUAGE);
+        assertThat(lastPayload().bodyText()).contains("Welcome to QuickFix");
+
+        // 2. "hi" after CANCELLED resets cleanly to welcome menu
+        conversationsByPhone.put(
+                CUSTOMER_PHONE,
+                new ConversationEntity(
+                        UUID.randomUUID(),
+                        CUSTOMER_PHONE,
+                        "CUSTOMER",
+                        CUSTOMER_ID,
+                        ConversationState.CANCELLED,
+                        "en",
+                        currentClock.get().minusSeconds(30),
+                        currentClock.get().plusSeconds(1800)));
+        enqueuedPayloads.clear();
+        sendText("after-cancelled", "hi");
+        assertState(ConversationState.AWAITING_LANGUAGE);
+        assertThat(lastPayload().bodyText()).contains("Welcome to QuickFix");
+
+        // 3. "hi" after 30-minute timeout resets cleanly to welcome menu
+        sendInteractive("pick-en", "lang_en");
+        assertState(ConversationState.AWAITING_CATEGORY);
+        currentClock.set(currentClock.get().plusSeconds(35 * 60L));
+        enqueuedPayloads.clear();
+        sendText("after-timeout-hi", "hi");
+        assertState(ConversationState.AWAITING_LANGUAGE);
+        assertThat(lastPayload().bodyText()).contains("Welcome to QuickFix");
+
+        // 4. Second phone number starts an independent conversation without affecting first phone
+        String secondPhone = "+919855556666";
+        UUID secondCustomerId = UUID.randomUUID();
+        when(senderLookupService.resolveOrRegisterSender(eq(secondPhone), any()))
+                .thenReturn(new ResolvedWhatsAppSenderDto(
+                        WhatsAppSenderRole.CUSTOMER, null, secondCustomerId, secondPhone, "Meera", "en"));
+        enqueuedPayloads.clear();
+        currentClock.set(currentClock.get().plusSeconds(1));
+        engine.handleInboundMessage(new MetaWebhookParser.ParsedWebhookEvent(
+                "second-phone-hi",
+                WebhookEventType.MESSAGE,
+                secondPhone,
+                "Meera",
+                currentClock.get(),
+                new MetaWebhookParser.InboundMessagePayload("TEXT", "hi", null, null, null, null, null, null, null),
+                null));
+        assertThat(conversationsByPhone.get(secondPhone).getState()).isEqualTo(ConversationState.AWAITING_LANGUAGE);
+        assertThat(conversationsByPhone.get(CUSTOMER_PHONE).getState()).isEqualTo(ConversationState.AWAITING_LANGUAGE);
+        assertThat(lastPayload().bodyText()).contains("Welcome to QuickFix");
+    }
+
+    @Test
+    void toleratesSmallClockSkewButDropsGenuinelyOutOfOrderEvents() {
+        sendText("skew-1", "hi");
+        Instant lastTs = conversationsByPhone.get(CUSTOMER_PHONE).getLastInboundEventTs();
+
+        // 5 seconds earlier than lastInboundEventTs -> within 15s tolerance, MUST be processed!
+        MetaWebhookParser.ParsedWebhookEvent minorSkew = new MetaWebhookParser.ParsedWebhookEvent(
+                "skew-2",
+                WebhookEventType.MESSAGE,
+                CUSTOMER_PHONE,
+                "Asha",
+                lastTs.minusSeconds(5),
+                new MetaWebhookParser.InboundMessagePayload(
+                        "INTERACTIVE", "English", "lang_en", null, null, null, null, null, null),
+                null);
+        assertThat(engine.handleInboundMessage(minorSkew))
+                .isEqualTo(WhatsAppConversationEngine.HandlingOutcome.PROCESSED);
+        assertState(ConversationState.AWAITING_CATEGORY);
+
+        // Missing provider timestamp (null) -> MUST be processed, never dropped
+        MetaWebhookParser.ParsedWebhookEvent nullTs = new MetaWebhookParser.ParsedWebhookEvent(
+                "skew-3",
+                WebhookEventType.MESSAGE,
+                CUSTOMER_PHONE,
+                "Asha",
+                null,
+                new MetaWebhookParser.InboundMessagePayload(
+                        "TEXT", "restart", null, null, null, null, null, null, null),
+                null);
+        assertThat(engine.handleInboundMessage(nullTs)).isEqualTo(WhatsAppConversationEngine.HandlingOutcome.PROCESSED);
+        assertState(ConversationState.AWAITING_LANGUAGE);
+
+        // 60 seconds older -> genuinely out-of-order, dropped with IGNORED_OUT_OF_ORDER
+        MetaWebhookParser.ParsedWebhookEvent stale = new MetaWebhookParser.ParsedWebhookEvent(
+                "skew-4-old",
+                WebhookEventType.MESSAGE,
+                CUSTOMER_PHONE,
+                "Asha",
+                lastTs.minusSeconds(60),
+                new MetaWebhookParser.InboundMessagePayload("TEXT", "hi", null, null, null, null, null, null, null),
+                null);
+        assertThat(engine.handleInboundMessage(stale))
+                .isEqualTo(WhatsAppConversationEngine.HandlingOutcome.IGNORED_OUT_OF_ORDER);
     }
 
     private void sendText(String eventId, String text) {
