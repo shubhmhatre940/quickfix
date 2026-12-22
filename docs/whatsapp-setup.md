@@ -62,8 +62,67 @@ WHATSAPP_TPL_BOOKING_CONFIRMED=booking_confirmed
 
 > **Fail-Fast Guarantee**: In `staging` and `production` (or whenever `WHATSAPP_PROVIDER_MODE=meta`), backend startup fails immediately if any of the six required Meta variables is blank or still starts with `CHANGE_ME_`. Values are never logged.
 
-### Step 4: Expose Local Backend Over HTTPS Tunnel
-Start your local backend on port `8080`, then start an HTTPS tunnel (for example `ngrok`):
+### Step 4: Start the Backend With `.env` Loaded & Expose Over HTTPS Tunnel
+
+> **Important**: Spring Boot does **not** automatically load `backend/spring-boot/.env`. You must load `.env` into the **same terminal window** that runs `.\mvnw.cmd spring-boot:run`, and restart the backend whenever you edit `WHATSAPP_WEBHOOK_VERIFY_TOKEN` (or any other `.env` value).
+
+#### Terminal 1 — Stop Any Stale Backend on Port 8080 and Start Fresh (Windows PowerShell)
+
+Run from the repository root (`quickfix`). This stops only whatever process is listening on port `8080` (leaving IDE Java language servers untouched), loads `backend\spring-boot\.env` cleanly without printing any secrets, and starts the backend in the same window:
+
+```powershell
+# 1. Stop any stale process currently listening on port 8080 (does NOT touch IDE Java servers)
+Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue |
+  Select-Object -ExpandProperty OwningProcess -Unique |
+  ForEach-Object { Stop-Process -Id $_ -Force }
+
+# 2. Point JAVA_HOME to JDK 21
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.10"
+$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+
+# 3. Load backend\spring-boot\.env into this PowerShell session (strips \r and outer quotes; prints nothing)
+Get-Content -LiteralPath "backend\spring-boot\.env" | ForEach-Object {
+  $line = $_.Trim()
+  if ($line -and -not $line.StartsWith('#') -and $line.Contains('=')) {
+    $k, $v = $line -split '=', 2
+    $k = $k.Trim()
+    $v = $v.Trim()
+    if ($v.Length -ge 2 -and (($v.StartsWith('"') -and $v.EndsWith('"')) -or ($v.StartsWith("'") -and $v.EndsWith("'")))) {
+      $v = $v.Substring(1, $v.Length - 2).Trim()
+    }
+    [Environment]::SetEnvironmentVariable($k, $v, 'Process')
+  }
+}
+
+# 4. Start the backend in this same window (must stay open while testing)
+Set-Location backend\spring-boot
+.\mvnw.cmd spring-boot:run
+```
+
+Wait until logs show `WhatsApp Cloud API configuration validated (providerMode=meta)` and `Started QuickFixApplication`.
+
+#### Optional Local Pre-Check Before Clicking "Verify and save" in Meta (No Secrets Printed)
+
+In a second PowerShell window where `.env` is loaded (step 3 above), confirm the running backend echoes `12345` with HTTP `200`:
+
+```powershell
+$res = & curl.exe -sS -G "http://localhost:8080/api/webhooks/whatsapp" `
+  --data-urlencode "hub.mode=subscribe" `
+  --data-urlencode "hub.verify_token=$($env:WHATSAPP_WEBHOOK_VERIFY_TOKEN)" `
+  --data-urlencode "hub.challenge=12345" `
+  -w "`nHTTP:%{http_code}"
+$res
+```
+
+Expected output:
+```text
+12345
+HTTP:200
+```
+
+#### Terminal 2 — Start the HTTPS Tunnel (`ngrok`)
+
+If an old ngrok tunnel is running, close it first (`Get-Process ngrok -ErrorAction SilentlyContinue | Stop-Process -Force`), then start a single tunnel to port `8080`:
 
 ```powershell
 ngrok http --url=<your-static-ngrok-domain> 8080
@@ -78,13 +137,20 @@ GET https://<your-static-ngrok-domain>/actuator/health -> {"status":"UP"}
 1. In Meta Developer Console, open **WhatsApp -> Configuration -> Webhook -> Edit**.
 2. Enter:
    - **Callback URL**: `https://<your-static-ngrok-domain>/api/webhooks/whatsapp`
-   - **Verify token**: exact value you set in `WHATSAPP_WEBHOOK_VERIFY_TOKEN`
+   - **Verify token**: exact value you set in `WHATSAPP_WEBHOOK_VERIFY_TOKEN` (no extra spaces before or after)
 3. Click **Verify and save**. Meta sends:
    ```text
    GET /api/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=<token>&hub.challenge=<challenge>
    ```
    QuickFix validates the token in constant time and echoes `<challenge>` (`200 text/plain`).
 4. Under **Webhook fields**, click **Manage** and subscribe to **`messages`**.
+
+### Troubleshooting `403 INVALID_WEBHOOK_VERIFY_TOKEN`
+- **Opening the callback URL directly in a browser**: Visiting `https://<your-static-ngrok-domain>/api/webhooks/whatsapp` in Chrome/Edge sends **no** `hub.mode` or `hub.verify_token` query parameters, so `HTTP 403 INVALID_WEBHOOK_VERIFY_TOKEN` is **expected**. Use Meta's **Verify and save** button or the `curl.exe` command above instead.
+- **Check ngrok request inspector (`http://127.0.0.1:4040`)**: Look for requests whose `User-Agent` is `facebookplatform/1.0` (Meta) vs `Mozilla/5.0` (your browser). If Meta's `GET` returned `200 OK`, verification already succeeded.
+- **Edited `.env` without restarting the backend**: Any change to `WHATSAPP_WEBHOOK_VERIFY_TOKEN` in `backend/spring-boot/.env` only takes effect after stopping the old backend on port `8080`, reloading `.env`, and restarting `.\mvnw.cmd spring-boot:run`.
+- **Started backend without loading `.env`**: In the `local` profile, omitting `.env` falls back to `WHATSAPP_PROVIDER_MODE=fake` with an empty `WHATSAPP_WEBHOOK_VERIFY_TOKEN`, rejecting verification with `"Webhook verify token is not configured in the running backend environment"`.
+- **Formatting in `backend/spring-boot/.env`**: Keep one line `WHATSAPP_WEBHOOK_VERIFY_TOKEN=<value>` with no duplicate key lines and no spaces around `=`. The backend trims accidental `\r`, leading/trailing whitespace, and matching outer quotes when loading `.env`, while still requiring an exact byte-for-byte match on Meta's incoming `hub.verify_token` query parameter.
 
 ### Step 6: End-to-End Smoke Test (Sandbox)
 1. From an allowlisted WhatsApp phone, send `Hi` to Meta's test WhatsApp number.

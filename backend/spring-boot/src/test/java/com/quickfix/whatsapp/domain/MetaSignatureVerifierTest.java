@@ -38,6 +38,12 @@ class MetaSignatureVerifierTest {
                 .isTrue();
         assertThat(MetaSignatureVerifier.constantTimeEquals("verify-token-123", "verify-token-124"))
                 .isFalse();
+        assertThat(MetaSignatureVerifier.constantTimeEquals("verify-token-123", " verify-token-123"))
+                .isFalse();
+        assertThat(MetaSignatureVerifier.constantTimeEquals("verify-token-123", "verify-token-123 "))
+                .isFalse();
+        assertThat(MetaSignatureVerifier.constantTimeEquals("verify-token-123", " verify-token-123 "))
+                .isFalse();
         assertThat(MetaSignatureVerifier.constantTimeEquals("", "")).isFalse();
         assertThat(MetaSignatureVerifier.constantTimeEquals("verify-token-123", null))
                 .isFalse();

@@ -93,12 +93,27 @@ class Phase4WhatsAppBookingIT extends PostgresPostgisTestBase {
 
     @Test
     void enforcesWebhookVerificationSignatureSecurityAndKeepsOtherRoutesDenied() throws Exception {
+        // GET verification rejects missing query parameters (e.g. direct browser visit)
+        mockMvc.perform(get("/api/webhooks/whatsapp"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("INVALID_WEBHOOK_VERIFY_TOKEN"))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("hub.mode")));
+
         // GET verification rejects invalid verify token
         mockMvc.perform(get("/api/webhooks/whatsapp")
                         .param("hub.mode", "subscribe")
                         .param("hub.verify_token", "wrong-token")
                         .param("hub.challenge", "challenge-123"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("INVALID_WEBHOOK_VERIFY_TOKEN"));
+
+        // GET verification rejects valid token with surrounding whitespace (exact match required)
+        mockMvc.perform(get("/api/webhooks/whatsapp")
+                        .param("hub.mode", "subscribe")
+                        .param("hub.verify_token", " " + whatsAppConfig.webhookVerifyToken() + " ")
+                        .param("hub.challenge", "challenge-123"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("INVALID_WEBHOOK_VERIFY_TOKEN"));
 
         // GET verification echoes hub.challenge when token matches WHATSAPP_WEBHOOK_VERIFY_TOKEN
         mockMvc.perform(get("/api/webhooks/whatsapp")
@@ -106,6 +121,7 @@ class Phase4WhatsAppBookingIT extends PostgresPostgisTestBase {
                         .param("hub.verify_token", whatsAppConfig.webhookVerifyToken())
                         .param("hub.challenge", "challenge-123"))
                 .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
                 .andExpect(content().string("challenge-123"));
 
         // POST rejects missing or invalid X-Hub-Signature-256 (even though CSRF is exempted on webhook route)

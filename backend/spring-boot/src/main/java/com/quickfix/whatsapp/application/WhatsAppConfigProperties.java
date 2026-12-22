@@ -19,6 +19,29 @@ public record WhatsAppConfigProperties(
         boolean asyncProcessing,
         long outboxPollMs) {
 
+    public WhatsAppConfigProperties {
+        providerMode = normalizeValue(providerMode);
+        apiBaseUrl = normalizeValue(apiBaseUrl);
+        phoneNumberId = normalizeValue(phoneNumberId);
+        businessAccountId = normalizeValue(businessAccountId);
+        accessToken = normalizeValue(accessToken);
+        appSecret = normalizeValue(appSecret);
+        webhookVerifyToken = normalizeValue(webhookVerifyToken);
+    }
+
+    static String normalizeValue(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.length() >= 2
+                && ((trimmed.startsWith("\"") && trimmed.endsWith("\""))
+                        || (trimmed.startsWith("'") && trimmed.endsWith("'")))) {
+            return trimmed.substring(1, trimmed.length() - 1).trim();
+        }
+        return trimmed;
+    }
+
     public boolean isMetaMode() {
         return "meta".equalsIgnoreCase(providerMode);
     }
