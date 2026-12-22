@@ -287,9 +287,6 @@ public class BookingCaptureServiceImpl implements BookingCaptureService {
                 null));
 
         int mediaCount = (int) mediaRepository.countByServiceRequestId(entity.getId());
-        eventPublisher.publishEvent(new BookingCreatedEvent(
-                entity.getId(), entity.getBookingCode(), entity.getScheduledFor(), entity.isOutsideOperatingHours()));
-
         return toDto(entity, mediaCount);
     }
 

@@ -58,7 +58,9 @@ public class JwtCookieAuthenticationFilter extends OncePerRequestFilter {
         if (requestUri.startsWith("/api/admin/")) {
             return Optional.of(AuthChannel.ADMIN);
         }
-        if (requestUri.startsWith("/api/technician/")) {
+        if (requestUri.startsWith("/api/technician/")
+                || requestUri.startsWith("/api/offers/")
+                || requestUri.startsWith("/api/jobs/")) {
             return Optional.of(AuthChannel.TECHNICIAN);
         }
         return Optional.empty();

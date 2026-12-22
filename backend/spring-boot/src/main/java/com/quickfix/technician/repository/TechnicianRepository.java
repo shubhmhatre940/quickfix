@@ -26,14 +26,14 @@ public interface TechnicianRepository extends JpaRepository<TechnicianEntity, UU
             @Param("userId") UUID userId, @Param("lng") double longitude, @Param("lat") double latitude);
 
     @Query(
-            value = "SELECT user_id AS technicianId, ST_Y(base_location::geometry) AS latitude, "
+            value = "SELECT user_id AS \"technicianId\", ST_Y(base_location::geometry) AS latitude, "
                     + "ST_X(base_location::geometry) AS longitude "
                     + "FROM technicians WHERE base_location IS NOT NULL",
             nativeQuery = true)
     List<BaseCoordinateProjection> findAllBaseCoordinates();
 
     @Query(
-            value = "SELECT user_id AS technicianId, ST_Y(base_location::geometry) AS latitude, "
+            value = "SELECT user_id AS \"technicianId\", ST_Y(base_location::geometry) AS latitude, "
                     + "ST_X(base_location::geometry) AS longitude "
                     + "FROM technicians WHERE user_id = :userId AND base_location IS NOT NULL",
             nativeQuery = true)

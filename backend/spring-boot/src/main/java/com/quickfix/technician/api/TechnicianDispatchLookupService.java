@@ -20,4 +20,14 @@ public interface TechnicianDispatchLookupService {
             UUID technicianId, UUID serviceRequestId, String reason, Instant now);
 
     void setBaseLocation(UUID technicianId, double latitude, double longitude);
+
+    void provisionApprovedPilotTechnician(
+            UUID technicianId,
+            List<UUID> serviceIds,
+            UUID serviceAreaId,
+            String preferredLanguage,
+            String agreementVersion,
+            double baseLatitude,
+            double baseLongitude,
+            Instant now);
 }

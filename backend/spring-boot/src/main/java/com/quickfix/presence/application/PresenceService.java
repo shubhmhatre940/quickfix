@@ -523,6 +523,25 @@ public class PresenceService implements PresenceStateService {
                 .toList();
     }
 
+    @Override
+    @Transactional
+    public void goOnlineForLocalSeed(
+            UUID technicianId, double latitude, double longitude, float accuracyM, Instant now) {
+        Instant evalNow = now != null ? now : Instant.now(clock);
+        TrackingPresencePolicyView policy = policyLookupService.resolveTrackingPresencePolicy(evalNow);
+        TechnicianPresenceEntity presence = getOrCreatePresence(technicianId, evalNow);
+        LocationState locState =
+                accuracyM > policy.degradedAccuracyMeters() ? LocationState.DEGRADED : LocationState.LIVE;
+        UUID sessionId = UUID.randomUUID();
+        Instant onlineUntil = evalNow.plus(Duration.ofMinutes(policy.onlineSessionDurationMinutes()));
+        presence.goOnline(sessionId, locState, accuracyM, "LOCAL_DEV_SEED", evalNow, onlineUntil, evalNow);
+        presenceRepository.saveAndFlush(presence);
+        presenceRepository.updateLatestLocation(technicianId, longitude, latitude);
+        eventPublisher.publishEvent(new TechnicianOnlineLocationEvent(
+                technicianId, sessionId, latitude, longitude, accuracyM, "LOCAL_DEV_SEED", "WAITING", evalNow));
+        publishLocationUpdate(presence, latitude, longitude, accuracyM, evalNow, evalNow);
+    }
+
     @EventListener
     @Transactional
     public void onBookingCancelled(BookingCancelledEvent event) {

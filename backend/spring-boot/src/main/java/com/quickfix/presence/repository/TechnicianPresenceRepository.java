@@ -30,7 +30,7 @@ public interface TechnicianPresenceRepository extends JpaRepository<TechnicianPr
     Optional<LatestCoordinateProjection> findLatestCoordinate(@Param("techId") UUID technicianId);
 
     @Query(
-            value = "SELECT technician_id AS technicianId, "
+            value = "SELECT technician_id AS \"technicianId\", "
                     + "ST_Y(latest_location::geometry) AS latitude, "
                     + "ST_X(latest_location::geometry) AS longitude "
                     + "FROM technician_presence WHERE latest_location IS NOT NULL",
@@ -42,14 +42,14 @@ public interface TechnicianPresenceRepository extends JpaRepository<TechnicianPr
      * and ST_Distance for exact spherical distance in meters.
      */
     @Query(
-            value = "SELECT tp.technician_id AS technicianId, "
+            value = "SELECT tp.technician_id AS \"technicianId\", "
                     + "ST_Y(tp.latest_location::geometry) AS latitude, "
                     + "ST_X(tp.latest_location::geometry) AS longitude, "
-                    + "tp.latest_accuracy_m AS accuracyM, "
-                    + "tp.latest_location_at AS locationAt, "
-                    + "tp.location_state AS locationState, "
+                    + "tp.latest_accuracy_m AS \"accuracyM\", "
+                    + "tp.latest_location_at AS \"locationAt\", "
+                    + "tp.location_state AS \"locationState\", "
                     + "CAST(ROUND(ST_Distance(tp.latest_location, "
-                    + "  ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography)) AS INTEGER) AS distanceMeters "
+                    + "  ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography)) AS INTEGER) AS \"distanceMeters\" "
                     + "FROM technician_presence tp "
                     + "WHERE tp.is_online = TRUE "
                     + "  AND tp.status = 'AVAILABLE' "
@@ -62,7 +62,7 @@ public interface TechnicianPresenceRepository extends JpaRepository<TechnicianPr
                     + "      ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, :maxMeters) "
                     + "  AND ST_Distance(tp.latest_location, "
                     + "      ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography) >= :minMeters "
-                    + "ORDER BY distanceMeters ASC",
+                    + "ORDER BY \"distanceMeters\" ASC",
             nativeQuery = true)
     List<PostGisCandidateProjection> findFreshCandidatesWithinBand(
             @Param("lat") double latitude,

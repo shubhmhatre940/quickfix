@@ -4,18 +4,22 @@ import com.quickfix.audit.api.AuditEventCommand;
 import com.quickfix.audit.api.AuditService;
 import com.quickfix.identity.api.IdentityAdminSummaryService;
 import com.quickfix.identity.api.TechnicianIdentityDto;
+import com.quickfix.technician.api.SkillLevel;
 import com.quickfix.technician.api.TechnicianCancellationResultDto;
 import com.quickfix.technician.api.TechnicianDispatchLookupService;
 import com.quickfix.technician.api.TechnicianDispatchProfileDto;
 import com.quickfix.technician.api.TechnicianTrackingSummaryDto;
+import com.quickfix.technician.api.TechnicianVerificationStatus;
 import com.quickfix.technician.domain.TechnicianCancellationEntity;
 import com.quickfix.technician.domain.TechnicianEntity;
 import com.quickfix.technician.domain.TechnicianServiceAreaEntity;
 import com.quickfix.technician.domain.TechnicianSkillEntity;
+import com.quickfix.technician.domain.TechnicianTermsAcceptanceEntity;
 import com.quickfix.technician.repository.TechnicianCancellationRepository;
 import com.quickfix.technician.repository.TechnicianRepository;
 import com.quickfix.technician.repository.TechnicianServiceAreaRepository;
 import com.quickfix.technician.repository.TechnicianSkillRepository;
+import com.quickfix.technician.repository.TechnicianTermsAcceptanceRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
@@ -39,6 +43,7 @@ public class TechnicianDispatchLookupServiceImpl implements TechnicianDispatchLo
     private final TechnicianSkillRepository skillRepository;
     private final TechnicianServiceAreaRepository areaRepository;
     private final TechnicianCancellationRepository cancellationRepository;
+    private final TechnicianTermsAcceptanceRepository termsRepository;
     private final IdentityAdminSummaryService identitySummaryService;
     private final AuditService auditService;
 
@@ -47,12 +52,14 @@ public class TechnicianDispatchLookupServiceImpl implements TechnicianDispatchLo
             TechnicianSkillRepository skillRepository,
             TechnicianServiceAreaRepository areaRepository,
             TechnicianCancellationRepository cancellationRepository,
+            TechnicianTermsAcceptanceRepository termsRepository,
             IdentityAdminSummaryService identitySummaryService,
             AuditService auditService) {
         this.technicianRepository = technicianRepository;
         this.skillRepository = skillRepository;
         this.areaRepository = areaRepository;
         this.cancellationRepository = cancellationRepository;
+        this.termsRepository = termsRepository;
         this.identitySummaryService = identitySummaryService;
         this.auditService = auditService;
     }
@@ -200,6 +207,61 @@ public class TechnicianDispatchLookupServiceImpl implements TechnicianDispatchLo
     @Transactional
     public void setBaseLocation(UUID technicianId, double latitude, double longitude) {
         technicianRepository.updateBaseLocation(technicianId, longitude, latitude);
+    }
+
+    @Override
+    @Transactional
+    public void provisionApprovedPilotTechnician(
+            UUID technicianId,
+            List<UUID> serviceIds,
+            UUID serviceAreaId,
+            String preferredLanguage,
+            String agreementVersion,
+            double baseLatitude,
+            double baseLongitude,
+            Instant now) {
+        TechnicianEntity tech =
+                technicianRepository.findById(technicianId).orElseGet(() -> new TechnicianEntity(technicianId, now));
+        tech.updateProfile(
+                4,
+                "Synthetic local/test pilot technician (TEST MODE)",
+                preferredLanguage,
+                "en,hi,mr",
+                "Test Emergency Contact",
+                "+919000099999",
+                now);
+        tech.recordAgreementAccepted(agreementVersion, now);
+        tech.updateVerification(
+                TechnicianVerificationStatus.APPROVED, true, "Local/test synthetic seed approval", null, now);
+        technicianRepository.saveAndFlush(tech);
+        technicianRepository.updateBaseLocation(technicianId, baseLongitude, baseLatitude);
+
+        if (termsRepository
+                .findByTechnicianIdAndAgreementVersion(technicianId, agreementVersion)
+                .isEmpty()) {
+            termsRepository.save(new TechnicianTermsAcceptanceEntity(
+                    UUID.randomUUID(), technicianId, agreementVersion, true, now, "127.0.0.1", "local-seed"));
+        }
+
+        if (serviceIds != null) {
+            for (UUID serviceId : serviceIds) {
+                TechnicianSkillEntity skill = skillRepository
+                        .findByTechnicianIdAndServiceId(technicianId, serviceId)
+                        .orElseGet(() -> new TechnicianSkillEntity(
+                                UUID.randomUUID(), technicianId, serviceId, SkillLevel.STANDARD, now));
+                skill.setVerification(true, null, now);
+                skillRepository.save(skill);
+            }
+        }
+
+        if (serviceAreaId != null) {
+            boolean alreadyCovered = areaRepository.findByTechnicianIdOrderByPriorityAsc(technicianId).stream()
+                    .anyMatch(a -> a.getServiceAreaId().equals(serviceAreaId));
+            if (!alreadyCovered) {
+                areaRepository.save(
+                        new TechnicianServiceAreaEntity(UUID.randomUUID(), technicianId, serviceAreaId, 1, now));
+            }
+        }
     }
 
     private String extractFirstName(String displayName) {

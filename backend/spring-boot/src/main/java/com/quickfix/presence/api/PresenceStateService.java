@@ -39,4 +39,6 @@ public interface PresenceStateService {
      */
     List<PostGisCandidateDistanceDto> findFreshPostGisCandidates(
             double latitude, double longitude, double minMeters, double maxMeters, Instant freshAfter, Instant now);
+
+    void goOnlineForLocalSeed(UUID technicianId, double latitude, double longitude, float accuracyM, Instant now);
 }

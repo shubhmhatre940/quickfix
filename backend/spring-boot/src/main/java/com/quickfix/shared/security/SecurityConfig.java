@@ -60,7 +60,7 @@ public class SecurityConfig {
 
         http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/webhooks/whatsapp")
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/webhooks/whatsapp", "/ws", "/ws/**")
                         .csrfTokenRepository(csrfRepository)
                         .csrfTokenRequestHandler(csrfHandler))
                 .exceptionHandling(exceptions -> exceptions
@@ -78,7 +78,14 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/public/runtime-status", "/api/public/catalog/active")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/public/runtime-status",
+                                "/api/public/catalog/active",
+                                "/api/public/track/**",
+                                "/track/**")
+                        .permitAll()
+                        .requestMatchers("/ws", "/ws/**")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/webhooks/whatsapp")
                         .permitAll()
@@ -102,7 +109,7 @@ public class SecurityConfig {
                                 QuickFixRole.FINANCE_ADMIN.name(),
                                 QuickFixRole.SUPPORT_AGENT.name(),
                                 QuickFixRole.READ_ONLY_ANALYST.name())
-                        .requestMatchers("/api/technician/**")
+                        .requestMatchers("/api/technician/**", "/api/offers/**", "/api/jobs/**")
                         .hasRole(QuickFixRole.TECHNICIAN.name())
                         .anyRequest()
                         .denyAll())
