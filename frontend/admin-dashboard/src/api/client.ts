@@ -62,6 +62,13 @@ export type TrackingPresencePolicyView = components['schemas']['TrackingPresence
 export type CreateTrackingPresencePolicyRequest =
   components['schemas']['CreateTrackingPresencePolicyRequest'];
 
+export type AdminLiveMapResponseDto = components['schemas']['AdminLiveMapResponseDto'];
+export type AdminMapTechnicianDto = components['schemas']['AdminMapTechnicianDto'];
+export type AdminMapRequestDto = components['schemas']['AdminMapRequestDto'];
+export type AdminOpenRequestSummaryDto = components['schemas']['AdminOpenRequestSummaryDto'];
+export type AdminRequestDetailDto = components['schemas']['AdminRequestDetailDto'];
+export type ManualAssignRequest = components['schemas']['ManualAssignRequest'];
+
 export interface ApiErrorResponse {
   code?: string;
   message?: string;
@@ -398,4 +405,21 @@ export const adminApi = {
   },
   listTechnicianPresence: () =>
     request<AdminTechnicianPresenceView[]>('/admin/technicians/presence'),
+
+  // Phase 5: Live Operations Map, Dispatch Monitoring, Alerts & Manual Assignment
+  getLiveMap: () => request<AdminLiveMapResponseDto>('/admin/live-map'),
+  listOpenDispatchRequests: () => request<AdminOpenRequestSummaryDto[]>('/admin/dispatch/requests'),
+  listNoTechnicianAlerts: () =>
+    request<AdminOpenRequestSummaryDto[]>('/admin/dispatch/alerts/no-technician'),
+  getDispatchRequestDetail: (id: string) =>
+    request<AdminRequestDetailDto>(`/admin/dispatch/requests/${id}`),
+  manualAssignTechnician: (id: string, payload: ManualAssignRequest) =>
+    request<AdminRequestDetailDto>(`/admin/requests/${id}/assign`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  retryNoTechnicianDispatch: (id: string) =>
+    request<AdminRequestDetailDto>(`/admin/requests/${id}/retry-dispatch`, {
+      method: 'POST',
+    }),
 };

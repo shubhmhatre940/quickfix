@@ -3,6 +3,7 @@ import { useAdminAuth } from '../auth/useAdminAuth';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Overview', end: true },
+  { to: '/live-map', label: 'Live Operations Map', end: false },
   { to: '/catalogue', label: 'Service Catalogue', end: false },
   { to: '/pricing', label: 'Pricing & Visit Fees', end: false },
   { to: '/policies/commission', label: 'Commission & Policies', end: false },

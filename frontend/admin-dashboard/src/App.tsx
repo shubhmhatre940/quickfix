@@ -5,6 +5,7 @@ import { AdminLayout } from './components/AdminLayout';
 import { TestModeBanner } from './components/TestModeBanner';
 import { LoginPage } from './features/auth/LoginPage';
 import { CataloguePage } from './features/catalogue/CataloguePage';
+import { LiveOperationsMapPage } from './features/live-map/LiveOperationsMapPage';
 import { DashboardPage } from './features/overview/DashboardPage';
 import { CancellationPoliciesPage } from './features/policies/CancellationPoliciesPage';
 import { CommissionPoliciesPage } from './features/policies/CommissionPoliciesPage';
@@ -21,6 +22,7 @@ export function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<AdminLayout />}>
             <Route path="/" element={<DashboardPage />} />
+            <Route path="/live-map" element={<LiveOperationsMapPage />} />
             <Route path="/catalogue" element={<CataloguePage />} />
             <Route path="/pricing" element={<VisitFeesPage />} />
             <Route path="/policies/commission" element={<CommissionPoliciesPage />} />

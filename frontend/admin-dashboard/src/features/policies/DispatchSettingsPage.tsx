@@ -29,6 +29,7 @@ export function DispatchSettingsPage() {
   const [operatingEnd, setOperatingEnd] = useState('21:00');
   const [timezone, setTimezone] = useState('Asia/Kolkata');
   const [noTechFallback, setNoTechFallback] = useState('SCHEDULE_OR_WAITLIST');
+  const [allowOffersWithoutFreshGps, setAllowOffersWithoutFreshGps] = useState(false);
   const [effectiveFrom, setEffectiveFrom] = useState(defaultEffectiveFromLocal);
   const [effectiveTo, setEffectiveTo] = useState('');
   const [requiresSecondApprover, setRequiresSecondApprover] = useState(false);
@@ -139,6 +140,7 @@ export function DispatchSettingsPage() {
       operatingEndLocal: operatingEnd.length === 5 ? `${operatingEnd}:00` : operatingEnd,
       timezone: timezone.trim(),
       noTechFallback: noTechFallback.trim(),
+      allowOffersWithoutFreshGps,
       effectiveFrom: fromIso,
       effectiveTo: toIso,
       requiresSecondApprover,
@@ -361,6 +363,16 @@ export function DispatchSettingsPage() {
           <label className="qf-field-inline">
             <input
               type="checkbox"
+              checked={allowOffersWithoutFreshGps}
+              onChange={(e) => setAllowOffersWithoutFreshGps(e.target.checked)}
+            />
+            Allow offers without fresh live GPS (registered base location low-confidence fallback
+            only; FD-18 default OFF)
+          </label>
+
+          <label className="qf-field-inline">
+            <input
+              type="checkbox"
               checked={requiresSecondApprover}
               onChange={(e) => setRequiresSecondApprover(e.target.checked)}
             />
@@ -400,6 +412,12 @@ export function DispatchSettingsPage() {
               {
                 label: 'Operating Hours',
                 value: `${previewReq.operatingStartLocal} – ${previewReq.operatingEndLocal} (${previewReq.timezone})`,
+              },
+              {
+                label: 'Allow Offers Without Fresh GPS',
+                value: previewReq.allowOffersWithoutFreshGps
+                  ? 'ENABLED (low-confidence base fallback)'
+                  : 'DISABLED (fresh live GPS required)',
               },
               {
                 label: 'Effective Window',
@@ -452,6 +470,10 @@ export function DispatchSettingsPage() {
                         {pol.timezone})
                       </div>
                       <div className="qf-muted">Fallback: {pol.noTechFallback}</div>
+                      <div className="qf-muted">
+                        Stale/No-GPS offers:{' '}
+                        {pol.allowOffersWithoutFreshGps ? 'Allowed (low-confidence)' : 'Blocked'}
+                      </div>
                     </td>
                     <td>
                       <div className="qf-muted">From: {formatInstant(pol.effectiveFrom)}</div>
