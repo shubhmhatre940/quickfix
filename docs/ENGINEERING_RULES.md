@@ -119,23 +119,33 @@ This document defines mandatory engineering, architecture, security, quality, Gi
 ## 7. Git Workflow & Phase Execution Rules
 
 ### Git Workflow
-- **`main` stability**: `main` is always stable and releasable. Never commit directly to `main` after the initial commit and **never force-push**.
-- **Phase branches**: For each phase create `phase/<number>-<short-slug>` from `main` (e.g., `phase/1-foundation`).
+- **`main` stability**: `main` is always stable and releasable. Never push directly to `main`, never force-push, never rewrite history, and never delete tags.
+- **Branches**: Create `phase/<number>-<short-slug>` from `main` for each phase (e.g., `phase/1-foundation`), or `fix/<slug>`, `feat/<slug>`, `chore/<slug>` for targeted changes.
 - **Small, atomic commits**: Commit one logical change per commit, only after relevant formatters, linters, and tests pass. Never commit failing or half-finished code.
 - **Conventional Commits**: Use prefixes `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`, `ci`, `perf`, `security`.
   - Subject line: max **72 characters** (e.g., `feat(catalogue): add effective-dated visit fee configuration`).
   - Body: explain *why* when the change is not self-evident.
-- **Phase completion**:
+- **Phase completion (subject to the Approval Gate below)**:
   1. Update `CHANGELOG.md`.
-  2. Push the phase branch.
-  3. Merge into `main` with a merge commit (`git merge --no-ff`).
-  4. Push `main`.
-  5. Create and push an annotated tag `phase-<number>-complete`.
-  6. If a push fails due to authentication or remote configuration, stop immediately and report the exact issue to the founder — never attempt to bypass or work around it.
+  2. Verify build, formatters, linters, and tests, then push the phase branch and **STOP** — do **not** merge into `main` and do **not** create tags yet.
+  3. Only after the founder replies with the exact words `"APPROVED, merge <branch or phase>"`: merge into `main` with a merge commit (`git merge --no-ff`), push `main`, and create and push the annotated tag `phase-<number>-complete`.
+  4. If a command fails because of authentication, network, or Docker, stop immediately and show the founder the exact error — never attempt to bypass or work around it.
+
+### Approval Gate (Binding)
+1. At the end of every phase, fix, or feature branch: verify build, lint, and tests, push the branch, then **STOP** and give the founder the report. Do **NOT** merge into `main` and do **NOT** create tags.
+2. Merging and tagging happen **only** after the founder replies with the exact words **`APPROVED, merge <branch or phase>`**. Until then, `main` stays untouched.
+3. If the founder asks for changes, make them as new commits on the same branch, push, and stop again.
+4. Never push directly to `main`, never force-push, never rewrite history, and never delete tags.
+5. Before reporting, report the **GitHub Actions** result for the branch, or tell the founder to check it if it cannot be seen.
+6. If a command fails because of authentication, network, or Docker, stop and show the founder the exact error. Do not work around it.
+7. Do not assign the `READ_ONLY_ANALYST` role to any seeded or real account unless the founder explicitly asks.
+8. Never print, log, or commit secrets, tokens, passwords, or full phone numbers.
+9. Every phase report must end with: **manual tasks for the founder**, **exact commands to run and test it**, and the **assumptions made**.
 
 ### Phase Working Method
 1. Read [`docs/decision-register.md`](decision-register.md) and [`docs/go-live-blockers.md`](go-live-blockers.md) first so every binding value is seeded as an admin-configurable default (never hardcoded) and pre-pilot guardrails are respected.
 2. Write a short phase plan in `docs/phases/phase-<n>.md` before implementing.
 3. Verify by running the build, formatters, linters, and automated tests; fix all failures before reporting.
-4. Deliver a concise phase report covering: what was built, how to run it, test results, assumptions made, and a checklist of manual tasks only the founder/operator can perform.
-5. Stop at phase completion; do not start the next phase until explicitly instructed.
+4. Push the branch, check GitHub Actions, and stop (do not merge or tag until explicitly approved via `"APPROVED, merge <branch or phase>"`).
+5. Deliver a concise phase report covering what was built and test results, ending with: manual tasks for the founder, exact commands to run and test it, and the assumptions made.
+6. Stop at phase completion; do not start the next phase until explicitly instructed.
