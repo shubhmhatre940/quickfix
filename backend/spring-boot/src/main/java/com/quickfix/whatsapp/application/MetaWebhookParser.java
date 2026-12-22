@@ -209,12 +209,12 @@ public class MetaWebhookParser {
 
     private Instant parseEpochSeconds(String raw) {
         if (raw == null || raw.isBlank()) {
-            return Instant.now();
+            return null;
         }
         try {
             return Instant.ofEpochSecond(Long.parseLong(raw.trim()));
         } catch (NumberFormatException ex) {
-            return Instant.now();
+            return null;
         }
     }
 

@@ -102,11 +102,18 @@ public class WhatsAppWebhookService {
                 workItems.add(new RecordedWorkItem(recordedId.get(), event));
             } else {
                 duplicates++;
+                if (event.eventType() == WebhookEventType.MESSAGE) {
+                    LOGGER.warn(
+                            "WhatsApp inbound message produced no reply: eventId={}, sender={},"
+                                    + " reason=DUPLICATE_PROVIDER_EVENT",
+                            event.providerEventId(),
+                            WhatsAppLogMasker.maskPhone(event.senderPhoneE164()));
+                }
             }
         }
 
         if (parsedEvents.isEmpty()) {
-            LOGGER.warn("WhatsApp inbound received: 0 actionable events parsed from signed webhook payload"
+            LOGGER.warn("WhatsApp inbound produced no reply: reason=NO_ACTIONABLE_EVENTS_IN_PAYLOAD"
                     + " (verify Meta webhook 'messages' field subscription)");
         } else {
             LOGGER.info(
@@ -187,15 +194,32 @@ public class WhatsAppWebhookService {
                     WhatsAppConversationEngine.HandlingOutcome outcome = conversationEngine.handleInboundMessage(event);
                     if (outcome == WhatsAppConversationEngine.HandlingOutcome.IGNORED_OUT_OF_ORDER) {
                         eventRecorder.markIgnoredOutOfOrder(item.recordId());
+                        LOGGER.warn(
+                                "WhatsApp inbound message produced no reply: eventId={}, sender={},"
+                                        + " reason=IGNORED_OUT_OF_ORDER",
+                                event.providerEventId(),
+                                maskedSender);
                     } else {
                         eventRecorder.markProcessed(item.recordId());
                     }
                     outboxService.dispatchDueMessages(Instant.now());
                 } else {
+                    LOGGER.warn(
+                            "WhatsApp inbound event produced no reply: eventId={}, sender={},"
+                                    + " reason=UNHANDLED_EVENT_TYPE (eventType={})",
+                            event.providerEventId(),
+                            maskedSender,
+                            event.eventType());
                     eventRecorder.markProcessed(item.recordId());
                 }
             } catch (RuntimeException ex) {
                 eventRecorder.markFailed(item.recordId(), ex.getClass().getSimpleName());
+                LOGGER.warn(
+                        "WhatsApp inbound message produced no reply: eventId={}, sender={},"
+                                + " reason=PROCESSING_EXCEPTION ({})",
+                        item.event().providerEventId(),
+                        WhatsAppLogMasker.maskPhone(item.event().senderPhoneE164()),
+                        ex.getClass().getSimpleName());
                 LOGGER.error(
                         "Failed processing WhatsApp webhook event {}",
                         item.event().providerEventId(),
