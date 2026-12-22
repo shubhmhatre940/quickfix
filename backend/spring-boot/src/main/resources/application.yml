@@ -91,6 +91,11 @@ quickfix:
     enabled: ${QUICKFIX_SCHEDULING_ENABLED:true}
     stale-check-ms: ${QUICKFIX_STALE_CHECK_MS:10000}
     retention-check-ms: ${QUICKFIX_RETENTION_CHECK_MS:3600000}
+    dispatch-poll-ms: ${QUICKFIX_DISPATCH_POLL_MS:2000}
+  tracking:
+    token-secret: ${TRACKING_TOKEN_SECRET}
+    base-url: ${TRACKING_BASE_URL}
+    token-ttl-minutes: ${TRACKING_TOKEN_TTL_MINUTES:240}
   whatsapp:
     provider-mode: ${WHATSAPP_PROVIDER_MODE:meta}
     api-base-url: ${WHATSAPP_API_BASE_URL:https://graph.facebook.com/v21.0}

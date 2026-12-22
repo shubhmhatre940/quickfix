@@ -21,6 +21,9 @@ quickfix:
     dev-seed-tech-password: ${QUICKFIX_DEV_SEED_TECH_PASSWORD:}
   whatsapp:
     provider-mode: ${WHATSAPP_PROVIDER_MODE:fake}
+  tracking:
+    base-url: ${TRACKING_BASE_URL:http://localhost:5175}
+    token-ttl-minutes: ${TRACKING_TOKEN_TTL_MINUTES:240}
 
 logging:
   level:

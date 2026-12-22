@@ -41,6 +41,10 @@ quickfix:
     window-seconds: 60
   scheduling:
     enabled: false
+  tracking:
+    token-secret: test-customer-tracking-hmac-secret-minimum-32-chars-0003
+    base-url: http://localhost:5175
+    token-ttl-minutes: 240
   whatsapp:
     provider-mode: fake
     api-base-url: https://graph.facebook.com/v21.0
