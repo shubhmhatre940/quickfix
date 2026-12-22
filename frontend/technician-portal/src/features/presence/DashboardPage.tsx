@@ -214,16 +214,18 @@ export function DashboardPage() {
       <div className="qf-grid-2">
         <section className="qf-card">
           <h2 style={{ marginTop: 0, fontSize: '1rem' }}>{t.summaryActiveJobTitle}</h2>
-          <p className="qf-muted" style={{ margin: 0 }}>
-            {t.placeholderNotice}
+          <p className="qf-muted" style={{ margin: '0 0 8px' }}>
+            {t.offersPlaceholderBody}
           </p>
+          <Link to="/offers">{t.offersGoToScreen}</Link>
         </section>
 
         <section className="qf-card">
           <h2 style={{ marginTop: 0, fontSize: '1rem' }}>{t.summaryPendingOffersTitle}</h2>
-          <p className="qf-muted" style={{ margin: 0 }}>
-            {t.placeholderNotice}
+          <p className="qf-muted" style={{ margin: '0 0 8px' }}>
+            {t.offersLocalityOnlyNote}
           </p>
+          <Link to="/offers">{t.offersGoToScreen}</Link>
         </section>
 
         <section className="qf-card">

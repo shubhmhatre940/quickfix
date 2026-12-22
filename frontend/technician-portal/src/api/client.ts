@@ -30,6 +30,14 @@ export type LocationUpdateRequest = components['schemas']['LocationUpdateRequest
 export type LocationIngestionResultDto = components['schemas']['LocationIngestionResultDto'];
 export type LocationIssueRequest = components['schemas']['LocationIssueRequest'];
 
+export type TechnicianOfferDto = components['schemas']['TechnicianOfferDto'];
+export type TechnicianJobDto = components['schemas']['TechnicianJobDto'];
+export type OfferDeclineRequest = components['schemas']['OfferDeclineRequest'];
+export type JobStatusUpdateRequest = components['schemas']['JobStatusUpdateRequest'];
+export type TechnicianJobCancelRequest = components['schemas']['TechnicianJobCancelRequest'];
+export type TechnicianCancellationResultDto =
+  components['schemas']['TechnicianCancellationResultDto'];
+
 export type TechnicianDocumentType = NonNullable<TechnicianDocumentResponse['documentType']>;
 export type LocationMode = NonNullable<PresenceSessionView['locationMode']>;
 
@@ -193,6 +201,29 @@ export const technicianApi = {
     }),
   reportLocationIssue: (payload: LocationIssueRequest) =>
     request<PresenceSessionView>('/technician/me/location/status', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  // Phase 5: Dispatch Offers & Active Travel Jobs
+  listMyOffers: () => request<TechnicianOfferDto[]>('/technician/me/offers'),
+  acceptOffer: (offerId: string) =>
+    request<TechnicianJobDto>(`/offers/${offerId}/accept`, {
+      method: 'POST',
+    }),
+  declineOffer: (offerId: string, payload?: OfferDeclineRequest) =>
+    request<void>(`/offers/${offerId}/decline`, {
+      method: 'POST',
+      body: payload ? JSON.stringify(payload) : undefined,
+    }),
+  listMyJobs: () => request<TechnicianJobDto[]>('/technician/me/jobs'),
+  updateJobStatus: (jobId: string, payload: JobStatusUpdateRequest) =>
+    request<TechnicianJobDto>(`/jobs/${jobId}/status`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  cancelAssignedJob: (jobId: string, payload: TechnicianJobCancelRequest) =>
+    request<TechnicianCancellationResultDto>(`/jobs/${jobId}/cancel`, {
       method: 'POST',
       body: JSON.stringify(payload),
     }),

@@ -92,6 +92,34 @@ export interface TranslationDictionary {
   errOnlineFailed: string;
   offersHeading: string;
   offersPlaceholderBody: string;
+  offersPendingSection: string;
+  offersEmpty: string;
+  offersLocalityOnlyNote: string;
+  offersSecondsLeft: string;
+  offersExpiredLabel: string;
+  offersVisitFeeLabel: string;
+  offersAcceptButton: string;
+  offersDeclineButton: string;
+  offersDeclineReasonPlaceholder: string;
+  offersAcceptedBanner: string;
+  offersDeclinedBanner: string;
+  jobsActiveSection: string;
+  jobsEmpty: string;
+  jobsCustomerLabel: string;
+  jobsAddressLabel: string;
+  jobsLandmarkLabel: string;
+  jobsNavigateGoogleMaps: string;
+  jobsMarkEnRoute: string;
+  jobsMarkArrived: string;
+  jobsStatusUpdatedBanner: string;
+  jobsCancelToggle: string;
+  jobsCancelReasonLabel: string;
+  jobsCancelReasonPlaceholder: string;
+  jobsCancelConfirmButton: string;
+  jobsCancelReasonError: string;
+  jobsCancelledBanner: string;
+  jobsPhase6Note: string;
+  offersGoToScreen: string;
   earningsHeading: string;
   earningsPlaceholderBody: string;
   supportHeading: string;
@@ -208,7 +236,38 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     errOnlineFailed: 'Unable to go online. Verify your approval status, terms, and GPS signal.',
     offersHeading: 'Job Offers & Active Jobs',
     offersPlaceholderBody:
-      'PLACEHOLDER (Phases 5–6): Nearby WhatsApp customer bookings, 15-second offer acceptance, arrival OTP, and quote approvals will appear here.',
+      'Live dispatch offers and active job navigation are active below. Quotes, arrival OTP, and completion arrive in Phase 6.',
+    offersPendingSection: 'Incoming Offers',
+    offersEmpty:
+      'No pending dispatch offers right now. Stay ONLINE with fresh GPS to receive nearby jobs.',
+    offersLocalityOnlyNote:
+      'Locality only shown until you accept. Full customer address and phone unlock after acceptance.',
+    offersSecondsLeft: 's left',
+    offersExpiredLabel: 'Expired',
+    offersVisitFeeLabel: 'Visit fee',
+    offersAcceptButton: 'Accept Offer',
+    offersDeclineButton: 'Decline',
+    offersDeclineReasonPlaceholder: 'Optional decline reason',
+    offersAcceptedBanner: 'Offer accepted! Full customer address is now unlocked.',
+    offersDeclinedBanner: 'Offer declined. Dispatch will notify another technician.',
+    jobsActiveSection: 'Assigned & Active Jobs',
+    jobsEmpty: 'No assigned jobs yet.',
+    jobsCustomerLabel: 'Customer',
+    jobsAddressLabel: 'Full Address',
+    jobsLandmarkLabel: 'Landmark',
+    jobsNavigateGoogleMaps: 'Navigate with Google Maps',
+    jobsMarkEnRoute: 'Start Travel (EN_ROUTE)',
+    jobsMarkArrived: 'Mark Arrived (ARRIVED)',
+    jobsStatusUpdatedBanner: 'Job status updated and customer notified.',
+    jobsCancelToggle: 'Cancel Assigned Job',
+    jobsCancelReasonLabel: 'Cancellation Reason (Mandatory)',
+    jobsCancelReasonPlaceholder:
+      'Explain why you must cancel (3+ cancellations in 7 days trigger review)',
+    jobsCancelConfirmButton: 'Confirm Cancellation',
+    jobsCancelReasonError: 'Please enter a cancellation reason (at least 3 characters).',
+    jobsCancelledBanner: 'Assignment cancelled. Reassignment started for the customer.',
+    jobsPhase6Note: 'Arrival OTP, inspection quote, and completion workflow arrive in Phase 6.',
+    offersGoToScreen: 'Open Offers & Jobs',
     earningsHeading: 'Earnings & Weekly Commission Dues',
     earningsPlaceholderBody:
       'TEST MODE / PLACEHOLDER (Phase 7): Approved labour totals, 12% commission summary, Sunday cut-off statements, and manual UPI UTR remittance tracking will appear here. Company bank/UPI details are not yet active.',
@@ -316,9 +375,39 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     errPoorAccuracy: 'जीपीएस सटीकता अभी कमजोर है। बेहतर सिग्नल का इंतज़ार करें।',
     errNetworkRetry: 'नेटवर्क बंद हो गया है। अपडेट फिर शुरू होने तक लाइव स्थिति नहीं दिखेगी।',
     errOnlineFailed: 'ऑनलाइन नहीं जा सके। स्वीकृति, शर्तें और जीपीएस जाँचें।',
+    // NEEDS_REVIEW: Hindi Phase 5 offer & job labels awaiting native-speaker review
     offersHeading: 'जॉब ऑफ़र और चालू काम',
     offersPlaceholderBody:
-      'प्लेसहोल्डर (चरण 5–6): नज़दीकी बुकिंग ऑफ़र, 15 सेकंड स्वीकृति, अराइवल OTP और कोटेशन यहाँ दिखेंगे।',
+      'लाइव डिस्पैच ऑफ़र और चालू काम नीचे उपलब्ध हैं। कोटेशन और अराइवल OTP चरण 6 में जुड़ेंगे।',
+    offersPendingSection: 'लंबित ऑफ़र',
+    offersEmpty: 'अभी कोई नया ऑफ़र नहीं है। नज़दीकी काम पाने के लिए ताज़ा जीपीएस के साथ ऑनलाइन रहें।',
+    offersLocalityOnlyNote:
+      'स्वीकृति से पहले केवल क्षेत्र दिखता है। पूरा पता और फ़ोन नंबर स्वीकार करने के बाद खुलेगा।',
+    offersSecondsLeft: ' सेकंड शेष',
+    offersExpiredLabel: 'समय समाप्त',
+    offersVisitFeeLabel: 'विज़िट शुल्क',
+    offersAcceptButton: 'ऑफ़र स्वीकार करें',
+    offersDeclineButton: 'अस्वीकार करें',
+    offersDeclineReasonPlaceholder: 'अस्वीकार करने का कारण (वैकल्पिक)',
+    offersAcceptedBanner: 'ऑफ़र स्वीकार किया गया! ग्राहक का पूरा पता अब दिखाई दे रहा है।',
+    offersDeclinedBanner: 'ऑफ़र अस्वीकार किया गया।',
+    jobsActiveSection: 'असाइन किए गए काम',
+    jobsEmpty: 'अभी कोई असाइन किया गया काम नहीं है।',
+    jobsCustomerLabel: 'ग्राहक',
+    jobsAddressLabel: 'पूरा पता',
+    jobsLandmarkLabel: 'लैंडमार्क',
+    jobsNavigateGoogleMaps: 'Google Maps से रास्ता देखें',
+    jobsMarkEnRoute: 'रास्ते पर निकलें (EN_ROUTE)',
+    jobsMarkArrived: 'पहुँच गए (ARRIVED)',
+    jobsStatusUpdatedBanner: 'काम की स्थिति अपडेट हो गई और ग्राहक को सूचित किया गया।',
+    jobsCancelToggle: 'असाइन किया गया काम रद्द करें',
+    jobsCancelReasonLabel: 'रद्द करने का अनिवार्य कारण',
+    jobsCancelReasonPlaceholder: 'कारण लिखें (7 दिनों में 3 रद्द होने पर एडमिन समीक्षा होती है)',
+    jobsCancelConfirmButton: 'रद्द करना पक्का करें',
+    jobsCancelReasonError: 'कृपया कम से कम 3 अक्षरों का कारण लिखें।',
+    jobsCancelledBanner: 'काम रद्द कर दिया गया। ग्राहक के लिए नया टेक्नीशियन खोजा जा रहा है।',
+    jobsPhase6Note: 'अराइवल OTP, कोटेशन और काम पूरा करने की प्रक्रिया चरण 6 में आएगी।',
+    offersGoToScreen: 'ऑफ़र और काम खोलें',
     earningsHeading: 'कमाई और साप्ताहिक कमीशन बकाया',
     earningsPlaceholderBody:
       'TEST MODE / PLACEHOLDER (चरण 7): श्रम कमाई, 12% कमीशन विवरण और UPI UTR रसीद यहाँ दिखेगी।',
@@ -426,9 +515,39 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     errPoorAccuracy: 'जीपीएस अचूकता सध्या कमी आहे. सिग्नल सुधारण्याची प्रतीक्षा करा.',
     errNetworkRetry: 'नेटवर्क बंद आहे. अपडेट सुरू होईपर्यंत लाइव्ह स्थिती दाखवली जाणार नाही.',
     errOnlineFailed: 'ऑनलाइन जाता आले नाही. मंजुरी, अटी आणि जीपीएस तपासा.',
+    // NEEDS_REVIEW: Marathi Phase 5 offer & job labels awaiting native-speaker review
     offersHeading: 'कामाच्या ऑफर आणि सक्रिय कामे',
     offersPlaceholderBody:
-      'प्लेसहोल्डर (टप्पे 5–6): जवळच्या बुकिंग ऑफर, 15 सेकंद स्वीकृती, आगमन OTP आणि कोटेशन येथे दिसतील.',
+      'लाइव्ह डिस्पॅच ऑफर आणि सक्रिय कामे खाली उपलब्ध आहेत. कोटेशन आणि आगमन OTP टप्पा 6 मध्ये येतील.',
+    offersPendingSection: 'प्रलंबित ऑफर',
+    offersEmpty: 'सध्या कोणतीही नवीन ऑफर नाही. जवळचे काम मिळवण्यासाठी ताज्या जीपीएससह ऑनलाइन राहा.',
+    offersLocalityOnlyNote:
+      'स्वीकारण्यापूर्वी फक्त परिसर दिसतो. स्वीकारल्यानंतर पूर्ण पत्ता आणि फोन नंबर दिसेल.',
+    offersSecondsLeft: ' सेकंद बाकी',
+    offersExpiredLabel: 'वेळ संपली',
+    offersVisitFeeLabel: 'व्हिजिट फी',
+    offersAcceptButton: 'ऑफर स्वीकारा',
+    offersDeclineButton: 'नाकारा',
+    offersDeclineReasonPlaceholder: 'नाकारण्याचे कारण (ऐच्छिक)',
+    offersAcceptedBanner: 'ऑफर स्वीकारली! ग्राहकाचा पूर्ण पत्ता आता उपलब्ध आहे.',
+    offersDeclinedBanner: 'ऑफर नाकारली गेली.',
+    jobsActiveSection: 'नेमलेली सक्रिय कामे',
+    jobsEmpty: 'अद्याप कोणतेही काम नेमलेले नाही.',
+    jobsCustomerLabel: 'ग्राहक',
+    jobsAddressLabel: 'पूर्ण पत्ता',
+    jobsLandmarkLabel: 'खूण (लँडमार्क)',
+    jobsNavigateGoogleMaps: 'Google Maps वरून रस्ता पहा',
+    jobsMarkEnRoute: 'प्रवास सुरू करा (EN_ROUTE)',
+    jobsMarkArrived: 'पोहोचलो (ARRIVED)',
+    jobsStatusUpdatedBanner: 'कामाची स्थिती अपडेट झाली आणि ग्राहकाला कळवले गेले.',
+    jobsCancelToggle: 'नेमलेले काम रद्द करा',
+    jobsCancelReasonLabel: 'रद्द करण्याचे अनिवार्य कारण',
+    jobsCancelReasonPlaceholder: 'कारण लिहा (7 दिवसांत 3 वेळा रद्द केल्यास अॅडमिन तपासणी होते)',
+    jobsCancelConfirmButton: 'रद्द करणे निश्चित करा',
+    jobsCancelReasonError: 'कृपया किमान 3 अक्षरांचे कारण लिहा.',
+    jobsCancelledBanner: 'काम रद्द झाले. ग्राहकासाठी नवीन टेक्निशियन शोधले जात आहे.',
+    jobsPhase6Note: 'आगमन OTP, कोटेशन आणि काम पूर्ण करण्याची प्रक्रिया टप्पा 6 मध्ये येईल.',
+    offersGoToScreen: 'ऑफर आणि कामे उघडा',
     earningsHeading: 'कमाई आणि साप्ताहिक कमिशन बाकी',
     earningsPlaceholderBody:
       'TEST MODE / PLACEHOLDER (टप्पा 7): मजुरी कमाई, 12% कमिशन आणि UPI UTR पावती येथे दिसेल.',

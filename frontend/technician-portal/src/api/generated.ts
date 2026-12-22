@@ -4,5217 +4,5294 @@
  */
 
 export interface paths {
-    "/api/admin/config/visit-fees/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Create a new effective-dated visiting fee version for a service */
-        put: operations["upsertVisitFee"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/webhooks/whatsapp": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Verify Meta WhatsApp webhook subscription using WHATSAPP_WEBHOOK_VERIFY_TOKEN */
-        get: operations["verifyWebhook"];
-        put?: never;
-        /** Receive signed Meta WhatsApp webhook events (verifies X-Hub-Signature-256) */
-        post: operations["receiveWebhook"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/me/terms/accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Record technician acceptance of the current versioned platform agreement */
-        post: operations["acceptTerms"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/me/support": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List support issues reported by the signed-in technician */
-        get: operations["listSupportTickets"];
-        put?: never;
-        /** Report a location, safety, dispute, or availability issue */
-        post: operations["submitSupportTicket"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/me/resume": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Resume AVAILABLE status from PAUSED or LOCATION_STALE while session is active */
-        post: operations["resume"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/me/pause": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Pause availability while remaining signed in */
-        post: operations["pause"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/me/online": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Go online after verifying approval, accepted terms, and an initial valid GPS fix */
-        post: operations["goOnline"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/me/online/renew": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Renew the active online session expiry window */
-        post: operations["renewSession"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/me/offline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Go offline immediately and stop accepting location updates for this session */
-        post: operations["goOffline"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/me/location": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Ingest an authenticated technician GPS fix with accuracy, timestamp, and throttle checks */
-        post: operations["reportLocation"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/me/location/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Report browser PERMISSION_DENIED or GPS_UNAVAILABLE status */
-        post: operations["reportLocationIssue"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/me/documents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List the signed-in technician's uploaded document references and review statuses */
-        get: operations["listOwnDocuments"];
-        put?: never;
-        /** Upload an identity or skill verification document to private object storage */
-        post: operations["uploadDocument"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Rotate technician refresh cookie and issue a fresh short-lived access cookie */
-        post: operations["refresh"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Revoke technician refresh session and clear technician cookies */
-        post: operations["logout"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Authenticate technician with registered E.164 phone number and password */
-        post: operations["login"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/offers/{id}/decline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Decline a pending dispatch offer */
-        post: operations["declineOffer"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/offers/{id}/accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Atomically accept a pending dispatch offer; reveals full address only to the winner */
-        post: operations["acceptOffer"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/jobs/{id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Update assigned job travel status (EN_ROUTE or ARRIVED) */
-        post: operations["updateJobStatus"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/jobs/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel an assigned job (triggers REASSIGNING and records reliability history) */
-        post: operations["cancelAssignedJob"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/technicians": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List technicians with verification status, skills, areas, and document counts */
-        get: operations["listTechnicians"];
-        put?: never;
-        /** Provision a new technician login account and PENDING verification profile */
-        post: operations["createTechnician"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/requests/{id}/retry-dispatch": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Restart automated dispatch waves for a NO_TECHNICIAN request (audit logged) */
-        post: operations["retryNoTechnician"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/requests/{id}/assign": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Manually assign a technician to a request with mandatory reason (audit logged) */
-        post: operations["manualAssign"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/dev/seed-pilot-technicians": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Seed 6 synthetic approved online test technicians around Azad Nagar (local/test only) */
-        post: operations["seedPilotTechnicians"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/warranty-policies": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List effective-dated workmanship warranty policy versions */
-        get: operations["listWarrantyPolicies"];
-        put?: never;
-        /** Create a new effective-dated workmanship warranty policy version */
-        post: operations["createWarrantyPolicy"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/warranty-policies/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve a warranty policy awaiting second Super Admin approval */
-        post: operations["approveWarrantyPolicy"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/visit-fees/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve a visiting fee version awaiting second Super Admin approval */
-        post: operations["approveVisitFee"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/tracking-policies": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List effective-dated tracking, staleness, session expiry, and retention policy versions */
-        get: operations["listTrackingPolicies"];
-        put?: never;
-        /** Create a new effective-dated tracking and presence policy version */
-        post: operations["createTrackingPolicy"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/tracking-policies/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve a tracking policy awaiting second Super Admin approval */
-        post: operations["approveTrackingPolicy"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/remittance-policies": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List effective-dated weekly commission remittance policy versions */
-        get: operations["listRemittancePolicies"];
-        put?: never;
-        /** Create a new effective-dated weekly commission remittance policy version */
-        post: operations["createRemittancePolicy"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/remittance-policies/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve a weekly remittance policy awaiting second Super Admin approval */
-        post: operations["approveRemittancePolicy"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/dispatch-policies": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List effective-dated dispatch wave and operating hours policy versions */
-        get: operations["listDispatchPolicies"];
-        put?: never;
-        /** Create a new effective-dated dispatch and operating hours policy version */
-        post: operations["createDispatchPolicy"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/dispatch-policies/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve a dispatch policy awaiting second Super Admin approval */
-        post: operations["approveDispatchPolicy"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/commission-rules": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List versioned commission rules across all precedence scopes */
-        get: operations["listCommissionRules"];
-        put?: never;
-        /** Create a new effective-dated commission rule version */
-        post: operations["createCommissionRule"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/commission-rules/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve a commission rule version awaiting second Super Admin approval */
-        post: operations["approveCommissionRule"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/cancellation-policies": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List effective-dated cancellation and no-show policies */
-        get: operations["listCancellationPolicies"];
-        put?: never;
-        /** Create a new effective-dated cancellation or no-show policy version */
-        post: operations["createCancellationPolicy"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/cancellation-policies/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve a cancellation policy awaiting second Super Admin approval */
-        post: operations["approveCancellationPolicy"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/catalog/services": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List services with localised labels and nested issue types */
-        get: operations["listServices"];
-        put?: never;
-        /** Create a dynamic sub-service under a category */
-        post: operations["createService"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/catalog/services/{serviceId}/issues": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Add an issue type under a service */
-        post: operations["createIssueType"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/catalog/categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all service categories with EN/HI/MR labels and review badges */
-        get: operations["listCategories"];
-        put?: never;
-        /** Create a new service category */
-        post: operations["createCategory"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/catalog/areas": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List configured hyperlocal service areas */
-        get: operations["listAreas"];
-        put?: never;
-        /** Create a service area with pincode, timezone, and optional PostGIS centroid */
-        post: operations["createArea"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Rotate admin refresh cookie and issue a fresh short-lived access cookie */
-        post: operations["refresh_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/auth/mfa/setup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Generate a new encrypted TOTP MFA secret for the authenticated admin */
-        post: operations["setupMfa"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/auth/mfa/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Confirm TOTP MFA enrollment with a valid 6-digit code */
-        post: operations["confirmMfa"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Revoke admin refresh session and clear admin authentication cookies */
-        post: operations["logout_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Authenticate admin with email, password, and 6-digit TOTP MFA code */
-        post: operations["login_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/me/profile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Return the signed-in technician profile, skills, areas, documents, terms, and eligibility */
-        get: operations["getOwnProfile"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update permitted technician profile details, skills, and operating service areas */
-        patch: operations["updateOwnProfile"];
-        trace?: never;
-    };
-    "/api/technician/me/location-mode": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Switch location update mode (WAITING, EN_ROUTE, ARRIVED) */
-        patch: operations["updateLocationMode"];
-        trace?: never;
-    };
-    "/api/admin/technicians/{id}/verification": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update technician verification status (PENDING, APPROVED, REJECTED, SUSPENDED) with audit log */
-        patch: operations["updateVerification"];
-        trace?: never;
-    };
-    "/api/admin/technicians/{id}/skills/{skillId}/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Mark a technician's skill verified or unverified */
-        patch: operations["verifySkill"];
-        trace?: never;
-    };
-    "/api/admin/technicians/{id}/documents/{docId}/review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Approve or reject a technician's private document */
-        patch: operations["reviewDocument"];
-        trace?: never;
-    };
-    "/api/admin/catalog/translations/{labelId}/review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update translation review status (NEEDS_REVIEW / REVIEWED) */
-        patch: operations["updateTranslationReview"];
-        trace?: never;
-    };
-    "/api/admin/catalog/services/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Deactivate a service; never hard-deletes services referenced by history */
-        delete: operations["deactivateService"];
-        options?: never;
-        head?: never;
-        /** Update a sub-service and its localised labels */
-        patch: operations["updateService"];
-        trace?: never;
-    };
-    "/api/admin/catalog/issues/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update an issue type and its localised labels */
-        patch: operations["updateIssueType"];
-        trace?: never;
-    };
-    "/api/admin/catalog/categories/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Deactivate a service category (preserves catalogue history) */
-        delete: operations["deactivateCategory"];
-        options?: never;
-        head?: never;
-        /** Update a service category and its localised labels */
-        patch: operations["updateCategory"];
-        trace?: never;
-    };
-    "/api/admin/catalog/areas/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update a service area */
-        patch: operations["updateArea"];
-        trace?: never;
-    };
-    "/api/technician/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Return the currently authenticated technician profile */
-        get: operations["me"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/me/presence": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Return current presence state, location freshness, session expiry, and tracking intervals */
-        get: operations["getPresence"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/me/offers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List active pending offers for the signed-in technician (locality only before acceptance) */
-        get: operations["listMyOffers"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/me/jobs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List current and historical jobs assigned to the signed-in technician */
-        get: operations["listMyJobs"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/catalog/options": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Return active catalogue services and service areas for technician profile selection */
-        get: operations["catalogOptions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/technician/auth/csrf": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Bootstrap CSRF cookie and header token for Technician Portal */
-        get: operations["csrf"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/public/track/{signedToken}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Fetch live/last-known status of the assigned technician for a single booking token */
-        get: operations["getTrackingByToken"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/track/{signedToken}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Fetch live/last-known status of the assigned technician for a single booking token */
-        get: operations["getTrackingByToken_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/public/runtime-status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read admin-configurable runtime flags including TEST MODE banner status */
-        get: operations["getRuntimeStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/public/catalog/active": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Return paginated active categories, services, and issues in the requested language */
-        get: operations["getActiveCatalogue"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/technicians/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Inspect full technician verification profile, skills, areas, terms, and document metadata */
-        get: operations["getTechnician"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/technicians/{id}/documents/{docId}/download": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Download a private technician verification document (every access is audit logged) */
-        get: operations["downloadDocument"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/technicians/presence": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List technician presence statuses with explicit LIVE/DEGRADED/STALE freshness */
-        get: operations["listPresence"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/support/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Support Agent complaints area readiness endpoint */
-        get: operations["supportStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Return Phase 1 admin dashboard overview summary */
-        get: operations["overview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/operations/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Operations Admin technician/dispatch area readiness endpoint */
-        get: operations["operationsStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/live-map": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** View authorised current technician locations and open dispatch requests (audit logged) */
-        get: operations["getLiveMap"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/finance/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Finance Admin remittance area readiness endpoint */
-        get: operations["financeStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/dispatch/requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List open booking requests with current dispatch wave and assignment status */
-        get: operations["listOpenRequests"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/dispatch/requests/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get booking request dispatch detail including full wave and offer history */
-        get: operations["getRequestDetail"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/dispatch/alerts/no-technician": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List NO_TECHNICIAN requests awaiting admin attention or manual assignment */
-        get: operations["listNoTechnicianAlerts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/dev/outbox": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Inspect latest WhatsApp outbox messages with masked phone numbers (local/test only) */
-        get: operations["listLatestOutbox"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/visit-fees": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List effective-dated visiting fee versions (in integer paise) */
-        get: operations["listVisitFees"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Super Admin only configuration area readiness endpoint */
-        get: operations["configStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/config/resolve-preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Preview resolved commercial snapshot (commission, visit fee, cancellations) at a timestamp */
-        get: operations["resolvePreview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/auth/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Return the currently authenticated admin principal profile */
-        get: operations["me_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/auth/csrf": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Bootstrap CSRF cookie and header token for Admin Dashboard */
-        get: operations["csrf_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/audit/logs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List recent immutable audit log entries */
-        get: operations["listRecentLogs"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
+  '/api/admin/config/visit-fees/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Create a new effective-dated visiting fee version for a service */
+    put: operations['upsertVisitFee'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/webhooks/whatsapp': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Verify Meta WhatsApp webhook subscription using WHATSAPP_WEBHOOK_VERIFY_TOKEN */
+    get: operations['verifyWebhook'];
+    put?: never;
+    /** Receive signed Meta WhatsApp webhook events (verifies X-Hub-Signature-256) */
+    post: operations['receiveWebhook'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/terms/accept': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Record technician acceptance of the current versioned platform agreement */
+    post: operations['acceptTerms'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/support': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List support issues reported by the signed-in technician */
+    get: operations['listSupportTickets'];
+    put?: never;
+    /** Report a location, safety, dispute, or availability issue */
+    post: operations['submitSupportTicket'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/resume': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Resume AVAILABLE status from PAUSED or LOCATION_STALE while session is active */
+    post: operations['resume'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/pause': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Pause availability while remaining signed in */
+    post: operations['pause'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/online': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Go online after verifying approval, accepted terms, and an initial valid GPS fix */
+    post: operations['goOnline'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/online/renew': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Renew the active online session expiry window */
+    post: operations['renewSession'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/offline': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Go offline immediately and stop accepting location updates for this session */
+    post: operations['goOffline'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/location': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ingest an authenticated technician GPS fix with accuracy, timestamp, and throttle checks */
+    post: operations['reportLocation'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/location/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Report browser PERMISSION_DENIED or GPS_UNAVAILABLE status */
+    post: operations['reportLocationIssue'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/documents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the signed-in technician's uploaded document references and review statuses */
+    get: operations['listOwnDocuments'];
+    put?: never;
+    /** Upload an identity or skill verification document to private object storage */
+    post: operations['uploadDocument'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/auth/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Rotate technician refresh cookie and issue a fresh short-lived access cookie */
+    post: operations['refresh'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/auth/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Revoke technician refresh session and clear technician cookies */
+    post: operations['logout'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/auth/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Authenticate technician with registered E.164 phone number and password */
+    post: operations['login'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/offers/{id}/decline': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Decline a pending dispatch offer */
+    post: operations['declineOffer'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/offers/{id}/accept': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Atomically accept a pending dispatch offer; reveals full address only to the winner */
+    post: operations['acceptOffer'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/jobs/{id}/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Update assigned job travel status (EN_ROUTE or ARRIVED) */
+    post: operations['updateJobStatus'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/jobs/{id}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancel an assigned job (triggers REASSIGNING and records reliability history) */
+    post: operations['cancelAssignedJob'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/technicians': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List technicians with verification status, skills, areas, and document counts */
+    get: operations['listTechnicians'];
+    put?: never;
+    /** Provision a new technician login account and PENDING verification profile */
+    post: operations['createTechnician'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/requests/{id}/retry-dispatch': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Restart automated dispatch waves for a NO_TECHNICIAN request (audit logged) */
+    post: operations['retryNoTechnician'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/requests/{id}/assign': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Manually assign a technician to a request with mandatory reason (audit logged) */
+    post: operations['manualAssign'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/dev/seed-pilot-technicians': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Seed 6 synthetic approved online test technicians around Azad Nagar (local/test only) */
+    post: operations['seedPilotTechnicians'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/warranty-policies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List effective-dated workmanship warranty policy versions */
+    get: operations['listWarrantyPolicies'];
+    put?: never;
+    /** Create a new effective-dated workmanship warranty policy version */
+    post: operations['createWarrantyPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/warranty-policies/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a warranty policy awaiting second Super Admin approval */
+    post: operations['approveWarrantyPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/visit-fees/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a visiting fee version awaiting second Super Admin approval */
+    post: operations['approveVisitFee'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/tracking-policies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List effective-dated tracking, staleness, session expiry, and retention policy versions */
+    get: operations['listTrackingPolicies'];
+    put?: never;
+    /** Create a new effective-dated tracking and presence policy version */
+    post: operations['createTrackingPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/tracking-policies/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a tracking policy awaiting second Super Admin approval */
+    post: operations['approveTrackingPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/remittance-policies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List effective-dated weekly commission remittance policy versions */
+    get: operations['listRemittancePolicies'];
+    put?: never;
+    /** Create a new effective-dated weekly commission remittance policy version */
+    post: operations['createRemittancePolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/remittance-policies/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a weekly remittance policy awaiting second Super Admin approval */
+    post: operations['approveRemittancePolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/dispatch-policies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List effective-dated dispatch wave and operating hours policy versions */
+    get: operations['listDispatchPolicies'];
+    put?: never;
+    /** Create a new effective-dated dispatch and operating hours policy version */
+    post: operations['createDispatchPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/dispatch-policies/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a dispatch policy awaiting second Super Admin approval */
+    post: operations['approveDispatchPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/commission-rules': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List versioned commission rules across all precedence scopes */
+    get: operations['listCommissionRules'];
+    put?: never;
+    /** Create a new effective-dated commission rule version */
+    post: operations['createCommissionRule'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/commission-rules/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a commission rule version awaiting second Super Admin approval */
+    post: operations['approveCommissionRule'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/cancellation-policies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List effective-dated cancellation and no-show policies */
+    get: operations['listCancellationPolicies'];
+    put?: never;
+    /** Create a new effective-dated cancellation or no-show policy version */
+    post: operations['createCancellationPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/cancellation-policies/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a cancellation policy awaiting second Super Admin approval */
+    post: operations['approveCancellationPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/catalog/services': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List services with localised labels and nested issue types */
+    get: operations['listServices'];
+    put?: never;
+    /** Create a dynamic sub-service under a category */
+    post: operations['createService'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/catalog/services/{serviceId}/issues': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add an issue type under a service */
+    post: operations['createIssueType'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/catalog/categories': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List all service categories with EN/HI/MR labels and review badges */
+    get: operations['listCategories'];
+    put?: never;
+    /** Create a new service category */
+    post: operations['createCategory'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/catalog/areas': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List configured hyperlocal service areas */
+    get: operations['listAreas'];
+    put?: never;
+    /** Create a service area with pincode, timezone, and optional PostGIS centroid */
+    post: operations['createArea'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/auth/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Rotate admin refresh cookie and issue a fresh short-lived access cookie */
+    post: operations['refresh_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/auth/mfa/setup': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Generate a new encrypted TOTP MFA secret for the authenticated admin */
+    post: operations['setupMfa'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/auth/mfa/confirm': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirm TOTP MFA enrollment with a valid 6-digit code */
+    post: operations['confirmMfa'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/auth/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Revoke admin refresh session and clear admin authentication cookies */
+    post: operations['logout_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/auth/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Authenticate admin with email, password, and 6-digit TOTP MFA code */
+    post: operations['login_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/profile': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Return the signed-in technician profile, skills, areas, documents, terms, and eligibility */
+    get: operations['getOwnProfile'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update permitted technician profile details, skills, and operating service areas */
+    patch: operations['updateOwnProfile'];
+    trace?: never;
+  };
+  '/api/technician/me/location-mode': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Switch location update mode (WAITING, EN_ROUTE, ARRIVED) */
+    patch: operations['updateLocationMode'];
+    trace?: never;
+  };
+  '/api/admin/technicians/{id}/verification': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update technician verification status (PENDING, APPROVED, REJECTED, SUSPENDED) with audit log */
+    patch: operations['updateVerification'];
+    trace?: never;
+  };
+  '/api/admin/technicians/{id}/skills/{skillId}/verify': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Mark a technician's skill verified or unverified */
+    patch: operations['verifySkill'];
+    trace?: never;
+  };
+  '/api/admin/technicians/{id}/documents/{docId}/review': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Approve or reject a technician's private document */
+    patch: operations['reviewDocument'];
+    trace?: never;
+  };
+  '/api/admin/catalog/translations/{labelId}/review': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update translation review status (NEEDS_REVIEW / REVIEWED) */
+    patch: operations['updateTranslationReview'];
+    trace?: never;
+  };
+  '/api/admin/catalog/services/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Deactivate a service; never hard-deletes services referenced by history */
+    delete: operations['deactivateService'];
+    options?: never;
+    head?: never;
+    /** Update a sub-service and its localised labels */
+    patch: operations['updateService'];
+    trace?: never;
+  };
+  '/api/admin/catalog/issues/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update an issue type and its localised labels */
+    patch: operations['updateIssueType'];
+    trace?: never;
+  };
+  '/api/admin/catalog/categories/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Deactivate a service category (preserves catalogue history) */
+    delete: operations['deactivateCategory'];
+    options?: never;
+    head?: never;
+    /** Update a service category and its localised labels */
+    patch: operations['updateCategory'];
+    trace?: never;
+  };
+  '/api/admin/catalog/areas/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update a service area */
+    patch: operations['updateArea'];
+    trace?: never;
+  };
+  '/api/technician/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Return the currently authenticated technician profile */
+    get: operations['me'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/presence': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Return current presence state, location freshness, session expiry, and tracking intervals */
+    get: operations['getPresence'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/offers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List active pending offers for the signed-in technician (locality only before acceptance) */
+    get: operations['listMyOffers'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/me/jobs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List current and historical jobs assigned to the signed-in technician */
+    get: operations['listMyJobs'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/catalog/options': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Return active catalogue services and service areas for technician profile selection */
+    get: operations['catalogOptions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/technician/auth/csrf': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Bootstrap CSRF cookie and header token for Technician Portal */
+    get: operations['csrf'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/public/track/{signedToken}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Fetch live/last-known status of the assigned technician for a single booking token */
+    get: operations['getTrackingByToken'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/track/{signedToken}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Fetch live/last-known status of the assigned technician for a single booking token */
+    get: operations['getTrackingByToken_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/public/runtime-status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read admin-configurable runtime flags including TEST MODE banner status */
+    get: operations['getRuntimeStatus'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/public/catalog/active': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Return paginated active categories, services, and issues in the requested language */
+    get: operations['getActiveCatalogue'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/technicians/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Inspect full technician verification profile, skills, areas, terms, and document metadata */
+    get: operations['getTechnician'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/technicians/{id}/documents/{docId}/download': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Download a private technician verification document (every access is audit logged) */
+    get: operations['downloadDocument'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/technicians/presence': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List technician presence statuses with explicit LIVE/DEGRADED/STALE freshness */
+    get: operations['listPresence'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/support/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Support Agent complaints area readiness endpoint */
+    get: operations['supportStatus'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/overview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Return Phase 1 admin dashboard overview summary */
+    get: operations['overview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/operations/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Operations Admin technician/dispatch area readiness endpoint */
+    get: operations['operationsStatus'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/live-map': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** View authorised current technician locations and open dispatch requests (audit logged) */
+    get: operations['getLiveMap'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/finance/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Finance Admin remittance area readiness endpoint */
+    get: operations['financeStatus'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/dispatch/requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List open booking requests with current dispatch wave and assignment status */
+    get: operations['listOpenRequests'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/dispatch/requests/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get booking request dispatch detail including full wave and offer history */
+    get: operations['getRequestDetail'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/dispatch/alerts/no-technician': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List NO_TECHNICIAN requests awaiting admin attention or manual assignment */
+    get: operations['listNoTechnicianAlerts'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/dev/outbox': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Inspect latest WhatsApp outbox messages with masked phone numbers (local/test only) */
+    get: operations['listLatestOutbox'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/visit-fees': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List effective-dated visiting fee versions (in integer paise) */
+    get: operations['listVisitFees'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Super Admin only configuration area readiness endpoint */
+    get: operations['configStatus'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/config/resolve-preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Preview resolved commercial snapshot (commission, visit fee, cancellations) at a timestamp */
+    get: operations['resolvePreview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/auth/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Return the currently authenticated admin principal profile */
+    get: operations['me_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/auth/csrf': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Bootstrap CSRF cookie and header token for Admin Dashboard */
+    get: operations['csrf_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/audit/logs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List recent immutable audit log entries */
+    get: operations['listRecentLogs'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: {
-        UpsertVisitFeeRequest: {
-            /** Format: uuid */
-            areaId?: string;
-            /** Format: int64 */
-            visitingFeePaise?: number;
-            enabled?: boolean;
-            commissionable?: boolean;
-            visitFeeAdjustableInQuote?: boolean;
-            placeholderFee?: boolean;
-            displayNote?: string;
-            /** Format: date-time */
-            effectiveFrom: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-            requiresSecondApprover?: boolean;
-            changeReason?: string;
-        };
-        VisitFeeConfigResponse: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: uuid */
-            serviceId?: string;
-            serviceName?: string;
-            /** Format: uuid */
-            areaId?: string;
-            areaName?: string;
-            /** Format: int32 */
-            version?: number;
-            /** Format: int64 */
-            visitingFeePaise?: number;
-            enabled?: boolean;
-            commissionable?: boolean;
-            visitFeeAdjustableInQuote?: boolean;
-            placeholderFee?: boolean;
-            displayNote?: string;
-            /** Format: date-time */
-            effectiveFrom?: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-            /** @enum {string} */
-            approvalStatus?: "APPROVED" | "PENDING_SECOND_APPROVAL" | "REJECTED";
-            requiresSecondApprover?: boolean;
-            approvedByName?: string;
-            /** Format: date-time */
-            approvedAt?: string;
-            changeReason?: string;
-            changedByName?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        WebhookAckResponse: {
-            status?: string;
-            /** Format: int32 */
-            acceptedEvents?: number;
-            /** Format: int32 */
-            duplicateEvents?: number;
-        };
-        AcceptTermsRequest: {
-            agreementVersion?: string;
-        };
-        TermsAcceptanceResponse: {
-            /** Format: uuid */
-            id?: string;
-            agreementVersion?: string;
-            placeholderAgreement?: boolean;
-            /** Format: date-time */
-            acceptedAt?: string;
-        };
-        CreateSupportTicketRequest: {
-            /** @enum {string} */
-            category: "LOCATION_ISSUE" | "CUSTOMER_DISPUTE" | "PAYMENT_MISMATCH" | "SAFETY_CONCERN" | "AVAILABILITY_PROBLEM" | "OTHER";
-            description?: string;
-        };
-        SupportTicketResponse: {
-            /** Format: uuid */
-            id?: string;
-            /** @enum {string} */
-            category?: "LOCATION_ISSUE" | "CUSTOMER_DISPUTE" | "PAYMENT_MISMATCH" | "SAFETY_CONCERN" | "AVAILABILITY_PROBLEM" | "OTHER";
-            description?: string;
-            status?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        PresenceSessionView: {
-            /** Format: uuid */
-            technicianId?: string;
-            online?: boolean;
-            /** @enum {string} */
-            status?: "OFFLINE" | "LOGIN_PENDING" | "WAITING_FOR_LOCATION" | "AVAILABLE" | "BUSY" | "PAUSED" | "LOCATION_STALE" | "SUSPENDED";
-            /** @enum {string} */
-            locationState?: "LIVE" | "DEGRADED" | "STALE" | "PERMISSION_DENIED" | "GPS_UNAVAILABLE" | "STOPPED";
-            locationSharingEnabled?: boolean;
-            /** @enum {string} */
-            locationMode?: "WAITING" | "EN_ROUTE" | "ARRIVED";
-            /** Format: uuid */
-            sessionId?: string;
-            /** Format: date-time */
-            onlineSince?: string;
-            /** Format: date-time */
-            onlineUntil?: string;
-            /** Format: date-time */
-            lastSeenAt?: string;
-            /** Format: float */
-            latestAccuracyM?: number;
-            latestLocationSource?: string;
-            /** Format: date-time */
-            latestLocationAt?: string;
-            /** Format: int32 */
-            waitingIntervalSeconds?: number;
-            /** Format: int32 */
-            enRouteIntervalSeconds?: number;
-            /** Format: int32 */
-            staleThresholdSeconds?: number;
-            /** Format: int32 */
-            degradedAccuracyMeters?: number;
-            /** Format: int32 */
-            onlineSessionDurationMinutes?: number;
-        };
-        GoOnlineRequest: {
-            /** Format: double */
-            latitude: number;
-            /** Format: double */
-            longitude: number;
-            /** Format: float */
-            accuracyM: number;
-            /** Format: date-time */
-            recordedAt: string;
-            source?: string;
-        };
-        LocationUpdateRequest: {
-            /** Format: double */
-            latitude: number;
-            /** Format: double */
-            longitude: number;
-            /** Format: float */
-            accuracyM: number;
-            /** Format: date-time */
-            recordedAt: string;
-            source?: string;
-            /** Format: uuid */
-            requestContextId?: string;
-        };
-        LocationIngestionResultDto: {
-            accepted?: boolean;
-            snapshotStored?: boolean;
-            throttled?: boolean;
-            throttleReason?: string;
-            /** @enum {string} */
-            locationState?: "LIVE" | "DEGRADED" | "STALE" | "PERMISSION_DENIED" | "GPS_UNAVAILABLE" | "STOPPED";
-            /** @enum {string} */
-            presenceStatus?: "OFFLINE" | "LOGIN_PENDING" | "WAITING_FOR_LOCATION" | "AVAILABLE" | "BUSY" | "PAUSED" | "LOCATION_STALE" | "SUSPENDED";
-            /** Format: date-time */
-            recordedAt?: string;
-            /** Format: date-time */
-            serverReceivedAt?: string;
-            /** Format: float */
-            accuracyM?: number;
-        };
-        LocationIssueRequest: {
-            /** @enum {string} */
-            locationState: "LIVE" | "DEGRADED" | "STALE" | "PERMISSION_DENIED" | "GPS_UNAVAILABLE" | "STOPPED";
-            detail?: string;
-        };
-        TechnicianDocumentResponse: {
-            /** Format: uuid */
-            id?: string;
-            /** @enum {string} */
-            documentType?: "GOVERNMENT_ID" | "ADDRESS_PROOF" | "SKILL_CERTIFICATE" | "PROFILE_PHOTO" | "OTHER";
-            originalFilename?: string;
-            contentType?: string;
-            /** Format: int64 */
-            sizeBytes?: number;
-            sha256Checksum?: string;
-            /** @enum {string} */
-            reviewStatus?: "PENDING" | "APPROVED" | "REJECTED";
-            reviewNote?: string;
-            reviewedByName?: string;
-            /** Format: date-time */
-            reviewedAt?: string;
-            syntheticTestFile?: boolean;
-            /** Format: date-time */
-            uploadedAt?: string;
-        };
-        TechnicianPrincipalResponse: {
-            /** Format: uuid */
-            id?: string;
-            displayName?: string;
-            role?: string;
-            accountStatus?: string;
-            /** Format: date-time */
-            lastLoginAt?: string;
-        };
-        TechnicianLoginRequest: {
-            phoneE164?: string;
-            password?: string;
-        };
-        OfferDeclineRequest: {
-            reason?: string;
-        };
-        TechnicianJobDto: {
-            /** Format: uuid */
-            requestId?: string;
-            bookingCode?: string;
-            status?: string;
-            serviceName?: string;
-            issueDescription?: string;
-            localitySummary?: string;
-            fullAddressLine?: string;
-            landmark?: string;
-            pincode?: string;
-            /** Format: double */
-            destinationLatitude?: number;
-            /** Format: double */
-            destinationLongitude?: number;
-            googleMapsNavigationUrl?: string;
-            customerDisplayName?: string;
-            customerPhoneE164?: string;
-            /** Format: int64 */
-            visitFeePaise?: number;
-            visitFeeIsPlaceholder?: boolean;
-            /** Format: date-time */
-            assignedAt?: string;
-            /** Format: date-time */
-            enRouteAt?: string;
-            /** Format: date-time */
-            arrivedAt?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        JobStatusUpdateRequest: {
-            /** @enum {string} */
-            status: "CREATED" | "SEARCHING" | "DISPATCHING" | "OFFERED" | "ASSIGNED" | "EN_ROUTE" | "ARRIVED" | "QUOTE_PENDING" | "QUOTE_APPROVED" | "IN_PROGRESS" | "COMPLETION_PENDING" | "COMPLETED" | "DISPUTED" | "CANCELLED" | "NO_TECHNICIAN" | "REASSIGNING";
-        };
-        TechnicianJobCancelRequest: {
-            reason?: string;
-        };
-        TechnicianCancellationResultDto: {
-            /** Format: int64 */
-            cancellationsInLast7Days?: number;
-            adminReviewOpened?: boolean;
-        };
-        CreateTechnicianAccountRequest: {
-            phoneE164?: string;
-            displayName?: string;
-            initialPassword?: string;
-            reason?: string;
-        };
-        TechnicianAreaResponse: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: uuid */
-            serviceAreaId?: string;
-            areaName?: string;
-            active?: boolean;
-            /** Format: int32 */
-            priority?: number;
-        };
-        TechnicianEligibilityDto: {
-            /** Format: uuid */
-            technicianId?: string;
-            /** @enum {string} */
-            verificationStatus?: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
-            activeStatus?: boolean;
-            termsAccepted?: boolean;
-            acceptedAgreementVersion?: string;
-            requiredAgreementVersion?: string;
-            profileComplete?: boolean;
-            canGoOnline?: boolean;
-            blockingReasons?: string[];
-        };
-        TechnicianProfileResponse: {
-            /** Format: uuid */
-            userId?: string;
-            phoneE164?: string;
-            displayName?: string;
-            accountStatus?: string;
-            /** @enum {string} */
-            verificationStatus?: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
-            activeStatus?: boolean;
-            /** Format: int32 */
-            experienceYears?: number;
-            bio?: string;
-            preferredLanguage?: string;
-            spokenLanguages?: string;
-            emergencyContactName?: string;
-            emergencyContactPhone?: string;
-            agreementVersion?: string;
-            /** Format: date-time */
-            agreementAcceptedAt?: string;
-            requiredAgreementVersion?: string;
-            agreementIsPlaceholder?: boolean;
-            verificationReason?: string;
-            verifiedByName?: string;
-            /** Format: date-time */
-            verifiedAt?: string;
-            /** Format: int32 */
-            profileCompletionPercent?: number;
-            eligibility?: components["schemas"]["TechnicianEligibilityDto"];
-            skills?: components["schemas"]["TechnicianSkillResponse"][];
-            serviceAreas?: components["schemas"]["TechnicianAreaResponse"][];
-            documents?: components["schemas"]["TechnicianDocumentResponse"][];
-            termsHistory?: components["schemas"]["TermsAcceptanceResponse"][];
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        TechnicianSkillResponse: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: uuid */
-            serviceId?: string;
-            serviceName?: string;
-            /** @enum {string} */
-            skillLevel?: "APPRENTICE" | "STANDARD" | "SENIOR";
-            verified?: boolean;
-            /** Format: date-time */
-            verifiedAt?: string;
-        };
-        AdminRequestDetailDto: {
-            /** Format: uuid */
-            requestId?: string;
-            bookingCode?: string;
-            status?: string;
-            serviceName?: string;
-            issueDescription?: string;
-            localitySummary?: string;
-            fullAddressLine?: string;
-            landmark?: string;
-            pincode?: string;
-            /** Format: double */
-            latitude?: number;
-            /** Format: double */
-            longitude?: number;
-            /** Format: int64 */
-            visitFeePaise?: number;
-            visitFeeIsPlaceholder?: boolean;
-            /** Format: int32 */
-            currentWave?: number;
-            /** Format: int32 */
-            reassignmentCount?: number;
-            /** Format: uuid */
-            assignedTechnicianId?: string;
-            assignedTechnicianName?: string;
-            /** Format: date-time */
-            assignedAt?: string;
-            /** Format: date-time */
-            enRouteAt?: string;
-            /** Format: date-time */
-            arrivedAt?: string;
-            /** Format: date-time */
-            noTechnicianAt?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            rounds?: components["schemas"]["DispatchRoundDto"][];
-            offers?: components["schemas"]["OfferHistoryDto"][];
-        };
-        DispatchRoundDto: {
-            /** Format: uuid */
-            roundId?: string;
-            /** Format: int32 */
-            roundNumber?: number;
-            /** Format: int32 */
-            waveNumber?: number;
-            /** Format: int32 */
-            minRadiusKm?: number;
-            /** Format: int32 */
-            maxRadiusKm?: number;
-            status?: string;
-            /** Format: int32 */
-            offersSentCount?: number;
-            /** Format: date-time */
-            startedAt?: string;
-            /** Format: date-time */
-            expiresAt?: string;
-            /** Format: date-time */
-            completedAt?: string;
-        };
-        OfferHistoryDto: {
-            /** Format: uuid */
-            offerId?: string;
-            /** Format: uuid */
-            dispatchRoundId?: string;
-            /** Format: uuid */
-            technicianId?: string;
-            technicianName?: string;
-            /** Format: int32 */
-            waveNumber?: number;
-            /** Format: int32 */
-            rankPosition?: number;
-            /** Format: int32 */
-            distanceMeters?: number;
-            usedLiveGps?: boolean;
-            status?: string;
-            responseChannel?: string;
-            declineReason?: string;
-            /** Format: date-time */
-            offeredAt?: string;
-            /** Format: date-time */
-            expiresAt?: string;
-            /** Format: date-time */
-            respondedAt?: string;
-        };
-        ManualAssignRequest: {
-            /** Format: uuid */
-            technicianId: string;
-            reason?: string;
-        };
-        SeededPilotTechnicianDto: {
-            /** Format: uuid */
-            technicianId?: string;
-            displayName?: string;
-            phoneMasked?: string;
-            preferredLanguage?: string;
-            /** Format: double */
-            latitude?: number;
-            /** Format: double */
-            longitude?: number;
-            /** Format: int32 */
-            verifiedSkillsCount?: number;
-            status?: string;
-        };
-        CreateWarrantyPolicyRequest: {
-            /** Format: uuid */
-            serviceId?: string;
-            /** Format: int32 */
-            durationDays?: number;
-            /** Format: int32 */
-            claimWindowDays?: number;
-            coveredScope?: string;
-            exclusions?: string;
-            placeholderText?: boolean;
-            /** Format: date-time */
-            effectiveFrom: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-            requiresSecondApprover?: boolean;
-            changeReason?: string;
-        };
-        WarrantyPolicyView: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: uuid */
-            serviceId?: string;
-            serviceName?: string;
-            /** Format: int32 */
-            version?: number;
-            /** Format: int32 */
-            durationDays?: number;
-            /** Format: int32 */
-            claimWindowDays?: number;
-            coveredScope?: string;
-            exclusions?: string;
-            placeholderText?: boolean;
-            /** Format: date-time */
-            effectiveFrom?: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-            /** @enum {string} */
-            approvalStatus?: "APPROVED" | "PENDING_SECOND_APPROVAL" | "REJECTED";
-            requiresSecondApprover?: boolean;
-            approvedByName?: string;
-            /** Format: date-time */
-            approvedAt?: string;
-            changeReason?: string;
-            changedByName?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        ApproveOperationalPolicyRequest: {
-            approvalNote?: string;
-        };
-        ApprovePolicyRequest: {
-            approvalNote?: string;
-        };
-        CreateTrackingPresencePolicyRequest: {
-            /** Format: int32 */
-            waitingIntervalSeconds?: number;
-            /** Format: int32 */
-            enRouteIntervalSeconds?: number;
-            /** Format: int32 */
-            staleThresholdSeconds?: number;
-            /** Format: int32 */
-            degradedAccuracyMeters?: number;
-            /** Format: int32 */
-            maxAcceptableAccuracyMeters?: number;
-            /** Format: int32 */
-            maxTimestampAgeSeconds?: number;
-            /** Format: int32 */
-            maxFutureSkewSeconds?: number;
-            /** Format: int32 */
-            minUpdateIntervalSeconds?: number;
-            /** Format: int32 */
-            minMovementMeters?: number;
-            /** Format: int32 */
-            onlineSessionDurationMinutes?: number;
-            /** Format: int32 */
-            rawLocationRetentionDays?: number;
-            currentAgreementVersion?: string;
-            agreementIsPlaceholder?: boolean;
-            /** Format: date-time */
-            effectiveFrom: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-            requiresSecondApprover?: boolean;
-            changeReason?: string;
-        };
-        TrackingPresencePolicyView: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: int32 */
-            version?: number;
-            trackingModel?: string;
-            /** Format: int32 */
-            waitingIntervalSeconds?: number;
-            /** Format: int32 */
-            enRouteIntervalSeconds?: number;
-            /** Format: int32 */
-            staleThresholdSeconds?: number;
-            /** Format: int32 */
-            degradedAccuracyMeters?: number;
-            /** Format: int32 */
-            maxAcceptableAccuracyMeters?: number;
-            /** Format: int32 */
-            maxTimestampAgeSeconds?: number;
-            /** Format: int32 */
-            maxFutureSkewSeconds?: number;
-            /** Format: int32 */
-            minUpdateIntervalSeconds?: number;
-            /** Format: int32 */
-            minMovementMeters?: number;
-            /** Format: int32 */
-            onlineSessionDurationMinutes?: number;
-            /** Format: int32 */
-            rawLocationRetentionDays?: number;
-            currentAgreementVersion?: string;
-            agreementIsPlaceholder?: boolean;
-            /** Format: date-time */
-            effectiveFrom?: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-            /** @enum {string} */
-            approvalStatus?: "APPROVED" | "PENDING_SECOND_APPROVAL" | "REJECTED";
-            requiresSecondApprover?: boolean;
-            approvedByName?: string;
-            /** Format: date-time */
-            approvedAt?: string;
-            changeReason?: string;
-            changedByName?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        CreateWeeklyRemittancePolicyRequest: {
-            /** @enum {string} */
-            cutoffDay: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
-            /** @enum {string} */
-            statementDay: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
-            /** @enum {string} */
-            dueDay: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
-            /** Format: int32 */
-            gracePeriodDays?: number;
-            requireAdminReviewBeforePause?: boolean;
-            excludeDisputedFromPause?: boolean;
-            officialUpiIdPlaceholder?: string;
-            officialBankNote?: string;
-            placeholder?: boolean;
-            /** Format: date-time */
-            effectiveFrom: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-            requiresSecondApprover?: boolean;
-            changeReason?: string;
-        };
-        WeeklyRemittancePolicyView: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: int32 */
-            version?: number;
-            /** @enum {string} */
-            cutoffDay?: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
-            /** @enum {string} */
-            statementDay?: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
-            /** @enum {string} */
-            dueDay?: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
-            /** Format: int32 */
-            gracePeriodDays?: number;
-            requireAdminReviewBeforePause?: boolean;
-            excludeDisputedFromPause?: boolean;
-            officialUpiIdPlaceholder?: string;
-            officialBankNote?: string;
-            placeholder?: boolean;
-            /** Format: date-time */
-            effectiveFrom?: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-            /** @enum {string} */
-            approvalStatus?: "APPROVED" | "PENDING_SECOND_APPROVAL" | "REJECTED";
-            requiresSecondApprover?: boolean;
-            approvedByName?: string;
-            /** Format: date-time */
-            approvedAt?: string;
-            changeReason?: string;
-            changedByName?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        CreateDispatchPolicyRequest: {
-            waves?: components["schemas"]["DispatchWaveDto"][];
-            /** Format: int32 */
-            maxRadiusKm?: number;
-            /** Format: int32 */
-            offerWindowSeconds?: number;
-            /** Format: int32 */
-            batchSize?: number;
-            /** @example 14:30:00 */
-            operatingStartLocal: string;
-            /** @example 14:30:00 */
-            operatingEndLocal: string;
-            timezone?: string;
-            noTechFallback?: string;
-            allowOffersWithoutFreshGps?: boolean;
-            /** Format: date-time */
-            effectiveFrom: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-            requiresSecondApprover?: boolean;
-            changeReason?: string;
-        };
-        DispatchWaveDto: {
-            /** Format: int32 */
-            wave?: number;
-            /** Format: int32 */
-            minKm?: number;
-            /** Format: int32 */
-            maxKm?: number;
-        };
-        DispatchPolicyView: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: int32 */
-            version?: number;
-            waves?: components["schemas"]["DispatchWaveDto"][];
-            /** Format: int32 */
-            maxRadiusKm?: number;
-            /** Format: int32 */
-            offerWindowSeconds?: number;
-            /** Format: int32 */
-            batchSize?: number;
-            /** @example 14:30:00 */
-            operatingStartLocal?: string;
-            /** @example 14:30:00 */
-            operatingEndLocal?: string;
-            timezone?: string;
-            noTechFallback?: string;
-            allowOffersWithoutFreshGps?: boolean;
-            /** Format: date-time */
-            effectiveFrom?: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-            /** @enum {string} */
-            approvalStatus?: "APPROVED" | "PENDING_SECOND_APPROVAL" | "REJECTED";
-            requiresSecondApprover?: boolean;
-            approvedByName?: string;
-            /** Format: date-time */
-            approvedAt?: string;
-            changeReason?: string;
-            changedByName?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        CreateCommissionRuleRequest: {
-            /** @enum {string} */
-            scopeType: "GLOBAL" | "CATEGORY" | "SERVICE" | "TECHNICIAN" | "TECHNICIAN_SERVICE";
-            /** Format: uuid */
-            scopeCategoryId?: string;
-            /** Format: uuid */
-            scopeServiceId?: string;
-            /** Format: uuid */
-            scopeTechnicianId?: string;
-            /** Format: int32 */
-            rateBps?: number;
-            /** Format: int32 */
-            minAllowedBps?: number;
-            /** Format: int32 */
-            maxAllowedBps?: number;
-            /** Format: int32 */
-            repeatRateBps?: number;
-            includeVisitFeeInBase?: boolean;
-            includeMaterialsInBase?: boolean;
-            /** Format: date-time */
-            effectiveFrom: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-            requiresSecondApprover?: boolean;
-            changeReason?: string;
-        };
-        CommissionRuleResponse: {
-            /** Format: uuid */
-            id?: string;
-            /** @enum {string} */
-            scopeType?: "GLOBAL" | "CATEGORY" | "SERVICE" | "TECHNICIAN" | "TECHNICIAN_SERVICE";
-            /** Format: uuid */
-            scopeCategoryId?: string;
-            scopeCategoryName?: string;
-            /** Format: uuid */
-            scopeServiceId?: string;
-            scopeServiceName?: string;
-            /** Format: uuid */
-            scopeTechnicianId?: string;
-            scopeTechnicianName?: string;
-            /** Format: int32 */
-            version?: number;
-            /** Format: int32 */
-            rateBps?: number;
-            /** Format: int32 */
-            minAllowedBps?: number;
-            /** Format: int32 */
-            maxAllowedBps?: number;
-            /** Format: int32 */
-            repeatRateBps?: number;
-            includeVisitFeeInBase?: boolean;
-            includeMaterialsInBase?: boolean;
-            /** Format: date-time */
-            effectiveFrom?: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-            /** @enum {string} */
-            approvalStatus?: "APPROVED" | "PENDING_SECOND_APPROVAL" | "REJECTED";
-            requiresSecondApprover?: boolean;
-            approvedByName?: string;
-            /** Format: date-time */
-            approvedAt?: string;
-            changeReason?: string;
-            changedByName?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        CreateCancellationPolicyRequest: {
-            /** @enum {string} */
-            actorType: "CUSTOMER_CANCELLATION" | "TECHNICIAN_CANCELLATION" | "TECHNICIAN_NO_SHOW" | "CUSTOMER_NO_SHOW";
-            /** Format: uuid */
-            serviceId?: string;
-            /** Format: uuid */
-            areaId?: string;
-            feeEnabled?: boolean;
-            /** Format: int32 */
-            freeWindowMinutes?: number;
-            /** Format: int32 */
-            noShowWaitMinutes?: number;
-            /** Format: int64 */
-            lateFeePaise?: number;
-            /** Format: int32 */
-            lateFeeBpsOfVisitFee?: number;
-            /** Format: int32 */
-            techCancelReviewThreshold?: number;
-            /** Format: int32 */
-            techCancelReviewWindowDays?: number;
-            notificationText?: string;
-            /** Format: date-time */
-            effectiveFrom: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-            requiresSecondApprover?: boolean;
-            changeReason?: string;
-        };
-        CancellationPolicyResponse: {
-            /** Format: uuid */
-            id?: string;
-            /** @enum {string} */
-            actorType?: "CUSTOMER_CANCELLATION" | "TECHNICIAN_CANCELLATION" | "TECHNICIAN_NO_SHOW" | "CUSTOMER_NO_SHOW";
-            /** Format: uuid */
-            serviceId?: string;
-            serviceName?: string;
-            /** Format: uuid */
-            areaId?: string;
-            areaName?: string;
-            /** Format: int32 */
-            version?: number;
-            feeEnabled?: boolean;
-            /** Format: int32 */
-            freeWindowMinutes?: number;
-            /** Format: int32 */
-            noShowWaitMinutes?: number;
-            /** Format: int64 */
-            lateFeePaise?: number;
-            /** Format: int32 */
-            lateFeeBpsOfVisitFee?: number;
-            collectionMode?: string;
-            /** Format: int32 */
-            techCancelReviewThreshold?: number;
-            /** Format: int32 */
-            techCancelReviewWindowDays?: number;
-            notificationText?: string;
-            /** Format: date-time */
-            effectiveFrom?: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-            /** @enum {string} */
-            approvalStatus?: "APPROVED" | "PENDING_SECOND_APPROVAL" | "REJECTED";
-            requiresSecondApprover?: boolean;
-            approvedByName?: string;
-            /** Format: date-time */
-            approvedAt?: string;
-            changeReason?: string;
-            changedByName?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        CreateServiceRequest: {
-            /** Format: uuid */
-            categoryId: string;
-            slug?: string;
-            /** Format: int32 */
-            displayOrder?: number;
-            active?: boolean;
-            quotePolicy?: string;
-            requiredSkill?: string;
-            labels?: components["schemas"]["LocalisedLabelInput"][];
-            changeReason?: string;
-        };
-        LocalisedLabelInput: {
-            languageCode?: string;
-            labelText?: string;
-            description?: string;
-            /** @enum {string} */
-            translationReviewStatus?: "NEEDS_REVIEW" | "REVIEWED";
-        };
-        IssueTypeResponse: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: uuid */
-            serviceId?: string;
-            slug?: string;
-            /** Format: int32 */
-            displayOrder?: number;
-            active?: boolean;
-            /** Format: int32 */
-            version?: number;
-            updatedByName?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            labels?: components["schemas"]["LocalisedLabelResponse"][];
-        };
-        LocalisedLabelResponse: {
-            /** Format: uuid */
-            id?: string;
-            languageCode?: string;
-            labelText?: string;
-            description?: string;
-            /** @enum {string} */
-            translationReviewStatus?: "NEEDS_REVIEW" | "REVIEWED";
-            reviewedByName?: string;
-            /** Format: date-time */
-            reviewedAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        ServiceResponse: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: uuid */
-            categoryId?: string;
-            categorySlug?: string;
-            slug?: string;
-            /** Format: int32 */
-            displayOrder?: number;
-            active?: boolean;
-            quotePolicy?: string;
-            requiredSkill?: string;
-            referencedByHistory?: boolean;
-            /** Format: int32 */
-            version?: number;
-            updatedByName?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            labels?: components["schemas"]["LocalisedLabelResponse"][];
-            issues?: components["schemas"]["IssueTypeResponse"][];
-        };
-        CreateIssueTypeRequest: {
-            slug?: string;
-            /** Format: int32 */
-            displayOrder?: number;
-            active?: boolean;
-            labels?: components["schemas"]["LocalisedLabelInput"][];
-            changeReason?: string;
-        };
-        CreateCategoryRequest: {
-            slug?: string;
-            /** Format: int32 */
-            displayOrder?: number;
-            active?: boolean;
-            iconKey?: string;
-            labels?: components["schemas"]["LocalisedLabelInput"][];
-            changeReason?: string;
-        };
-        CategoryResponse: {
-            /** Format: uuid */
-            id?: string;
-            slug?: string;
-            /** Format: int32 */
-            displayOrder?: number;
-            active?: boolean;
-            iconKey?: string;
-            /** Format: int32 */
-            version?: number;
-            updatedByName?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            /** Format: int64 */
-            serviceCount?: number;
-            labels?: components["schemas"]["LocalisedLabelResponse"][];
-        };
-        CreateServiceAreaRequest: {
-            code?: string;
-            name?: string;
-            locality?: string;
-            city?: string;
-            state?: string;
-            pincode?: string;
-            timezone?: string;
-            /** Format: double */
-            centroidLat?: number;
-            /** Format: double */
-            centroidLng?: number;
-            active?: boolean;
-            changeReason?: string;
-        };
-        ServiceAreaResponse: {
-            /** Format: uuid */
-            id?: string;
-            code?: string;
-            name?: string;
-            locality?: string;
-            city?: string;
-            state?: string;
-            pincode?: string;
-            timezone?: string;
-            /** Format: double */
-            centroidLat?: number;
-            /** Format: double */
-            centroidLng?: number;
-            active?: boolean;
-            /** Format: int32 */
-            version?: number;
-            updatedByName?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        AdminPrincipalResponse: {
-            /** Format: uuid */
-            id?: string;
-            displayName?: string;
-            role?: string;
-            mfaEnabled?: boolean;
-            /** Format: date-time */
-            lastLoginAt?: string;
-        };
-        MfaSetupResponse: {
-            manualSecret?: string;
-            otpAuthUri?: string;
-        };
-        MfaConfirmRequest: {
-            totpCode?: string;
-        };
-        AdminLoginRequest: {
-            email?: string;
-            password?: string;
-            totpCode?: string;
-        };
-        TechnicianAreaInput: {
-            /** Format: uuid */
-            serviceAreaId: string;
-            /** Format: int32 */
-            priority?: number;
-        };
-        TechnicianSkillInput: {
-            /** Format: uuid */
-            serviceId: string;
-            /** @enum {string} */
-            skillLevel: "APPRENTICE" | "STANDARD" | "SENIOR";
-        };
-        UpdateTechnicianProfileRequest: {
-            displayName?: string;
-            /** Format: int32 */
-            experienceYears?: number;
-            bio?: string;
-            preferredLanguage?: string;
-            spokenLanguages?: string;
-            emergencyContactName?: string;
-            emergencyContactPhone?: string;
-            skills?: components["schemas"]["TechnicianSkillInput"][];
-            serviceAreas?: components["schemas"]["TechnicianAreaInput"][];
-        };
-        UpdateLocationModeRequest: {
-            /** @enum {string} */
-            locationMode: "WAITING" | "EN_ROUTE" | "ARRIVED";
-        };
-        UpdateTechnicianVerificationRequest: {
-            /** @enum {string} */
-            verificationStatus: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
-            activeStatus?: boolean;
-            reason?: string;
-        };
-        VerifySkillRequest: {
-            verified?: boolean;
-            reason?: string;
-        };
-        ReviewDocumentRequest: {
-            /** @enum {string} */
-            reviewStatus: "PENDING" | "APPROVED" | "REJECTED";
-            reviewNote?: string;
-        };
-        UpdateTranslationReviewRequest: {
-            /** @enum {string} */
-            reviewStatus: "NEEDS_REVIEW" | "REVIEWED";
-            changeReason?: string;
-        };
-        UpdateServiceRequest: {
-            /** Format: uuid */
-            categoryId: string;
-            /** Format: int32 */
-            displayOrder?: number;
-            active?: boolean;
-            quotePolicy?: string;
-            requiredSkill?: string;
-            labels?: components["schemas"]["LocalisedLabelInput"][];
-            changeReason?: string;
-        };
-        UpdateIssueTypeRequest: {
-            /** Format: int32 */
-            displayOrder?: number;
-            active?: boolean;
-            labels?: components["schemas"]["LocalisedLabelInput"][];
-            changeReason?: string;
-        };
-        UpdateCategoryRequest: {
-            /** Format: int32 */
-            displayOrder?: number;
-            active?: boolean;
-            iconKey?: string;
-            labels?: components["schemas"]["LocalisedLabelInput"][];
-            changeReason?: string;
-        };
-        UpdateServiceAreaRequest: {
-            name?: string;
-            locality?: string;
-            city?: string;
-            state?: string;
-            pincode?: string;
-            timezone?: string;
-            /** Format: double */
-            centroidLat?: number;
-            /** Format: double */
-            centroidLng?: number;
-            active?: boolean;
-            changeReason?: string;
-        };
-        TechnicianOfferDto: {
-            /** Format: uuid */
-            offerId?: string;
-            /** Format: uuid */
-            serviceRequestId?: string;
-            bookingCode?: string;
-            serviceName?: string;
-            issueDescription?: string;
-            localitySummary?: string;
-            /** Format: int64 */
-            visitFeePaise?: number;
-            visitFeeIsPlaceholder?: boolean;
-            /** Format: int32 */
-            waveNumber?: number;
-            /** Format: int32 */
-            distanceMeters?: number;
-            usedLiveGps?: boolean;
-            status?: string;
-            /** Format: date-time */
-            offeredAt?: string;
-            /** Format: date-time */
-            expiresAt?: string;
-            /** Format: int64 */
-            remainingSeconds?: number;
-        };
-        AreaOptionDto: {
-            /** Format: uuid */
-            areaId?: string;
-            code?: string;
-            name?: string;
-            pincode?: string;
-            timezone?: string;
-        };
-        ServiceOptionDto: {
-            /** Format: uuid */
-            serviceId?: string;
-            /** Format: uuid */
-            categoryId?: string;
-            slug?: string;
-            nameEn?: string;
-            requiredSkill?: string;
-        };
-        TechnicianCatalogOptionsResponse: {
-            services?: components["schemas"]["ServiceOptionDto"][];
-            areas?: components["schemas"]["AreaOptionDto"][];
-        };
-        CsrfToken: {
-            parameterName?: string;
-            token?: string;
-            headerName?: string;
-        };
-        CsrfTokenResponse: {
-            headerName?: string;
-            parameterName?: string;
-            token?: string;
-        };
-        CustomerTrackingViewDto: {
-            /** Format: uuid */
-            bookingId?: string;
-            bookingCode?: string;
-            serviceName?: string;
-            bookingStatus?: string;
-            technicianFirstName?: string;
-            /** @enum {string} */
-            locationStatus?: "LIVE" | "DEGRADED" | "STALE" | "OFFLINE" | "UNAVAILABLE";
-            statusMessage?: string;
-            statusMessageKey?: string;
-            language?: string;
-            translationNeedsReview?: boolean;
-            /** Format: double */
-            technicianLatitude?: number;
-            /** Format: double */
-            technicianLongitude?: number;
-            /** Format: float */
-            accuracyMeters?: number;
-            /** Format: date-time */
-            lastUpdatedAt?: string;
-            /** Format: int64 */
-            minutesSinceUpdate?: number;
-            /** Format: double */
-            destinationLatitude?: number;
-            /** Format: double */
-            destinationLongitude?: number;
-            localitySummary?: string;
-            etaReliable?: boolean;
-            /** Format: int32 */
-            estimatedMinutesMin?: number;
-            /** Format: int32 */
-            estimatedMinutesMax?: number;
-            websocketTopic?: string;
-            testMode?: boolean;
-        };
-        RuntimeStatusDto: {
-            testModeBannerEnabled?: boolean;
-            platformTimezone?: string;
-            supportedLanguages?: string[];
-            notice?: string;
-        };
-        BotCataloguePageDto: {
-            requestedLanguage?: string;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-            /** Format: int64 */
-            totalCategories?: number;
-            /** Format: int32 */
-            totalPages?: number;
-            /** Format: int64 */
-            cacheVersion?: number;
-            /** Format: date-time */
-            generatedAt?: string;
-            categories?: components["schemas"]["BotCategoryDto"][];
-        };
-        BotCategoryDto: {
-            /** Format: uuid */
-            id?: string;
-            slug?: string;
-            /** Format: int32 */
-            displayOrder?: number;
-            iconKey?: string;
-            label?: string;
-            languageUsed?: string;
-            /** @enum {string} */
-            translationReviewStatus?: "NEEDS_REVIEW" | "REVIEWED";
-            services?: components["schemas"]["BotServiceDto"][];
-        };
-        BotIssueDto: {
-            /** Format: uuid */
-            id?: string;
-            slug?: string;
-            /** Format: int32 */
-            displayOrder?: number;
-            label?: string;
-            languageUsed?: string;
-            /** @enum {string} */
-            translationReviewStatus?: "NEEDS_REVIEW" | "REVIEWED";
-        };
-        BotServiceDto: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: uuid */
-            categoryId?: string;
-            slug?: string;
-            /** Format: int32 */
-            displayOrder?: number;
-            label?: string;
-            languageUsed?: string;
-            /** @enum {string} */
-            translationReviewStatus?: "NEEDS_REVIEW" | "REVIEWED";
-            quotePolicy?: string;
-            requiredSkill?: string;
-            issues?: components["schemas"]["BotIssueDto"][];
-        };
-        AdminTechnicianSummaryResponse: {
-            /** Format: uuid */
-            userId?: string;
-            phoneE164?: string;
-            displayName?: string;
-            accountStatus?: string;
-            /** @enum {string} */
-            verificationStatus?: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
-            activeStatus?: boolean;
-            /** Format: int32 */
-            experienceYears?: number;
-            agreementVersion?: string;
-            termsAcceptedForCurrentVersion?: boolean;
-            /** Format: int32 */
-            skillCount?: number;
-            /** Format: int32 */
-            verifiedSkillCount?: number;
-            /** Format: int32 */
-            areaCount?: number;
-            /** Format: int32 */
-            documentCount?: number;
-            /** Format: int32 */
-            pendingDocumentCount?: number;
-            verifiedByName?: string;
-            /** Format: date-time */
-            verifiedAt?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        AdminTechnicianPresenceView: {
-            /** Format: uuid */
-            technicianId?: string;
-            online?: boolean;
-            /** @enum {string} */
-            status?: "OFFLINE" | "LOGIN_PENDING" | "WAITING_FOR_LOCATION" | "AVAILABLE" | "BUSY" | "PAUSED" | "LOCATION_STALE" | "SUSPENDED";
-            /** @enum {string} */
-            locationState?: "LIVE" | "DEGRADED" | "STALE" | "PERMISSION_DENIED" | "GPS_UNAVAILABLE" | "STOPPED";
-            locationSharingEnabled?: boolean;
-            /** @enum {string} */
-            locationMode?: "WAITING" | "EN_ROUTE" | "ARRIVED";
-            /** Format: date-time */
-            onlineSince?: string;
-            /** Format: date-time */
-            onlineUntil?: string;
-            /** Format: date-time */
-            lastSeenAt?: string;
-            /** Format: float */
-            latestAccuracyM?: number;
-            /** Format: date-time */
-            latestLocationAt?: string;
-            stale?: boolean;
-        };
-        AdminOverviewResponse: {
-            phase?: string;
-            actorRole?: string;
-            /** Format: int64 */
-            activeAdminCount?: number;
-            /** Format: int64 */
-            activeTechnicianCount?: number;
-            /** Format: int32 */
-            recentAuditEventCount?: number;
-            /** Format: date-time */
-            generatedAt?: string;
-        };
-        AdminLiveMapResponseDto: {
-            /** Format: date-time */
-            generatedAt?: string;
-            /** Format: int32 */
-            staleThresholdSeconds?: number;
-            /** Format: int32 */
-            onlineCount?: number;
-            /** Format: int32 */
-            liveCount?: number;
-            /** Format: int32 */
-            degradedCount?: number;
-            /** Format: int32 */
-            staleCount?: number;
-            /** Format: int32 */
-            openRequestsCount?: number;
-            /** Format: int32 */
-            noTechnicianAlertsCount?: number;
-            technicians?: components["schemas"]["AdminMapTechnicianDto"][];
-            openRequests?: components["schemas"]["AdminMapRequestDto"][];
-        };
-        AdminMapRequestDto: {
-            /** Format: uuid */
-            requestId?: string;
-            bookingCode?: string;
-            serviceName?: string;
-            status?: string;
-            /** Format: int32 */
-            currentWave?: number;
-            /** Format: int32 */
-            reassignmentCount?: number;
-            localitySummary?: string;
-            /** Format: double */
-            latitude?: number;
-            /** Format: double */
-            longitude?: number;
-            /** Format: uuid */
-            assignedTechnicianId?: string;
-            assignedTechnicianName?: string;
-            /** Format: int64 */
-            visitFeePaise?: number;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            noTechnicianAt?: string;
-        };
-        AdminMapTechnicianDto: {
-            /** Format: uuid */
-            technicianId?: string;
-            displayName?: string;
-            online?: boolean;
-            presenceStatus?: string;
-            locationState?: string;
-            locationMode?: string;
-            stale?: boolean;
-            /** Format: double */
-            latitude?: number;
-            /** Format: double */
-            longitude?: number;
-            /** Format: float */
-            accuracyMeters?: number;
-            /** Format: date-time */
-            lastUpdatedAt?: string;
-            /** Format: date-time */
-            onlineUntil?: string;
-        };
-        AdminOpenRequestSummaryDto: {
-            /** Format: uuid */
-            requestId?: string;
-            bookingCode?: string;
-            status?: string;
-            serviceName?: string;
-            localitySummary?: string;
-            /** Format: int32 */
-            currentWave?: number;
-            /** Format: int32 */
-            reassignmentCount?: number;
-            /** Format: uuid */
-            assignedTechnicianId?: string;
-            assignedTechnicianName?: string;
-            /** Format: int64 */
-            visitFeePaise?: number;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            noTechnicianAt?: string;
-        };
-        MaskedOutboxMessageDto: {
-            /** Format: uuid */
-            id?: string;
-            recipientMasked?: string;
-            messageKind?: string;
-            templateKey?: string;
-            languageCode?: string;
-            status?: string;
-            bodyText?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            sentAt?: string;
-        };
-        ResolvedCancellationDto: {
-            /** Format: uuid */
-            policyId?: string;
-            /** Format: int32 */
-            version?: number;
-            /** @enum {string} */
-            actorType?: "CUSTOMER_CANCELLATION" | "TECHNICIAN_CANCELLATION" | "TECHNICIAN_NO_SHOW" | "CUSTOMER_NO_SHOW";
-            /** Format: uuid */
-            serviceId?: string;
-            /** Format: uuid */
-            areaId?: string;
-            feeEnabled?: boolean;
-            /** Format: int32 */
-            freeWindowMinutes?: number;
-            /** Format: int32 */
-            noShowWaitMinutes?: number;
-            /** Format: int64 */
-            lateFeePaise?: number;
-            /** Format: int32 */
-            lateFeeBpsOfVisitFee?: number;
-            collectionMode?: string;
-            /** Format: int32 */
-            techCancelReviewThreshold?: number;
-            /** Format: int32 */
-            techCancelReviewWindowDays?: number;
-            notificationText?: string;
-            /** Format: date-time */
-            effectiveFrom?: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-        };
-        ResolvedCommercialSnapshot: {
-            /** Format: uuid */
-            serviceId?: string;
-            /** Format: uuid */
-            categoryId?: string;
-            /** Format: uuid */
-            areaId?: string;
-            /** Format: uuid */
-            technicianId?: string;
-            repeatBooking?: boolean;
-            /** Format: date-time */
-            resolvedAt?: string;
-            commission?: components["schemas"]["ResolvedCommissionDto"];
-            visitFee?: components["schemas"]["ResolvedVisitFeeDto"];
-            cancellationPolicies?: {
-                [key: string]: components["schemas"]["ResolvedCancellationDto"];
-            };
-        };
-        ResolvedCommissionDto: {
-            /** Format: uuid */
-            ruleId?: string;
-            /** Format: int32 */
-            version?: number;
-            /** @enum {string} */
-            scopeType?: "GLOBAL" | "CATEGORY" | "SERVICE" | "TECHNICIAN" | "TECHNICIAN_SERVICE";
-            /** Format: int32 */
-            effectiveRateBps?: number;
-            /** Format: int32 */
-            standardRateBps?: number;
-            /** Format: int32 */
-            repeatRateBps?: number;
-            repeatRateApplied?: boolean;
-            includeVisitFeeInBase?: boolean;
-            includeMaterialsInBase?: boolean;
-            /** Format: int32 */
-            minAllowedBps?: number;
-            /** Format: int32 */
-            maxAllowedBps?: number;
-            /** Format: date-time */
-            effectiveFrom?: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-        };
-        ResolvedVisitFeeDto: {
-            /** Format: uuid */
-            configId?: string;
-            /** Format: int32 */
-            version?: number;
-            /** Format: uuid */
-            serviceId?: string;
-            /** Format: uuid */
-            areaId?: string;
-            /** Format: int64 */
-            visitingFeePaise?: number;
-            enabled?: boolean;
-            commissionable?: boolean;
-            visitFeeAdjustableInQuote?: boolean;
-            placeholderFee?: boolean;
-            displayNote?: string;
-            /** Format: date-time */
-            effectiveFrom?: string;
-            /** Format: date-time */
-            effectiveTo?: string;
-        };
-        AuditLogView: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: uuid */
-            actorUserId?: string;
-            actorRole?: string;
-            action?: string;
-            objectType?: string;
-            objectId?: string;
-            beforeStateJson?: string;
-            afterStateJson?: string;
-            reason?: string;
-            correlationId?: string;
-            sourceIp?: string;
-            /** Format: uuid */
-            sessionId?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        CatalogueActionResponse: {
-            /** Format: uuid */
-            id?: string;
-            outcome?: string;
-            active?: boolean;
-            /** Format: int32 */
-            version?: number;
-            message?: string;
-        };
+  schemas: {
+    UpsertVisitFeeRequest: {
+      /** Format: uuid */
+      areaId?: string;
+      /** Format: int64 */
+      visitingFeePaise?: number;
+      enabled?: boolean;
+      commissionable?: boolean;
+      visitFeeAdjustableInQuote?: boolean;
+      placeholderFee?: boolean;
+      displayNote?: string;
+      /** Format: date-time */
+      effectiveFrom: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      requiresSecondApprover?: boolean;
+      changeReason?: string;
     };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+    VisitFeeConfigResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      serviceId?: string;
+      serviceName?: string;
+      /** Format: uuid */
+      areaId?: string;
+      areaName?: string;
+      /** Format: int32 */
+      version?: number;
+      /** Format: int64 */
+      visitingFeePaise?: number;
+      enabled?: boolean;
+      commissionable?: boolean;
+      visitFeeAdjustableInQuote?: boolean;
+      placeholderFee?: boolean;
+      displayNote?: string;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      /** @enum {string} */
+      approvalStatus?: 'APPROVED' | 'PENDING_SECOND_APPROVAL' | 'REJECTED';
+      requiresSecondApprover?: boolean;
+      approvedByName?: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      changeReason?: string;
+      changedByName?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    WebhookAckResponse: {
+      status?: string;
+      /** Format: int32 */
+      acceptedEvents?: number;
+      /** Format: int32 */
+      duplicateEvents?: number;
+    };
+    AcceptTermsRequest: {
+      agreementVersion?: string;
+    };
+    TermsAcceptanceResponse: {
+      /** Format: uuid */
+      id?: string;
+      agreementVersion?: string;
+      placeholderAgreement?: boolean;
+      /** Format: date-time */
+      acceptedAt?: string;
+    };
+    CreateSupportTicketRequest: {
+      /** @enum {string} */
+      category:
+        | 'LOCATION_ISSUE'
+        | 'CUSTOMER_DISPUTE'
+        | 'PAYMENT_MISMATCH'
+        | 'SAFETY_CONCERN'
+        | 'AVAILABILITY_PROBLEM'
+        | 'OTHER';
+      description?: string;
+    };
+    SupportTicketResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** @enum {string} */
+      category?:
+        | 'LOCATION_ISSUE'
+        | 'CUSTOMER_DISPUTE'
+        | 'PAYMENT_MISMATCH'
+        | 'SAFETY_CONCERN'
+        | 'AVAILABILITY_PROBLEM'
+        | 'OTHER';
+      description?: string;
+      status?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    PresenceSessionView: {
+      /** Format: uuid */
+      technicianId?: string;
+      online?: boolean;
+      /** @enum {string} */
+      status?:
+        | 'OFFLINE'
+        | 'LOGIN_PENDING'
+        | 'WAITING_FOR_LOCATION'
+        | 'AVAILABLE'
+        | 'BUSY'
+        | 'PAUSED'
+        | 'LOCATION_STALE'
+        | 'SUSPENDED';
+      /** @enum {string} */
+      locationState?:
+        'LIVE' | 'DEGRADED' | 'STALE' | 'PERMISSION_DENIED' | 'GPS_UNAVAILABLE' | 'STOPPED';
+      locationSharingEnabled?: boolean;
+      /** @enum {string} */
+      locationMode?: 'WAITING' | 'EN_ROUTE' | 'ARRIVED';
+      /** Format: uuid */
+      sessionId?: string;
+      /** Format: date-time */
+      onlineSince?: string;
+      /** Format: date-time */
+      onlineUntil?: string;
+      /** Format: date-time */
+      lastSeenAt?: string;
+      /** Format: float */
+      latestAccuracyM?: number;
+      latestLocationSource?: string;
+      /** Format: date-time */
+      latestLocationAt?: string;
+      /** Format: int32 */
+      waitingIntervalSeconds?: number;
+      /** Format: int32 */
+      enRouteIntervalSeconds?: number;
+      /** Format: int32 */
+      staleThresholdSeconds?: number;
+      /** Format: int32 */
+      degradedAccuracyMeters?: number;
+      /** Format: int32 */
+      onlineSessionDurationMinutes?: number;
+    };
+    GoOnlineRequest: {
+      /** Format: double */
+      latitude: number;
+      /** Format: double */
+      longitude: number;
+      /** Format: float */
+      accuracyM: number;
+      /** Format: date-time */
+      recordedAt: string;
+      source?: string;
+    };
+    LocationUpdateRequest: {
+      /** Format: double */
+      latitude: number;
+      /** Format: double */
+      longitude: number;
+      /** Format: float */
+      accuracyM: number;
+      /** Format: date-time */
+      recordedAt: string;
+      source?: string;
+      /** Format: uuid */
+      requestContextId?: string;
+    };
+    LocationIngestionResultDto: {
+      accepted?: boolean;
+      snapshotStored?: boolean;
+      throttled?: boolean;
+      throttleReason?: string;
+      /** @enum {string} */
+      locationState?:
+        'LIVE' | 'DEGRADED' | 'STALE' | 'PERMISSION_DENIED' | 'GPS_UNAVAILABLE' | 'STOPPED';
+      /** @enum {string} */
+      presenceStatus?:
+        | 'OFFLINE'
+        | 'LOGIN_PENDING'
+        | 'WAITING_FOR_LOCATION'
+        | 'AVAILABLE'
+        | 'BUSY'
+        | 'PAUSED'
+        | 'LOCATION_STALE'
+        | 'SUSPENDED';
+      /** Format: date-time */
+      recordedAt?: string;
+      /** Format: date-time */
+      serverReceivedAt?: string;
+      /** Format: float */
+      accuracyM?: number;
+    };
+    LocationIssueRequest: {
+      /** @enum {string} */
+      locationState:
+        'LIVE' | 'DEGRADED' | 'STALE' | 'PERMISSION_DENIED' | 'GPS_UNAVAILABLE' | 'STOPPED';
+      detail?: string;
+    };
+    TechnicianDocumentResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** @enum {string} */
+      documentType?:
+        'GOVERNMENT_ID' | 'ADDRESS_PROOF' | 'SKILL_CERTIFICATE' | 'PROFILE_PHOTO' | 'OTHER';
+      originalFilename?: string;
+      contentType?: string;
+      /** Format: int64 */
+      sizeBytes?: number;
+      sha256Checksum?: string;
+      /** @enum {string} */
+      reviewStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
+      reviewNote?: string;
+      reviewedByName?: string;
+      /** Format: date-time */
+      reviewedAt?: string;
+      syntheticTestFile?: boolean;
+      /** Format: date-time */
+      uploadedAt?: string;
+    };
+    TechnicianPrincipalResponse: {
+      /** Format: uuid */
+      id?: string;
+      displayName?: string;
+      role?: string;
+      accountStatus?: string;
+      /** Format: date-time */
+      lastLoginAt?: string;
+    };
+    TechnicianLoginRequest: {
+      phoneE164?: string;
+      password?: string;
+    };
+    OfferDeclineRequest: {
+      reason?: string;
+    };
+    TechnicianJobDto: {
+      /** Format: uuid */
+      requestId?: string;
+      bookingCode?: string;
+      status?: string;
+      serviceName?: string;
+      issueDescription?: string;
+      localitySummary?: string;
+      fullAddressLine?: string;
+      landmark?: string;
+      pincode?: string;
+      /** Format: double */
+      destinationLatitude?: number;
+      /** Format: double */
+      destinationLongitude?: number;
+      googleMapsNavigationUrl?: string;
+      customerDisplayName?: string;
+      customerPhoneE164?: string;
+      /** Format: int64 */
+      visitFeePaise?: number;
+      visitFeeIsPlaceholder?: boolean;
+      /** Format: date-time */
+      assignedAt?: string;
+      /** Format: date-time */
+      enRouteAt?: string;
+      /** Format: date-time */
+      arrivedAt?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    JobStatusUpdateRequest: {
+      /** @enum {string} */
+      status:
+        | 'CREATED'
+        | 'SEARCHING'
+        | 'DISPATCHING'
+        | 'OFFERED'
+        | 'ASSIGNED'
+        | 'EN_ROUTE'
+        | 'ARRIVED'
+        | 'QUOTE_PENDING'
+        | 'QUOTE_APPROVED'
+        | 'IN_PROGRESS'
+        | 'COMPLETION_PENDING'
+        | 'COMPLETED'
+        | 'DISPUTED'
+        | 'CANCELLED'
+        | 'NO_TECHNICIAN'
+        | 'REASSIGNING';
+    };
+    TechnicianJobCancelRequest: {
+      reason?: string;
+    };
+    TechnicianCancellationResultDto: {
+      /** Format: int64 */
+      cancellationsInLast7Days?: number;
+      adminReviewOpened?: boolean;
+    };
+    CreateTechnicianAccountRequest: {
+      phoneE164?: string;
+      displayName?: string;
+      initialPassword?: string;
+      reason?: string;
+    };
+    TechnicianAreaResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      serviceAreaId?: string;
+      areaName?: string;
+      active?: boolean;
+      /** Format: int32 */
+      priority?: number;
+    };
+    TechnicianEligibilityDto: {
+      /** Format: uuid */
+      technicianId?: string;
+      /** @enum {string} */
+      verificationStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+      activeStatus?: boolean;
+      termsAccepted?: boolean;
+      acceptedAgreementVersion?: string;
+      requiredAgreementVersion?: string;
+      profileComplete?: boolean;
+      canGoOnline?: boolean;
+      blockingReasons?: string[];
+    };
+    TechnicianProfileResponse: {
+      /** Format: uuid */
+      userId?: string;
+      phoneE164?: string;
+      displayName?: string;
+      accountStatus?: string;
+      /** @enum {string} */
+      verificationStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+      activeStatus?: boolean;
+      /** Format: int32 */
+      experienceYears?: number;
+      bio?: string;
+      preferredLanguage?: string;
+      spokenLanguages?: string;
+      emergencyContactName?: string;
+      emergencyContactPhone?: string;
+      agreementVersion?: string;
+      /** Format: date-time */
+      agreementAcceptedAt?: string;
+      requiredAgreementVersion?: string;
+      agreementIsPlaceholder?: boolean;
+      verificationReason?: string;
+      verifiedByName?: string;
+      /** Format: date-time */
+      verifiedAt?: string;
+      /** Format: int32 */
+      profileCompletionPercent?: number;
+      eligibility?: components['schemas']['TechnicianEligibilityDto'];
+      skills?: components['schemas']['TechnicianSkillResponse'][];
+      serviceAreas?: components['schemas']['TechnicianAreaResponse'][];
+      documents?: components['schemas']['TechnicianDocumentResponse'][];
+      termsHistory?: components['schemas']['TermsAcceptanceResponse'][];
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: date-time */
+      updatedAt?: string;
+    };
+    TechnicianSkillResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      serviceId?: string;
+      serviceName?: string;
+      /** @enum {string} */
+      skillLevel?: 'APPRENTICE' | 'STANDARD' | 'SENIOR';
+      verified?: boolean;
+      /** Format: date-time */
+      verifiedAt?: string;
+    };
+    AdminRequestDetailDto: {
+      /** Format: uuid */
+      requestId?: string;
+      bookingCode?: string;
+      status?: string;
+      serviceName?: string;
+      issueDescription?: string;
+      localitySummary?: string;
+      fullAddressLine?: string;
+      landmark?: string;
+      pincode?: string;
+      /** Format: double */
+      latitude?: number;
+      /** Format: double */
+      longitude?: number;
+      /** Format: int64 */
+      visitFeePaise?: number;
+      visitFeeIsPlaceholder?: boolean;
+      /** Format: int32 */
+      currentWave?: number;
+      /** Format: int32 */
+      reassignmentCount?: number;
+      /** Format: uuid */
+      assignedTechnicianId?: string;
+      assignedTechnicianName?: string;
+      /** Format: date-time */
+      assignedAt?: string;
+      /** Format: date-time */
+      enRouteAt?: string;
+      /** Format: date-time */
+      arrivedAt?: string;
+      /** Format: date-time */
+      noTechnicianAt?: string;
+      /** Format: date-time */
+      createdAt?: string;
+      rounds?: components['schemas']['DispatchRoundDto'][];
+      offers?: components['schemas']['OfferHistoryDto'][];
+    };
+    DispatchRoundDto: {
+      /** Format: uuid */
+      roundId?: string;
+      /** Format: int32 */
+      roundNumber?: number;
+      /** Format: int32 */
+      waveNumber?: number;
+      /** Format: int32 */
+      minRadiusKm?: number;
+      /** Format: int32 */
+      maxRadiusKm?: number;
+      status?: string;
+      /** Format: int32 */
+      offersSentCount?: number;
+      /** Format: date-time */
+      startedAt?: string;
+      /** Format: date-time */
+      expiresAt?: string;
+      /** Format: date-time */
+      completedAt?: string;
+    };
+    OfferHistoryDto: {
+      /** Format: uuid */
+      offerId?: string;
+      /** Format: uuid */
+      dispatchRoundId?: string;
+      /** Format: uuid */
+      technicianId?: string;
+      technicianName?: string;
+      /** Format: int32 */
+      waveNumber?: number;
+      /** Format: int32 */
+      rankPosition?: number;
+      /** Format: int32 */
+      distanceMeters?: number;
+      usedLiveGps?: boolean;
+      status?: string;
+      responseChannel?: string;
+      declineReason?: string;
+      /** Format: date-time */
+      offeredAt?: string;
+      /** Format: date-time */
+      expiresAt?: string;
+      /** Format: date-time */
+      respondedAt?: string;
+    };
+    ManualAssignRequest: {
+      /** Format: uuid */
+      technicianId: string;
+      reason?: string;
+    };
+    SeededPilotTechnicianDto: {
+      /** Format: uuid */
+      technicianId?: string;
+      displayName?: string;
+      phoneMasked?: string;
+      preferredLanguage?: string;
+      /** Format: double */
+      latitude?: number;
+      /** Format: double */
+      longitude?: number;
+      /** Format: int32 */
+      verifiedSkillsCount?: number;
+      status?: string;
+    };
+    CreateWarrantyPolicyRequest: {
+      /** Format: uuid */
+      serviceId?: string;
+      /** Format: int32 */
+      durationDays?: number;
+      /** Format: int32 */
+      claimWindowDays?: number;
+      coveredScope?: string;
+      exclusions?: string;
+      placeholderText?: boolean;
+      /** Format: date-time */
+      effectiveFrom: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      requiresSecondApprover?: boolean;
+      changeReason?: string;
+    };
+    WarrantyPolicyView: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      serviceId?: string;
+      serviceName?: string;
+      /** Format: int32 */
+      version?: number;
+      /** Format: int32 */
+      durationDays?: number;
+      /** Format: int32 */
+      claimWindowDays?: number;
+      coveredScope?: string;
+      exclusions?: string;
+      placeholderText?: boolean;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      /** @enum {string} */
+      approvalStatus?: 'APPROVED' | 'PENDING_SECOND_APPROVAL' | 'REJECTED';
+      requiresSecondApprover?: boolean;
+      approvedByName?: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      changeReason?: string;
+      changedByName?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    ApproveOperationalPolicyRequest: {
+      approvalNote?: string;
+    };
+    ApprovePolicyRequest: {
+      approvalNote?: string;
+    };
+    CreateTrackingPresencePolicyRequest: {
+      /** Format: int32 */
+      waitingIntervalSeconds?: number;
+      /** Format: int32 */
+      enRouteIntervalSeconds?: number;
+      /** Format: int32 */
+      staleThresholdSeconds?: number;
+      /** Format: int32 */
+      degradedAccuracyMeters?: number;
+      /** Format: int32 */
+      maxAcceptableAccuracyMeters?: number;
+      /** Format: int32 */
+      maxTimestampAgeSeconds?: number;
+      /** Format: int32 */
+      maxFutureSkewSeconds?: number;
+      /** Format: int32 */
+      minUpdateIntervalSeconds?: number;
+      /** Format: int32 */
+      minMovementMeters?: number;
+      /** Format: int32 */
+      onlineSessionDurationMinutes?: number;
+      /** Format: int32 */
+      rawLocationRetentionDays?: number;
+      currentAgreementVersion?: string;
+      agreementIsPlaceholder?: boolean;
+      /** Format: date-time */
+      effectiveFrom: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      requiresSecondApprover?: boolean;
+      changeReason?: string;
+    };
+    TrackingPresencePolicyView: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: int32 */
+      version?: number;
+      trackingModel?: string;
+      /** Format: int32 */
+      waitingIntervalSeconds?: number;
+      /** Format: int32 */
+      enRouteIntervalSeconds?: number;
+      /** Format: int32 */
+      staleThresholdSeconds?: number;
+      /** Format: int32 */
+      degradedAccuracyMeters?: number;
+      /** Format: int32 */
+      maxAcceptableAccuracyMeters?: number;
+      /** Format: int32 */
+      maxTimestampAgeSeconds?: number;
+      /** Format: int32 */
+      maxFutureSkewSeconds?: number;
+      /** Format: int32 */
+      minUpdateIntervalSeconds?: number;
+      /** Format: int32 */
+      minMovementMeters?: number;
+      /** Format: int32 */
+      onlineSessionDurationMinutes?: number;
+      /** Format: int32 */
+      rawLocationRetentionDays?: number;
+      currentAgreementVersion?: string;
+      agreementIsPlaceholder?: boolean;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      /** @enum {string} */
+      approvalStatus?: 'APPROVED' | 'PENDING_SECOND_APPROVAL' | 'REJECTED';
+      requiresSecondApprover?: boolean;
+      approvedByName?: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      changeReason?: string;
+      changedByName?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    CreateWeeklyRemittancePolicyRequest: {
+      /** @enum {string} */
+      cutoffDay: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+      /** @enum {string} */
+      statementDay:
+        'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+      /** @enum {string} */
+      dueDay: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+      /** Format: int32 */
+      gracePeriodDays?: number;
+      requireAdminReviewBeforePause?: boolean;
+      excludeDisputedFromPause?: boolean;
+      officialUpiIdPlaceholder?: string;
+      officialBankNote?: string;
+      placeholder?: boolean;
+      /** Format: date-time */
+      effectiveFrom: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      requiresSecondApprover?: boolean;
+      changeReason?: string;
+    };
+    WeeklyRemittancePolicyView: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: int32 */
+      version?: number;
+      /** @enum {string} */
+      cutoffDay?:
+        'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+      /** @enum {string} */
+      statementDay?:
+        'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+      /** @enum {string} */
+      dueDay?: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+      /** Format: int32 */
+      gracePeriodDays?: number;
+      requireAdminReviewBeforePause?: boolean;
+      excludeDisputedFromPause?: boolean;
+      officialUpiIdPlaceholder?: string;
+      officialBankNote?: string;
+      placeholder?: boolean;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      /** @enum {string} */
+      approvalStatus?: 'APPROVED' | 'PENDING_SECOND_APPROVAL' | 'REJECTED';
+      requiresSecondApprover?: boolean;
+      approvedByName?: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      changeReason?: string;
+      changedByName?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    CreateDispatchPolicyRequest: {
+      waves?: components['schemas']['DispatchWaveDto'][];
+      /** Format: int32 */
+      maxRadiusKm?: number;
+      /** Format: int32 */
+      offerWindowSeconds?: number;
+      /** Format: int32 */
+      batchSize?: number;
+      /** @example 14:30:00 */
+      operatingStartLocal: string;
+      /** @example 14:30:00 */
+      operatingEndLocal: string;
+      timezone?: string;
+      noTechFallback?: string;
+      allowOffersWithoutFreshGps?: boolean;
+      /** Format: date-time */
+      effectiveFrom: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      requiresSecondApprover?: boolean;
+      changeReason?: string;
+    };
+    DispatchWaveDto: {
+      /** Format: int32 */
+      wave?: number;
+      /** Format: int32 */
+      minKm?: number;
+      /** Format: int32 */
+      maxKm?: number;
+    };
+    DispatchPolicyView: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: int32 */
+      version?: number;
+      waves?: components['schemas']['DispatchWaveDto'][];
+      /** Format: int32 */
+      maxRadiusKm?: number;
+      /** Format: int32 */
+      offerWindowSeconds?: number;
+      /** Format: int32 */
+      batchSize?: number;
+      /** @example 14:30:00 */
+      operatingStartLocal?: string;
+      /** @example 14:30:00 */
+      operatingEndLocal?: string;
+      timezone?: string;
+      noTechFallback?: string;
+      allowOffersWithoutFreshGps?: boolean;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      /** @enum {string} */
+      approvalStatus?: 'APPROVED' | 'PENDING_SECOND_APPROVAL' | 'REJECTED';
+      requiresSecondApprover?: boolean;
+      approvedByName?: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      changeReason?: string;
+      changedByName?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    CreateCommissionRuleRequest: {
+      /** @enum {string} */
+      scopeType: 'GLOBAL' | 'CATEGORY' | 'SERVICE' | 'TECHNICIAN' | 'TECHNICIAN_SERVICE';
+      /** Format: uuid */
+      scopeCategoryId?: string;
+      /** Format: uuid */
+      scopeServiceId?: string;
+      /** Format: uuid */
+      scopeTechnicianId?: string;
+      /** Format: int32 */
+      rateBps?: number;
+      /** Format: int32 */
+      minAllowedBps?: number;
+      /** Format: int32 */
+      maxAllowedBps?: number;
+      /** Format: int32 */
+      repeatRateBps?: number;
+      includeVisitFeeInBase?: boolean;
+      includeMaterialsInBase?: boolean;
+      /** Format: date-time */
+      effectiveFrom: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      requiresSecondApprover?: boolean;
+      changeReason?: string;
+    };
+    CommissionRuleResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** @enum {string} */
+      scopeType?: 'GLOBAL' | 'CATEGORY' | 'SERVICE' | 'TECHNICIAN' | 'TECHNICIAN_SERVICE';
+      /** Format: uuid */
+      scopeCategoryId?: string;
+      scopeCategoryName?: string;
+      /** Format: uuid */
+      scopeServiceId?: string;
+      scopeServiceName?: string;
+      /** Format: uuid */
+      scopeTechnicianId?: string;
+      scopeTechnicianName?: string;
+      /** Format: int32 */
+      version?: number;
+      /** Format: int32 */
+      rateBps?: number;
+      /** Format: int32 */
+      minAllowedBps?: number;
+      /** Format: int32 */
+      maxAllowedBps?: number;
+      /** Format: int32 */
+      repeatRateBps?: number;
+      includeVisitFeeInBase?: boolean;
+      includeMaterialsInBase?: boolean;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      /** @enum {string} */
+      approvalStatus?: 'APPROVED' | 'PENDING_SECOND_APPROVAL' | 'REJECTED';
+      requiresSecondApprover?: boolean;
+      approvedByName?: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      changeReason?: string;
+      changedByName?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    CreateCancellationPolicyRequest: {
+      /** @enum {string} */
+      actorType:
+        | 'CUSTOMER_CANCELLATION'
+        | 'TECHNICIAN_CANCELLATION'
+        | 'TECHNICIAN_NO_SHOW'
+        | 'CUSTOMER_NO_SHOW';
+      /** Format: uuid */
+      serviceId?: string;
+      /** Format: uuid */
+      areaId?: string;
+      feeEnabled?: boolean;
+      /** Format: int32 */
+      freeWindowMinutes?: number;
+      /** Format: int32 */
+      noShowWaitMinutes?: number;
+      /** Format: int64 */
+      lateFeePaise?: number;
+      /** Format: int32 */
+      lateFeeBpsOfVisitFee?: number;
+      /** Format: int32 */
+      techCancelReviewThreshold?: number;
+      /** Format: int32 */
+      techCancelReviewWindowDays?: number;
+      notificationText?: string;
+      /** Format: date-time */
+      effectiveFrom: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      requiresSecondApprover?: boolean;
+      changeReason?: string;
+    };
+    CancellationPolicyResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** @enum {string} */
+      actorType?:
+        | 'CUSTOMER_CANCELLATION'
+        | 'TECHNICIAN_CANCELLATION'
+        | 'TECHNICIAN_NO_SHOW'
+        | 'CUSTOMER_NO_SHOW';
+      /** Format: uuid */
+      serviceId?: string;
+      serviceName?: string;
+      /** Format: uuid */
+      areaId?: string;
+      areaName?: string;
+      /** Format: int32 */
+      version?: number;
+      feeEnabled?: boolean;
+      /** Format: int32 */
+      freeWindowMinutes?: number;
+      /** Format: int32 */
+      noShowWaitMinutes?: number;
+      /** Format: int64 */
+      lateFeePaise?: number;
+      /** Format: int32 */
+      lateFeeBpsOfVisitFee?: number;
+      collectionMode?: string;
+      /** Format: int32 */
+      techCancelReviewThreshold?: number;
+      /** Format: int32 */
+      techCancelReviewWindowDays?: number;
+      notificationText?: string;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+      /** @enum {string} */
+      approvalStatus?: 'APPROVED' | 'PENDING_SECOND_APPROVAL' | 'REJECTED';
+      requiresSecondApprover?: boolean;
+      approvedByName?: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      changeReason?: string;
+      changedByName?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    CreateServiceRequest: {
+      /** Format: uuid */
+      categoryId: string;
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      quotePolicy?: string;
+      requiredSkill?: string;
+      labels?: components['schemas']['LocalisedLabelInput'][];
+      changeReason?: string;
+    };
+    LocalisedLabelInput: {
+      languageCode?: string;
+      labelText?: string;
+      description?: string;
+      /** @enum {string} */
+      translationReviewStatus?: 'NEEDS_REVIEW' | 'REVIEWED';
+    };
+    IssueTypeResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      serviceId?: string;
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      /** Format: int32 */
+      version?: number;
+      updatedByName?: string;
+      /** Format: date-time */
+      updatedAt?: string;
+      labels?: components['schemas']['LocalisedLabelResponse'][];
+    };
+    LocalisedLabelResponse: {
+      /** Format: uuid */
+      id?: string;
+      languageCode?: string;
+      labelText?: string;
+      description?: string;
+      /** @enum {string} */
+      translationReviewStatus?: 'NEEDS_REVIEW' | 'REVIEWED';
+      reviewedByName?: string;
+      /** Format: date-time */
+      reviewedAt?: string;
+      /** Format: date-time */
+      updatedAt?: string;
+    };
+    ServiceResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      categoryId?: string;
+      categorySlug?: string;
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      quotePolicy?: string;
+      requiredSkill?: string;
+      referencedByHistory?: boolean;
+      /** Format: int32 */
+      version?: number;
+      updatedByName?: string;
+      /** Format: date-time */
+      updatedAt?: string;
+      labels?: components['schemas']['LocalisedLabelResponse'][];
+      issues?: components['schemas']['IssueTypeResponse'][];
+    };
+    CreateIssueTypeRequest: {
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      labels?: components['schemas']['LocalisedLabelInput'][];
+      changeReason?: string;
+    };
+    CreateCategoryRequest: {
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      iconKey?: string;
+      labels?: components['schemas']['LocalisedLabelInput'][];
+      changeReason?: string;
+    };
+    CategoryResponse: {
+      /** Format: uuid */
+      id?: string;
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      iconKey?: string;
+      /** Format: int32 */
+      version?: number;
+      updatedByName?: string;
+      /** Format: date-time */
+      updatedAt?: string;
+      /** Format: int64 */
+      serviceCount?: number;
+      labels?: components['schemas']['LocalisedLabelResponse'][];
+    };
+    CreateServiceAreaRequest: {
+      code?: string;
+      name?: string;
+      locality?: string;
+      city?: string;
+      state?: string;
+      pincode?: string;
+      timezone?: string;
+      /** Format: double */
+      centroidLat?: number;
+      /** Format: double */
+      centroidLng?: number;
+      active?: boolean;
+      changeReason?: string;
+    };
+    ServiceAreaResponse: {
+      /** Format: uuid */
+      id?: string;
+      code?: string;
+      name?: string;
+      locality?: string;
+      city?: string;
+      state?: string;
+      pincode?: string;
+      timezone?: string;
+      /** Format: double */
+      centroidLat?: number;
+      /** Format: double */
+      centroidLng?: number;
+      active?: boolean;
+      /** Format: int32 */
+      version?: number;
+      updatedByName?: string;
+      /** Format: date-time */
+      updatedAt?: string;
+    };
+    AdminPrincipalResponse: {
+      /** Format: uuid */
+      id?: string;
+      displayName?: string;
+      role?: string;
+      mfaEnabled?: boolean;
+      /** Format: date-time */
+      lastLoginAt?: string;
+    };
+    MfaSetupResponse: {
+      manualSecret?: string;
+      otpAuthUri?: string;
+    };
+    MfaConfirmRequest: {
+      totpCode?: string;
+    };
+    AdminLoginRequest: {
+      email?: string;
+      password?: string;
+      totpCode?: string;
+    };
+    TechnicianAreaInput: {
+      /** Format: uuid */
+      serviceAreaId: string;
+      /** Format: int32 */
+      priority?: number;
+    };
+    TechnicianSkillInput: {
+      /** Format: uuid */
+      serviceId: string;
+      /** @enum {string} */
+      skillLevel: 'APPRENTICE' | 'STANDARD' | 'SENIOR';
+    };
+    UpdateTechnicianProfileRequest: {
+      displayName?: string;
+      /** Format: int32 */
+      experienceYears?: number;
+      bio?: string;
+      preferredLanguage?: string;
+      spokenLanguages?: string;
+      emergencyContactName?: string;
+      emergencyContactPhone?: string;
+      skills?: components['schemas']['TechnicianSkillInput'][];
+      serviceAreas?: components['schemas']['TechnicianAreaInput'][];
+    };
+    UpdateLocationModeRequest: {
+      /** @enum {string} */
+      locationMode: 'WAITING' | 'EN_ROUTE' | 'ARRIVED';
+    };
+    UpdateTechnicianVerificationRequest: {
+      /** @enum {string} */
+      verificationStatus: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+      activeStatus?: boolean;
+      reason?: string;
+    };
+    VerifySkillRequest: {
+      verified?: boolean;
+      reason?: string;
+    };
+    ReviewDocumentRequest: {
+      /** @enum {string} */
+      reviewStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+      reviewNote?: string;
+    };
+    UpdateTranslationReviewRequest: {
+      /** @enum {string} */
+      reviewStatus: 'NEEDS_REVIEW' | 'REVIEWED';
+      changeReason?: string;
+    };
+    UpdateServiceRequest: {
+      /** Format: uuid */
+      categoryId: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      quotePolicy?: string;
+      requiredSkill?: string;
+      labels?: components['schemas']['LocalisedLabelInput'][];
+      changeReason?: string;
+    };
+    UpdateIssueTypeRequest: {
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      labels?: components['schemas']['LocalisedLabelInput'][];
+      changeReason?: string;
+    };
+    UpdateCategoryRequest: {
+      /** Format: int32 */
+      displayOrder?: number;
+      active?: boolean;
+      iconKey?: string;
+      labels?: components['schemas']['LocalisedLabelInput'][];
+      changeReason?: string;
+    };
+    UpdateServiceAreaRequest: {
+      name?: string;
+      locality?: string;
+      city?: string;
+      state?: string;
+      pincode?: string;
+      timezone?: string;
+      /** Format: double */
+      centroidLat?: number;
+      /** Format: double */
+      centroidLng?: number;
+      active?: boolean;
+      changeReason?: string;
+    };
+    TechnicianOfferDto: {
+      /** Format: uuid */
+      offerId?: string;
+      /** Format: uuid */
+      serviceRequestId?: string;
+      bookingCode?: string;
+      serviceName?: string;
+      issueDescription?: string;
+      localitySummary?: string;
+      /** Format: int64 */
+      visitFeePaise?: number;
+      visitFeeIsPlaceholder?: boolean;
+      /** Format: int32 */
+      waveNumber?: number;
+      /** Format: int32 */
+      distanceMeters?: number;
+      usedLiveGps?: boolean;
+      status?: string;
+      /** Format: date-time */
+      offeredAt?: string;
+      /** Format: date-time */
+      expiresAt?: string;
+      /** Format: int64 */
+      remainingSeconds?: number;
+    };
+    AreaOptionDto: {
+      /** Format: uuid */
+      areaId?: string;
+      code?: string;
+      name?: string;
+      pincode?: string;
+      timezone?: string;
+    };
+    ServiceOptionDto: {
+      /** Format: uuid */
+      serviceId?: string;
+      /** Format: uuid */
+      categoryId?: string;
+      slug?: string;
+      nameEn?: string;
+      requiredSkill?: string;
+    };
+    TechnicianCatalogOptionsResponse: {
+      services?: components['schemas']['ServiceOptionDto'][];
+      areas?: components['schemas']['AreaOptionDto'][];
+    };
+    CsrfToken: {
+      parameterName?: string;
+      token?: string;
+      headerName?: string;
+    };
+    CsrfTokenResponse: {
+      headerName?: string;
+      parameterName?: string;
+      token?: string;
+    };
+    CustomerTrackingViewDto: {
+      /** Format: uuid */
+      bookingId?: string;
+      bookingCode?: string;
+      serviceName?: string;
+      bookingStatus?: string;
+      technicianFirstName?: string;
+      /** @enum {string} */
+      locationStatus?: 'LIVE' | 'DEGRADED' | 'STALE' | 'OFFLINE' | 'UNAVAILABLE';
+      statusMessage?: string;
+      statusMessageKey?: string;
+      language?: string;
+      translationNeedsReview?: boolean;
+      /** Format: double */
+      technicianLatitude?: number;
+      /** Format: double */
+      technicianLongitude?: number;
+      /** Format: float */
+      accuracyMeters?: number;
+      /** Format: date-time */
+      lastUpdatedAt?: string;
+      /** Format: int64 */
+      minutesSinceUpdate?: number;
+      /** Format: double */
+      destinationLatitude?: number;
+      /** Format: double */
+      destinationLongitude?: number;
+      localitySummary?: string;
+      etaReliable?: boolean;
+      /** Format: int32 */
+      estimatedMinutesMin?: number;
+      /** Format: int32 */
+      estimatedMinutesMax?: number;
+      websocketTopic?: string;
+      testMode?: boolean;
+    };
+    RuntimeStatusDto: {
+      testModeBannerEnabled?: boolean;
+      platformTimezone?: string;
+      supportedLanguages?: string[];
+      notice?: string;
+    };
+    BotCataloguePageDto: {
+      requestedLanguage?: string;
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalCategories?: number;
+      /** Format: int32 */
+      totalPages?: number;
+      /** Format: int64 */
+      cacheVersion?: number;
+      /** Format: date-time */
+      generatedAt?: string;
+      categories?: components['schemas']['BotCategoryDto'][];
+    };
+    BotCategoryDto: {
+      /** Format: uuid */
+      id?: string;
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      iconKey?: string;
+      label?: string;
+      languageUsed?: string;
+      /** @enum {string} */
+      translationReviewStatus?: 'NEEDS_REVIEW' | 'REVIEWED';
+      services?: components['schemas']['BotServiceDto'][];
+    };
+    BotIssueDto: {
+      /** Format: uuid */
+      id?: string;
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      label?: string;
+      languageUsed?: string;
+      /** @enum {string} */
+      translationReviewStatus?: 'NEEDS_REVIEW' | 'REVIEWED';
+    };
+    BotServiceDto: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      categoryId?: string;
+      slug?: string;
+      /** Format: int32 */
+      displayOrder?: number;
+      label?: string;
+      languageUsed?: string;
+      /** @enum {string} */
+      translationReviewStatus?: 'NEEDS_REVIEW' | 'REVIEWED';
+      quotePolicy?: string;
+      requiredSkill?: string;
+      issues?: components['schemas']['BotIssueDto'][];
+    };
+    AdminTechnicianSummaryResponse: {
+      /** Format: uuid */
+      userId?: string;
+      phoneE164?: string;
+      displayName?: string;
+      accountStatus?: string;
+      /** @enum {string} */
+      verificationStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+      activeStatus?: boolean;
+      /** Format: int32 */
+      experienceYears?: number;
+      agreementVersion?: string;
+      termsAcceptedForCurrentVersion?: boolean;
+      /** Format: int32 */
+      skillCount?: number;
+      /** Format: int32 */
+      verifiedSkillCount?: number;
+      /** Format: int32 */
+      areaCount?: number;
+      /** Format: int32 */
+      documentCount?: number;
+      /** Format: int32 */
+      pendingDocumentCount?: number;
+      verifiedByName?: string;
+      /** Format: date-time */
+      verifiedAt?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    AdminTechnicianPresenceView: {
+      /** Format: uuid */
+      technicianId?: string;
+      online?: boolean;
+      /** @enum {string} */
+      status?:
+        | 'OFFLINE'
+        | 'LOGIN_PENDING'
+        | 'WAITING_FOR_LOCATION'
+        | 'AVAILABLE'
+        | 'BUSY'
+        | 'PAUSED'
+        | 'LOCATION_STALE'
+        | 'SUSPENDED';
+      /** @enum {string} */
+      locationState?:
+        'LIVE' | 'DEGRADED' | 'STALE' | 'PERMISSION_DENIED' | 'GPS_UNAVAILABLE' | 'STOPPED';
+      locationSharingEnabled?: boolean;
+      /** @enum {string} */
+      locationMode?: 'WAITING' | 'EN_ROUTE' | 'ARRIVED';
+      /** Format: date-time */
+      onlineSince?: string;
+      /** Format: date-time */
+      onlineUntil?: string;
+      /** Format: date-time */
+      lastSeenAt?: string;
+      /** Format: float */
+      latestAccuracyM?: number;
+      /** Format: date-time */
+      latestLocationAt?: string;
+      stale?: boolean;
+    };
+    AdminOverviewResponse: {
+      phase?: string;
+      actorRole?: string;
+      /** Format: int64 */
+      activeAdminCount?: number;
+      /** Format: int64 */
+      activeTechnicianCount?: number;
+      /** Format: int32 */
+      recentAuditEventCount?: number;
+      /** Format: date-time */
+      generatedAt?: string;
+    };
+    AdminLiveMapResponseDto: {
+      /** Format: date-time */
+      generatedAt?: string;
+      /** Format: int32 */
+      staleThresholdSeconds?: number;
+      /** Format: int32 */
+      onlineCount?: number;
+      /** Format: int32 */
+      liveCount?: number;
+      /** Format: int32 */
+      degradedCount?: number;
+      /** Format: int32 */
+      staleCount?: number;
+      /** Format: int32 */
+      openRequestsCount?: number;
+      /** Format: int32 */
+      noTechnicianAlertsCount?: number;
+      technicians?: components['schemas']['AdminMapTechnicianDto'][];
+      openRequests?: components['schemas']['AdminMapRequestDto'][];
+    };
+    AdminMapRequestDto: {
+      /** Format: uuid */
+      requestId?: string;
+      bookingCode?: string;
+      serviceName?: string;
+      status?: string;
+      /** Format: int32 */
+      currentWave?: number;
+      /** Format: int32 */
+      reassignmentCount?: number;
+      localitySummary?: string;
+      /** Format: double */
+      latitude?: number;
+      /** Format: double */
+      longitude?: number;
+      /** Format: uuid */
+      assignedTechnicianId?: string;
+      assignedTechnicianName?: string;
+      /** Format: int64 */
+      visitFeePaise?: number;
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: date-time */
+      noTechnicianAt?: string;
+    };
+    AdminMapTechnicianDto: {
+      /** Format: uuid */
+      technicianId?: string;
+      displayName?: string;
+      online?: boolean;
+      presenceStatus?: string;
+      locationState?: string;
+      locationMode?: string;
+      stale?: boolean;
+      /** Format: double */
+      latitude?: number;
+      /** Format: double */
+      longitude?: number;
+      /** Format: float */
+      accuracyMeters?: number;
+      /** Format: date-time */
+      lastUpdatedAt?: string;
+      /** Format: date-time */
+      onlineUntil?: string;
+    };
+    AdminOpenRequestSummaryDto: {
+      /** Format: uuid */
+      requestId?: string;
+      bookingCode?: string;
+      status?: string;
+      serviceName?: string;
+      localitySummary?: string;
+      /** Format: int32 */
+      currentWave?: number;
+      /** Format: int32 */
+      reassignmentCount?: number;
+      /** Format: uuid */
+      assignedTechnicianId?: string;
+      assignedTechnicianName?: string;
+      /** Format: int64 */
+      visitFeePaise?: number;
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: date-time */
+      noTechnicianAt?: string;
+    };
+    MaskedOutboxMessageDto: {
+      /** Format: uuid */
+      id?: string;
+      recipientMasked?: string;
+      messageKind?: string;
+      templateKey?: string;
+      languageCode?: string;
+      status?: string;
+      bodyText?: string;
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: date-time */
+      sentAt?: string;
+    };
+    ResolvedCancellationDto: {
+      /** Format: uuid */
+      policyId?: string;
+      /** Format: int32 */
+      version?: number;
+      /** @enum {string} */
+      actorType?:
+        | 'CUSTOMER_CANCELLATION'
+        | 'TECHNICIAN_CANCELLATION'
+        | 'TECHNICIAN_NO_SHOW'
+        | 'CUSTOMER_NO_SHOW';
+      /** Format: uuid */
+      serviceId?: string;
+      /** Format: uuid */
+      areaId?: string;
+      feeEnabled?: boolean;
+      /** Format: int32 */
+      freeWindowMinutes?: number;
+      /** Format: int32 */
+      noShowWaitMinutes?: number;
+      /** Format: int64 */
+      lateFeePaise?: number;
+      /** Format: int32 */
+      lateFeeBpsOfVisitFee?: number;
+      collectionMode?: string;
+      /** Format: int32 */
+      techCancelReviewThreshold?: number;
+      /** Format: int32 */
+      techCancelReviewWindowDays?: number;
+      notificationText?: string;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+    };
+    ResolvedCommercialSnapshot: {
+      /** Format: uuid */
+      serviceId?: string;
+      /** Format: uuid */
+      categoryId?: string;
+      /** Format: uuid */
+      areaId?: string;
+      /** Format: uuid */
+      technicianId?: string;
+      repeatBooking?: boolean;
+      /** Format: date-time */
+      resolvedAt?: string;
+      commission?: components['schemas']['ResolvedCommissionDto'];
+      visitFee?: components['schemas']['ResolvedVisitFeeDto'];
+      cancellationPolicies?: {
+        [key: string]: components['schemas']['ResolvedCancellationDto'];
+      };
+    };
+    ResolvedCommissionDto: {
+      /** Format: uuid */
+      ruleId?: string;
+      /** Format: int32 */
+      version?: number;
+      /** @enum {string} */
+      scopeType?: 'GLOBAL' | 'CATEGORY' | 'SERVICE' | 'TECHNICIAN' | 'TECHNICIAN_SERVICE';
+      /** Format: int32 */
+      effectiveRateBps?: number;
+      /** Format: int32 */
+      standardRateBps?: number;
+      /** Format: int32 */
+      repeatRateBps?: number;
+      repeatRateApplied?: boolean;
+      includeVisitFeeInBase?: boolean;
+      includeMaterialsInBase?: boolean;
+      /** Format: int32 */
+      minAllowedBps?: number;
+      /** Format: int32 */
+      maxAllowedBps?: number;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+    };
+    ResolvedVisitFeeDto: {
+      /** Format: uuid */
+      configId?: string;
+      /** Format: int32 */
+      version?: number;
+      /** Format: uuid */
+      serviceId?: string;
+      /** Format: uuid */
+      areaId?: string;
+      /** Format: int64 */
+      visitingFeePaise?: number;
+      enabled?: boolean;
+      commissionable?: boolean;
+      visitFeeAdjustableInQuote?: boolean;
+      placeholderFee?: boolean;
+      displayNote?: string;
+      /** Format: date-time */
+      effectiveFrom?: string;
+      /** Format: date-time */
+      effectiveTo?: string;
+    };
+    AuditLogView: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      actorUserId?: string;
+      actorRole?: string;
+      action?: string;
+      objectType?: string;
+      objectId?: string;
+      beforeStateJson?: string;
+      afterStateJson?: string;
+      reason?: string;
+      correlationId?: string;
+      sourceIp?: string;
+      /** Format: uuid */
+      sessionId?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    CatalogueActionResponse: {
+      /** Format: uuid */
+      id?: string;
+      outcome?: string;
+      active?: boolean;
+      /** Format: int32 */
+      version?: number;
+      message?: string;
+    };
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    upsertVisitFee: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpsertVisitFeeRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["VisitFeeConfigResponse"];
-                };
-            };
-        };
-    };
-    verifyWebhook: {
-        parameters: {
-            query?: {
-                "hub.mode"?: string;
-                "hub.verify_token"?: string;
-                "hub.challenge"?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/plain": string;
-                };
-            };
-        };
-    };
-    receiveWebhook: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Hub-Signature-256"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": string;
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WebhookAckResponse"];
-                };
-            };
-        };
-    };
-    acceptTerms: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AcceptTermsRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TermsAcceptanceResponse"];
-                };
-            };
-        };
-    };
-    listSupportTickets: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SupportTicketResponse"][];
-                };
-            };
-        };
-    };
-    submitSupportTicket: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateSupportTicketRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SupportTicketResponse"];
-                };
-            };
-        };
-    };
-    resume: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PresenceSessionView"];
-                };
-            };
-        };
-    };
-    pause: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PresenceSessionView"];
-                };
-            };
-        };
-    };
-    goOnline: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GoOnlineRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PresenceSessionView"];
-                };
-            };
-        };
-    };
-    renewSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PresenceSessionView"];
-                };
-            };
-        };
-    };
-    goOffline: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PresenceSessionView"];
-                };
-            };
-        };
-    };
-    reportLocation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LocationUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["LocationIngestionResultDto"];
-                };
-            };
-        };
-    };
-    reportLocationIssue: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LocationIssueRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PresenceSessionView"];
-                };
-            };
-        };
-    };
-    listOwnDocuments: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianDocumentResponse"][];
-                };
-            };
-        };
-    };
-    uploadDocument: {
-        parameters: {
-            query: {
-                documentType: "GOVERNMENT_ID" | "ADDRESS_PROOF" | "SKILL_CERTIFICATE" | "PROFILE_PHOTO" | "OTHER";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianDocumentResponse"];
-                };
-            };
-        };
-    };
-    refresh: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: {
-                QF_TECH_REFRESH?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianPrincipalResponse"];
-                };
-            };
-        };
-    };
-    logout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: {
-                QF_TECH_REFRESH?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    login: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TechnicianLoginRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianPrincipalResponse"];
-                };
-            };
-        };
-    };
-    declineOffer: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["OfferDeclineRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    acceptOffer: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianJobDto"];
-                };
-            };
-        };
-    };
-    updateJobStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["JobStatusUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianJobDto"];
-                };
-            };
-        };
-    };
-    cancelAssignedJob: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TechnicianJobCancelRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianCancellationResultDto"];
-                };
-            };
-        };
-    };
-    listTechnicians: {
-        parameters: {
-            query?: {
-                status?: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AdminTechnicianSummaryResponse"][];
-                };
-            };
-        };
-    };
-    createTechnician: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateTechnicianAccountRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianProfileResponse"];
-                };
-            };
-        };
-    };
-    retryNoTechnician: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AdminRequestDetailDto"];
-                };
-            };
-        };
-    };
-    manualAssign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ManualAssignRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AdminRequestDetailDto"];
-                };
-            };
-        };
-    };
-    seedPilotTechnicians: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SeededPilotTechnicianDto"][];
-                };
-            };
-        };
-    };
-    listWarrantyPolicies: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WarrantyPolicyView"][];
-                };
-            };
-        };
-    };
-    createWarrantyPolicy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateWarrantyPolicyRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WarrantyPolicyView"];
-                };
-            };
-        };
-    };
-    approveWarrantyPolicy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ApproveOperationalPolicyRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WarrantyPolicyView"];
-                };
-            };
-        };
-    };
-    approveVisitFee: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ApprovePolicyRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["VisitFeeConfigResponse"];
-                };
-            };
-        };
-    };
-    listTrackingPolicies: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TrackingPresencePolicyView"][];
-                };
-            };
-        };
-    };
-    createTrackingPolicy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateTrackingPresencePolicyRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TrackingPresencePolicyView"];
-                };
-            };
-        };
-    };
-    approveTrackingPolicy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ApproveOperationalPolicyRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TrackingPresencePolicyView"];
-                };
-            };
-        };
-    };
-    listRemittancePolicies: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WeeklyRemittancePolicyView"][];
-                };
-            };
-        };
-    };
-    createRemittancePolicy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateWeeklyRemittancePolicyRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WeeklyRemittancePolicyView"];
-                };
-            };
-        };
-    };
-    approveRemittancePolicy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ApproveOperationalPolicyRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WeeklyRemittancePolicyView"];
-                };
-            };
-        };
-    };
-    listDispatchPolicies: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DispatchPolicyView"][];
-                };
-            };
-        };
-    };
-    createDispatchPolicy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateDispatchPolicyRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DispatchPolicyView"];
-                };
-            };
-        };
-    };
-    approveDispatchPolicy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ApproveOperationalPolicyRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DispatchPolicyView"];
-                };
-            };
-        };
-    };
-    listCommissionRules: {
-        parameters: {
-            query?: {
-                scopeType?: "GLOBAL" | "CATEGORY" | "SERVICE" | "TECHNICIAN" | "TECHNICIAN_SERVICE";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CommissionRuleResponse"][];
-                };
-            };
-        };
-    };
-    createCommissionRule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCommissionRuleRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CommissionRuleResponse"];
-                };
-            };
-        };
-    };
-    approveCommissionRule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ApprovePolicyRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CommissionRuleResponse"];
-                };
-            };
-        };
-    };
-    listCancellationPolicies: {
-        parameters: {
-            query?: {
-                actorType?: "CUSTOMER_CANCELLATION" | "TECHNICIAN_CANCELLATION" | "TECHNICIAN_NO_SHOW" | "CUSTOMER_NO_SHOW";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CancellationPolicyResponse"][];
-                };
-            };
-        };
-    };
-    createCancellationPolicy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCancellationPolicyRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CancellationPolicyResponse"];
-                };
-            };
-        };
-    };
-    approveCancellationPolicy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ApprovePolicyRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CancellationPolicyResponse"];
-                };
-            };
-        };
-    };
-    listServices: {
-        parameters: {
-            query?: {
-                categoryId?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ServiceResponse"][];
-                };
-            };
-        };
-    };
-    createService: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateServiceRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ServiceResponse"];
-                };
-            };
-        };
-    };
-    createIssueType: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                serviceId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateIssueTypeRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["IssueTypeResponse"];
-                };
-            };
-        };
-    };
-    listCategories: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CategoryResponse"][];
-                };
-            };
-        };
-    };
-    createCategory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCategoryRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CategoryResponse"];
-                };
-            };
-        };
-    };
-    listAreas: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ServiceAreaResponse"][];
-                };
-            };
-        };
-    };
-    createArea: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateServiceAreaRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ServiceAreaResponse"];
-                };
-            };
-        };
-    };
-    refresh_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: {
-                QF_ADMIN_REFRESH?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AdminPrincipalResponse"];
-                };
-            };
-        };
-    };
-    setupMfa: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MfaSetupResponse"];
-                };
-            };
-        };
-    };
-    confirmMfa: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MfaConfirmRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AdminPrincipalResponse"];
-                };
-            };
-        };
-    };
-    logout_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: {
-                QF_ADMIN_REFRESH?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    login_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminLoginRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AdminPrincipalResponse"];
-                };
-            };
-        };
-    };
-    getOwnProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianProfileResponse"];
-                };
-            };
-        };
-    };
-    updateOwnProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateTechnicianProfileRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianProfileResponse"];
-                };
-            };
-        };
-    };
-    updateLocationMode: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateLocationModeRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PresenceSessionView"];
-                };
-            };
-        };
-    };
-    updateVerification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateTechnicianVerificationRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianProfileResponse"];
-                };
-            };
-        };
-    };
-    verifySkill: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                skillId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VerifySkillRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianSkillResponse"];
-                };
-            };
-        };
-    };
-    reviewDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                docId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReviewDocumentRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianDocumentResponse"];
-                };
-            };
-        };
-    };
-    updateTranslationReview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                labelId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateTranslationReviewRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["LocalisedLabelResponse"];
-                };
-            };
-        };
-    };
-    deactivateService: {
-        parameters: {
-            query?: {
-                reason?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CatalogueActionResponse"];
-                };
-            };
-        };
-    };
-    updateService: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateServiceRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ServiceResponse"];
-                };
-            };
-        };
-    };
-    updateIssueType: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateIssueTypeRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["IssueTypeResponse"];
-                };
-            };
-        };
-    };
-    deactivateCategory: {
-        parameters: {
-            query?: {
-                reason?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CatalogueActionResponse"];
-                };
-            };
-        };
-    };
-    updateCategory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateCategoryRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CategoryResponse"];
-                };
-            };
-        };
-    };
-    updateArea: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateServiceAreaRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ServiceAreaResponse"];
-                };
-            };
-        };
-    };
-    me: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianPrincipalResponse"];
-                };
-            };
-        };
-    };
-    getPresence: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PresenceSessionView"];
-                };
-            };
-        };
-    };
-    listMyOffers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianOfferDto"][];
-                };
-            };
-        };
-    };
-    listMyJobs: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianJobDto"][];
-                };
-            };
-        };
-    };
-    catalogOptions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianCatalogOptionsResponse"];
-                };
-            };
-        };
-    };
-    csrf: {
-        parameters: {
-            query: {
-                csrfToken: components["schemas"]["CsrfToken"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CsrfTokenResponse"];
-                };
-            };
-        };
-    };
-    getTrackingByToken: {
-        parameters: {
-            query?: {
-                lang?: string;
-            };
-            header?: never;
-            path: {
-                signedToken: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CustomerTrackingViewDto"];
-                };
-            };
-        };
-    };
-    getTrackingByToken_1: {
-        parameters: {
-            query?: {
-                lang?: string;
-            };
-            header?: never;
-            path: {
-                signedToken: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CustomerTrackingViewDto"];
-                };
-            };
-        };
-    };
-    getRuntimeStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RuntimeStatusDto"];
-                };
-            };
-        };
-    };
-    getActiveCatalogue: {
-        parameters: {
-            query?: {
-                lang?: string;
-                categoryId?: string;
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["BotCataloguePageDto"];
-                };
-            };
-        };
-    };
-    getTechnician: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TechnicianProfileResponse"];
-                };
-            };
-        };
-    };
-    downloadDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                docId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": string;
-                };
-            };
-        };
-    };
-    listPresence: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AdminTechnicianPresenceView"][];
-                };
-            };
-        };
-    };
-    supportStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: string;
-                    };
-                };
-            };
-        };
-    };
-    overview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AdminOverviewResponse"];
-                };
-            };
-        };
-    };
-    operationsStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: string;
-                    };
-                };
-            };
-        };
-    };
-    getLiveMap: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AdminLiveMapResponseDto"];
-                };
-            };
-        };
-    };
-    financeStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: string;
-                    };
-                };
-            };
-        };
-    };
-    listOpenRequests: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AdminOpenRequestSummaryDto"][];
-                };
-            };
-        };
-    };
-    getRequestDetail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AdminRequestDetailDto"];
-                };
-            };
-        };
-    };
-    listNoTechnicianAlerts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AdminOpenRequestSummaryDto"][];
-                };
-            };
-        };
-    };
-    listLatestOutbox: {
-        parameters: {
-            query?: {
-                phoneLast2?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MaskedOutboxMessageDto"][];
-                };
-            };
-        };
-    };
-    listVisitFees: {
-        parameters: {
-            query?: {
-                serviceId?: string;
-                areaId?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["VisitFeeConfigResponse"][];
-                };
-            };
-        };
-    };
-    configStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: string;
-                    };
-                };
-            };
-        };
-    };
-    resolvePreview: {
-        parameters: {
-            query: {
-                serviceId: string;
-                areaId?: string;
-                technicianId?: string;
-                repeatBooking?: boolean;
-                atTime?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ResolvedCommercialSnapshot"];
-                };
-            };
-        };
-    };
-    me_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AdminPrincipalResponse"];
-                };
-            };
-        };
-    };
-    csrf_1: {
-        parameters: {
-            query: {
-                csrfToken: components["schemas"]["CsrfToken"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CsrfTokenResponse"];
-                };
-            };
-        };
-    };
-    listRecentLogs: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AuditLogView"][];
-                };
-            };
-        };
-    };
+  upsertVisitFee: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpsertVisitFeeRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['VisitFeeConfigResponse'];
+        };
+      };
+    };
+  };
+  verifyWebhook: {
+    parameters: {
+      query?: {
+        'hub.mode'?: string;
+        'hub.verify_token'?: string;
+        'hub.challenge'?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'text/plain': string;
+        };
+      };
+    };
+  };
+  receiveWebhook: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Hub-Signature-256'?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': string;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['WebhookAckResponse'];
+        };
+      };
+    };
+  };
+  acceptTerms: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AcceptTermsRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TermsAcceptanceResponse'];
+        };
+      };
+    };
+  };
+  listSupportTickets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['SupportTicketResponse'][];
+        };
+      };
+    };
+  };
+  submitSupportTicket: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateSupportTicketRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['SupportTicketResponse'];
+        };
+      };
+    };
+  };
+  resume: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  pause: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  goOnline: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GoOnlineRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  renewSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  goOffline: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  reportLocation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LocationUpdateRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['LocationIngestionResultDto'];
+        };
+      };
+    };
+  };
+  reportLocationIssue: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LocationIssueRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  listOwnDocuments: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianDocumentResponse'][];
+        };
+      };
+    };
+  };
+  uploadDocument: {
+    parameters: {
+      query: {
+        documentType:
+          'GOVERNMENT_ID' | 'ADDRESS_PROOF' | 'SKILL_CERTIFICATE' | 'PROFILE_PHOTO' | 'OTHER';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'multipart/form-data': {
+          /** Format: binary */
+          file: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianDocumentResponse'];
+        };
+      };
+    };
+  };
+  refresh: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        QF_TECH_REFRESH?: string;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianPrincipalResponse'];
+        };
+      };
+    };
+  };
+  logout: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        QF_TECH_REFRESH?: string;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  login: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TechnicianLoginRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianPrincipalResponse'];
+        };
+      };
+    };
+  };
+  declineOffer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['OfferDeclineRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  acceptOffer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianJobDto'];
+        };
+      };
+    };
+  };
+  updateJobStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['JobStatusUpdateRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianJobDto'];
+        };
+      };
+    };
+  };
+  cancelAssignedJob: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TechnicianJobCancelRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianCancellationResultDto'];
+        };
+      };
+    };
+  };
+  listTechnicians: {
+    parameters: {
+      query?: {
+        status?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminTechnicianSummaryResponse'][];
+        };
+      };
+    };
+  };
+  createTechnician: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateTechnicianAccountRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianProfileResponse'];
+        };
+      };
+    };
+  };
+  retryNoTechnician: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminRequestDetailDto'];
+        };
+      };
+    };
+  };
+  manualAssign: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ManualAssignRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminRequestDetailDto'];
+        };
+      };
+    };
+  };
+  seedPilotTechnicians: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['SeededPilotTechnicianDto'][];
+        };
+      };
+    };
+  };
+  listWarrantyPolicies: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['WarrantyPolicyView'][];
+        };
+      };
+    };
+  };
+  createWarrantyPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateWarrantyPolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['WarrantyPolicyView'];
+        };
+      };
+    };
+  };
+  approveWarrantyPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApproveOperationalPolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['WarrantyPolicyView'];
+        };
+      };
+    };
+  };
+  approveVisitFee: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApprovePolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['VisitFeeConfigResponse'];
+        };
+      };
+    };
+  };
+  listTrackingPolicies: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TrackingPresencePolicyView'][];
+        };
+      };
+    };
+  };
+  createTrackingPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateTrackingPresencePolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TrackingPresencePolicyView'];
+        };
+      };
+    };
+  };
+  approveTrackingPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApproveOperationalPolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TrackingPresencePolicyView'];
+        };
+      };
+    };
+  };
+  listRemittancePolicies: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['WeeklyRemittancePolicyView'][];
+        };
+      };
+    };
+  };
+  createRemittancePolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateWeeklyRemittancePolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['WeeklyRemittancePolicyView'];
+        };
+      };
+    };
+  };
+  approveRemittancePolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApproveOperationalPolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['WeeklyRemittancePolicyView'];
+        };
+      };
+    };
+  };
+  listDispatchPolicies: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['DispatchPolicyView'][];
+        };
+      };
+    };
+  };
+  createDispatchPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateDispatchPolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['DispatchPolicyView'];
+        };
+      };
+    };
+  };
+  approveDispatchPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApproveOperationalPolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['DispatchPolicyView'];
+        };
+      };
+    };
+  };
+  listCommissionRules: {
+    parameters: {
+      query?: {
+        scopeType?: 'GLOBAL' | 'CATEGORY' | 'SERVICE' | 'TECHNICIAN' | 'TECHNICIAN_SERVICE';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CommissionRuleResponse'][];
+        };
+      };
+    };
+  };
+  createCommissionRule: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateCommissionRuleRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CommissionRuleResponse'];
+        };
+      };
+    };
+  };
+  approveCommissionRule: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApprovePolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CommissionRuleResponse'];
+        };
+      };
+    };
+  };
+  listCancellationPolicies: {
+    parameters: {
+      query?: {
+        actorType?:
+          | 'CUSTOMER_CANCELLATION'
+          | 'TECHNICIAN_CANCELLATION'
+          | 'TECHNICIAN_NO_SHOW'
+          | 'CUSTOMER_NO_SHOW';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CancellationPolicyResponse'][];
+        };
+      };
+    };
+  };
+  createCancellationPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateCancellationPolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CancellationPolicyResponse'];
+        };
+      };
+    };
+  };
+  approveCancellationPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApprovePolicyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CancellationPolicyResponse'];
+        };
+      };
+    };
+  };
+  listServices: {
+    parameters: {
+      query?: {
+        categoryId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ServiceResponse'][];
+        };
+      };
+    };
+  };
+  createService: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateServiceRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ServiceResponse'];
+        };
+      };
+    };
+  };
+  createIssueType: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        serviceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateIssueTypeRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['IssueTypeResponse'];
+        };
+      };
+    };
+  };
+  listCategories: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CategoryResponse'][];
+        };
+      };
+    };
+  };
+  createCategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateCategoryRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CategoryResponse'];
+        };
+      };
+    };
+  };
+  listAreas: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ServiceAreaResponse'][];
+        };
+      };
+    };
+  };
+  createArea: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateServiceAreaRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ServiceAreaResponse'];
+        };
+      };
+    };
+  };
+  refresh_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        QF_ADMIN_REFRESH?: string;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminPrincipalResponse'];
+        };
+      };
+    };
+  };
+  setupMfa: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['MfaSetupResponse'];
+        };
+      };
+    };
+  };
+  confirmMfa: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MfaConfirmRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminPrincipalResponse'];
+        };
+      };
+    };
+  };
+  logout_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        QF_ADMIN_REFRESH?: string;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  login_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminLoginRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminPrincipalResponse'];
+        };
+      };
+    };
+  };
+  getOwnProfile: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianProfileResponse'];
+        };
+      };
+    };
+  };
+  updateOwnProfile: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateTechnicianProfileRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianProfileResponse'];
+        };
+      };
+    };
+  };
+  updateLocationMode: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateLocationModeRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  updateVerification: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateTechnicianVerificationRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianProfileResponse'];
+        };
+      };
+    };
+  };
+  verifySkill: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        skillId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VerifySkillRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianSkillResponse'];
+        };
+      };
+    };
+  };
+  reviewDocument: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        docId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewDocumentRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianDocumentResponse'];
+        };
+      };
+    };
+  };
+  updateTranslationReview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        labelId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateTranslationReviewRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['LocalisedLabelResponse'];
+        };
+      };
+    };
+  };
+  deactivateService: {
+    parameters: {
+      query?: {
+        reason?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CatalogueActionResponse'];
+        };
+      };
+    };
+  };
+  updateService: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateServiceRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ServiceResponse'];
+        };
+      };
+    };
+  };
+  updateIssueType: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateIssueTypeRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['IssueTypeResponse'];
+        };
+      };
+    };
+  };
+  deactivateCategory: {
+    parameters: {
+      query?: {
+        reason?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CatalogueActionResponse'];
+        };
+      };
+    };
+  };
+  updateCategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateCategoryRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CategoryResponse'];
+        };
+      };
+    };
+  };
+  updateArea: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateServiceAreaRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ServiceAreaResponse'];
+        };
+      };
+    };
+  };
+  me: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianPrincipalResponse'];
+        };
+      };
+    };
+  };
+  getPresence: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PresenceSessionView'];
+        };
+      };
+    };
+  };
+  listMyOffers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianOfferDto'][];
+        };
+      };
+    };
+  };
+  listMyJobs: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianJobDto'][];
+        };
+      };
+    };
+  };
+  catalogOptions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianCatalogOptionsResponse'];
+        };
+      };
+    };
+  };
+  csrf: {
+    parameters: {
+      query: {
+        csrfToken: components['schemas']['CsrfToken'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CsrfTokenResponse'];
+        };
+      };
+    };
+  };
+  getTrackingByToken: {
+    parameters: {
+      query?: {
+        lang?: string;
+      };
+      header?: never;
+      path: {
+        signedToken: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CustomerTrackingViewDto'];
+        };
+      };
+    };
+  };
+  getTrackingByToken_1: {
+    parameters: {
+      query?: {
+        lang?: string;
+      };
+      header?: never;
+      path: {
+        signedToken: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CustomerTrackingViewDto'];
+        };
+      };
+    };
+  };
+  getRuntimeStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['RuntimeStatusDto'];
+        };
+      };
+    };
+  };
+  getActiveCatalogue: {
+    parameters: {
+      query?: {
+        lang?: string;
+        categoryId?: string;
+        page?: number;
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['BotCataloguePageDto'];
+        };
+      };
+    };
+  };
+  getTechnician: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TechnicianProfileResponse'];
+        };
+      };
+    };
+  };
+  downloadDocument: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        docId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': string;
+        };
+      };
+    };
+  };
+  listPresence: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminTechnicianPresenceView'][];
+        };
+      };
+    };
+  };
+  supportStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': {
+            [key: string]: string;
+          };
+        };
+      };
+    };
+  };
+  overview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminOverviewResponse'];
+        };
+      };
+    };
+  };
+  operationsStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': {
+            [key: string]: string;
+          };
+        };
+      };
+    };
+  };
+  getLiveMap: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminLiveMapResponseDto'];
+        };
+      };
+    };
+  };
+  financeStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': {
+            [key: string]: string;
+          };
+        };
+      };
+    };
+  };
+  listOpenRequests: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminOpenRequestSummaryDto'][];
+        };
+      };
+    };
+  };
+  getRequestDetail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminRequestDetailDto'];
+        };
+      };
+    };
+  };
+  listNoTechnicianAlerts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminOpenRequestSummaryDto'][];
+        };
+      };
+    };
+  };
+  listLatestOutbox: {
+    parameters: {
+      query?: {
+        phoneLast2?: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['MaskedOutboxMessageDto'][];
+        };
+      };
+    };
+  };
+  listVisitFees: {
+    parameters: {
+      query?: {
+        serviceId?: string;
+        areaId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['VisitFeeConfigResponse'][];
+        };
+      };
+    };
+  };
+  configStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': {
+            [key: string]: string;
+          };
+        };
+      };
+    };
+  };
+  resolvePreview: {
+    parameters: {
+      query: {
+        serviceId: string;
+        areaId?: string;
+        technicianId?: string;
+        repeatBooking?: boolean;
+        atTime?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ResolvedCommercialSnapshot'];
+        };
+      };
+    };
+  };
+  me_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminPrincipalResponse'];
+        };
+      };
+    };
+  };
+  csrf_1: {
+    parameters: {
+      query: {
+        csrfToken: components['schemas']['CsrfToken'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CsrfTokenResponse'];
+        };
+      };
+    };
+  };
+  listRecentLogs: {
+    parameters: {
+      query?: {
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AuditLogView'][];
+        };
+      };
+    };
+  };
 }
