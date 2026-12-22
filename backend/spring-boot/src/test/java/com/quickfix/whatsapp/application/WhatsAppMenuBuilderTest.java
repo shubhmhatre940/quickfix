@@ -183,4 +183,206 @@ class WhatsAppMenuBuilderTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("list button text");
     }
+
+    @Test
+    void validatesEveryLocalizedBotInteractiveMenuAndPreservesMultilineBodyAcrossAllLanguages() {
+        WhatsAppTemplateProperties tplProps = new WhatsAppTemplateProperties(
+                "en",
+                "booking_confirmed",
+                "booking_scheduled_reminder",
+                "technician_offer_alert",
+                "technician_assigned_tracking",
+                "arrival_otp_verification",
+                "quote_approval_request",
+                "job_completion_confirmation",
+                "payment_confirmation_request",
+                "booking_followup_reminder",
+                "weekly_commission_statement",
+                "weekly_commission_reminder");
+        WhatsAppMessageLocalizer localizer =
+                new WhatsAppMessageLocalizer(new ConfigurableWhatsAppTemplateResolver(tplProps));
+
+        for (String lang : List.of("en", "hi", "mr")) {
+            String selectBtn = localizer.get(lang, "list.select.button");
+            assertThat(selectBtn.length()).isLessThanOrEqualTo(20);
+            for (String sectionKey : List.of("list.categories.title", "list.services.title", "list.issues.title")) {
+                assertThat(localizer.get(lang, sectionKey).length()).isLessThanOrEqualTo(24);
+            }
+            for (String btnKey : List.of(
+                    "btn.lang.en",
+                    "btn.lang.hi",
+                    "btn.lang.mr",
+                    "btn.cancel",
+                    "btn.cancel.booking",
+                    "btn.confirm.booking",
+                    "btn.skip.continue",
+                    "btn.continue",
+                    "btn.use.selected",
+                    "btn.other.issue",
+                    "btn.schedule.opening",
+                    "btn.new.booking",
+                    "btn.prev.page",
+                    "btn.next.page")) {
+                assertThat(localizer.get(lang, btnKey).length()).isLessThanOrEqualTo(20);
+            }
+
+            // 1. Language prompt
+            builder.validateMetaCompliance(builder.buildMenu(
+                    "[TEST MODE] " + localizer.get(lang, "welcome.language"),
+                    selectBtn,
+                    localizer.get(lang, "list.categories.title"),
+                    List.of(
+                            new WhatsAppMenuBuilder.MenuChoice("lang_en", localizer.get(lang, "btn.lang.en"), null),
+                            new WhatsAppMenuBuilder.MenuChoice("lang_hi", localizer.get(lang, "btn.lang.hi"), null),
+                            new WhatsAppMenuBuilder.MenuChoice("lang_mr", localizer.get(lang, "btn.lang.mr"), null)),
+                    0,
+                    localizer.get(lang, "btn.prev.page"),
+                    localizer.get(lang, "btn.next.page"),
+                    lang));
+
+            // 2. Description optional prompt
+            builder.validateMetaCompliance(builder.buildMenu(
+                    "[TEST MODE] " + localizer.get(lang, "prompt.description.optional", "Switch broken or sparking"),
+                    selectBtn,
+                    localizer.get(lang, "list.issues.title"),
+                    List.of(
+                            new WhatsAppMenuBuilder.MenuChoice("btn_use", localizer.get(lang, "btn.continue"), null),
+                            new WhatsAppMenuBuilder.MenuChoice("btn_cancel", localizer.get(lang, "btn.cancel"), null)),
+                    0,
+                    localizer.get(lang, "btn.prev.page"),
+                    localizer.get(lang, "btn.next.page"),
+                    lang));
+
+            // 3. Media prompt
+            builder.validateMetaCompliance(builder.buildMenu(
+                    "[TEST MODE] " + localizer.get(lang, "prompt.media", 4),
+                    selectBtn,
+                    localizer.get(lang, "list.categories.title"),
+                    List.of(
+                            new WhatsAppMenuBuilder.MenuChoice(
+                                    "btn_continue", localizer.get(lang, "btn.skip.continue"), null),
+                            new WhatsAppMenuBuilder.MenuChoice("btn_cancel", localizer.get(lang, "btn.cancel"), null)),
+                    0,
+                    localizer.get(lang, "btn.prev.page"),
+                    localizer.get(lang, "btn.next.page"),
+                    lang));
+
+            // 4. Off-hours scheduling prompt
+            builder.validateMetaCompliance(builder.buildMenu(
+                    "[TEST MODE] "
+                            + localizer.get(
+                                    lang, "prompt.offhours", "09:00-21:00 Asia/Kolkata", "23 Dec 2026, 09:00 AM"),
+                    selectBtn,
+                    localizer.get(lang, "list.categories.title"),
+                    List.of(
+                            new WhatsAppMenuBuilder.MenuChoice(
+                                    "btn_schedule", localizer.get(lang, "btn.schedule.opening"), null),
+                            new WhatsAppMenuBuilder.MenuChoice("btn_cancel", localizer.get(lang, "btn.cancel"), null)),
+                    0,
+                    localizer.get(lang, "btn.prev.page"),
+                    localizer.get(lang, "btn.next.page"),
+                    lang));
+
+            // 5. Confirmation prompt (normal + extreme 1000-char description to verify 1024-char cap & \n preservation)
+            String normalConfirm = "[TEST MODE] "
+                    + localizer.get(
+                            lang,
+                            "prompt.confirmation",
+                            "Geyser and appliance electrical work",
+                            "Ceiling fan making loud noise",
+                            "Azad Nagar (400053)",
+                            "249",
+                            localizer.get(lang, "visitfee.placeholder.tag"),
+                            "Free cancellation before technician assignment.",
+                            "");
+            OutboundWhatsAppPayload confirmPayload = builder.buildMenu(
+                    normalConfirm,
+                    selectBtn,
+                    localizer.get(lang, "list.categories.title"),
+                    List.of(
+                            new WhatsAppMenuBuilder.MenuChoice(
+                                    "btn_confirm", localizer.get(lang, "btn.confirm.booking"), null),
+                            new WhatsAppMenuBuilder.MenuChoice("btn_cancel", localizer.get(lang, "btn.cancel"), null)),
+                    0,
+                    localizer.get(lang, "btn.prev.page"),
+                    localizer.get(lang, "btn.next.page"),
+                    lang);
+            builder.validateMetaCompliance(confirmPayload);
+            assertThat(confirmPayload.bodyText()).contains("\n");
+
+            String longConfirm = normalConfirm + "\n" + "Detailed description text ".repeat(50);
+            OutboundWhatsAppPayload cappedConfirm = builder.buildMenu(
+                    longConfirm,
+                    selectBtn,
+                    localizer.get(lang, "list.categories.title"),
+                    List.of(
+                            new WhatsAppMenuBuilder.MenuChoice(
+                                    "btn_confirm", localizer.get(lang, "btn.confirm.booking"), null),
+                            new WhatsAppMenuBuilder.MenuChoice("btn_cancel", localizer.get(lang, "btn.cancel"), null)),
+                    0,
+                    localizer.get(lang, "btn.prev.page"),
+                    localizer.get(lang, "btn.next.page"),
+                    lang);
+            builder.validateMetaCompliance(cappedConfirm);
+            assertThat(cappedConfirm.bodyText().length()).isLessThanOrEqualTo(1024);
+            assertThat(cappedConfirm.bodyText()).contains("\n");
+
+            // 6. Booking created & 7. Active booking reminder
+            OutboundWhatsAppPayload createdPayload = builder.buildMenu(
+                    "[TEST MODE] "
+                            + localizer.get(
+                                    lang,
+                                    "booking.created",
+                                    "QF-2026-1001",
+                                    "Fan repair",
+                                    "Azad Nagar",
+                                    "199",
+                                    localizer.get(lang, "visitfee.placeholder.tag")),
+                    selectBtn,
+                    localizer.get(lang, "list.categories.title"),
+                    List.of(new WhatsAppMenuBuilder.MenuChoice(
+                            "btn_cancel", localizer.get(lang, "btn.cancel.booking"), null)),
+                    0,
+                    localizer.get(lang, "btn.prev.page"),
+                    localizer.get(lang, "btn.next.page"),
+                    lang);
+            builder.validateMetaCompliance(createdPayload);
+            assertThat(createdPayload.bodyText()).contains("\n");
+
+            builder.validateMetaCompliance(builder.buildMenu(
+                    "[TEST MODE] " + localizer.get(lang, "booking.active.reminder", "QF-2026-1001"),
+                    selectBtn,
+                    localizer.get(lang, "list.categories.title"),
+                    List.of(
+                            new WhatsAppMenuBuilder.MenuChoice(
+                                    "btn_cancel", localizer.get(lang, "btn.cancel.booking"), null),
+                            new WhatsAppMenuBuilder.MenuChoice(
+                                    "btn_restart", localizer.get(lang, "btn.new.booking"), null)),
+                    0,
+                    localizer.get(lang, "btn.prev.page"),
+                    localizer.get(lang, "btn.next.page"),
+                    lang));
+        }
+    }
+
+    @Test
+    void handlesSmallIssueMenusAsReplyButtonsWithin20CharsKeepingIdsIntact() {
+        List<WhatsAppMenuBuilder.MenuChoice> smallIssueMenu = List.of(
+                new WhatsAppMenuBuilder.MenuChoice("iss_1", "Repair or replace lock or latch", null),
+                new WhatsAppMenuBuilder.MenuChoice("iss_2", "Small custom work (quote on visit)", null),
+                new WhatsAppMenuBuilder.MenuChoice("iss_other", "Other issue", null));
+
+        OutboundWhatsAppPayload menu = builder.buildMenu(
+                "Choose issue:", "Choose option", "Common issues", smallIssueMenu, 0, "Previous", "Next", "en");
+
+        assertThat(menu.kind()).isEqualTo(OutboxMessageKind.REPLY_BUTTONS);
+        assertThat(menu.options()).hasSize(3);
+        assertThat(menu.options().stream().map(OutboundWhatsAppPayload.InteractiveOption::id))
+                .containsExactly("iss_1", "iss_2", "iss_other");
+        assertThat(menu.options()).allSatisfy(btn -> {
+            assertThat(btn.title().length()).isLessThanOrEqualTo(20);
+            assertThat(btn.title()).doesNotContain("(");
+            assertThat(btn.description()).isNull();
+        });
+    }
 }

@@ -216,9 +216,10 @@ class Phase4WhatsAppBookingIT extends PostgresPostgisTestBase {
                     "wamid.e2e.9b", CUSTOMER_DIGITS, "btn_schedule_opening", "Schedule next slot", ts++));
         }
 
-        // 8. Verify confirmation prompt displays resolved visit fee & cancellation summary
+        // 8. Verify confirmation prompt displays resolved visit fee & cancellation summary with preserved line breaks
         FakeWhatsAppProvider.CapturedOutboundMessage confirmPrompt = lastSentTo(CUSTOMER_E164);
         assertThat(confirmPrompt.payload().bodyText())
+                .contains("\n")
                 .contains("Rs 199")
                 .contains("PLACEHOLDER / TEST MODE")
                 .contains("Free cancellation");
@@ -227,7 +228,7 @@ class Phase4WhatsAppBookingIT extends PostgresPostgisTestBase {
         postSignedWebhook(
                 buildButtonWebhook("wamid.e2e.10", CUSTOMER_DIGITS, "btn_confirm_booking", "Confirm booking", ts++));
         FakeWhatsAppProvider.CapturedOutboundMessage createdMsg = lastSentTo(CUSTOMER_E164);
-        assertThat(createdMsg.payload().bodyText()).contains("CREATED");
+        assertThat(createdMsg.payload().bodyText()).contains("\n").contains("CREATED");
 
         Map<String, Object> reqRow = jdbcTemplate.queryForMap(
                 "SELECT id, booking_code, status, visit_fee_paise, commission_rate_bps FROM service_requests");
@@ -255,6 +256,11 @@ class Phase4WhatsAppBookingIT extends PostgresPostgisTestBase {
         postSignedWebhook(buildButtonWebhook("wamid.e2e.11", CUSTOMER_DIGITS, "btn_cancel", "Cancel booking", ts++));
         String finalStatus = jdbcTemplate.queryForObject("SELECT status FROM service_requests LIMIT 1", String.class);
         assertThat(finalStatus).isEqualTo("CANCELLED");
+
+        // Every single outbound message sent across the entire journey MUST satisfy Meta limits
+        assertThat(fakeProvider.getSentMessagesFor(CUSTOMER_E164))
+                .isNotEmpty()
+                .allSatisfy(msg -> menuBuilder.validateMetaCompliance(msg.payload()));
     }
 
     @Test
@@ -368,8 +374,11 @@ class Phase4WhatsAppBookingIT extends PostgresPostgisTestBase {
                     assertThat(row.id()).isEqualTo(svcChoices.get(i).id());
                     assertThat(row.title().length()).isLessThanOrEqualTo(24);
                     if (fullLabel.length() > 24) {
+                        assertThat(row.title()).endsWith("…").doesNotContain("(");
                         assertThat(row.description()).isEqualTo(fullLabel);
                         assertThat(row.description().length()).isLessThanOrEqualTo(72);
+                    } else {
+                        assertThat(row.title()).isEqualTo(fullLabel);
                     }
                 }
 
@@ -400,8 +409,11 @@ class Phase4WhatsAppBookingIT extends PostgresPostgisTestBase {
                         assertThat(row.id()).isEqualTo(issueChoices.get(i).id());
                         assertThat(row.title().length()).isLessThanOrEqualTo(24);
                         if (fullLabel.length() > 24) {
+                            assertThat(row.title()).endsWith("…").doesNotContain("(");
                             assertThat(row.description()).isEqualTo(fullLabel);
                             assertThat(row.description().length()).isLessThanOrEqualTo(72);
+                        } else {
+                            assertThat(row.title()).isEqualTo(fullLabel);
                         }
                     }
                 }

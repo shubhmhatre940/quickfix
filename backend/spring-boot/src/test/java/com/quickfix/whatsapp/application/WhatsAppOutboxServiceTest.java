@@ -1,6 +1,7 @@
 package com.quickfix.whatsapp.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -100,6 +101,7 @@ class WhatsAppOutboxServiceTest {
                 fakeProvider,
                 resolver,
                 limits,
+                new WhatsAppMenuBuilder(limits),
                 new ObjectMapper());
     }
 
@@ -229,6 +231,7 @@ class WhatsAppOutboxServiceTest {
                 timingOutProvider,
                 resolver,
                 limits,
+                new WhatsAppMenuBuilder(limits),
                 new ObjectMapper());
 
         Instant dispatchAt = first.getNextRetryAt();
@@ -240,5 +243,38 @@ class WhatsAppOutboxServiceTest {
         int secondRun = timeoutOutbox.dispatchDueMessages(dispatchAt.plusSeconds(60));
         assertThat(secondRun).isZero();
         verify(timingOutProvider, times(1)).sendMessage(any(), any());
+    }
+
+    @Test
+    void rejectsAnyInteractiveOrTextPayloadViolatingMetaLimitsBeforeEnqueueing() {
+        UUID convId = UUID.randomUUID();
+
+        OutboundWhatsAppPayload overlongRow = OutboundWhatsAppPayload.list(
+                "Pick issue",
+                "Choose option",
+                "Common issues",
+                List.of(new OutboundWhatsAppPayload.InteractiveOption(
+                        "iss_1", "Repair or replace lock or latch (too long)", null)),
+                "en");
+        assertThatThrownBy(() -> outboxService.enqueueSessionMessage(convId, "+919800004444", overlongRow))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("row title");
+
+        OutboundWhatsAppPayload overlongButton = OutboundWhatsAppPayload.replyButtons(
+                "Confirm",
+                List.of(new OutboundWhatsAppPayload.InteractiveOption(
+                        "btn_1", "Button label exceeding twenty characters", null)),
+                "en");
+        assertThatThrownBy(() -> outboxService.enqueueSessionMessage(convId, "+919800004444", overlongButton))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("button title");
+
+        OutboundWhatsAppPayload overlongBody = OutboundWhatsAppPayload.replyButtons(
+                "A".repeat(1025), List.of(new OutboundWhatsAppPayload.InteractiveOption("btn_1", "OK", null)), "en");
+        assertThatThrownBy(() -> outboxService.enqueueSessionMessage(convId, "+919800004444", overlongBody))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("body text");
+
+        assertThat(store).isEmpty();
     }
 }
