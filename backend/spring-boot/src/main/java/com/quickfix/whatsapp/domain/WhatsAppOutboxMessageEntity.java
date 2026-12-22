@@ -295,6 +295,10 @@ public class WhatsAppOutboxMessageEntity {
         return sentAt;
     }
 
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
     public Instant getDeliveredAt() {
         return deliveredAt;
     }

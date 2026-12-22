@@ -13,6 +13,7 @@ import com.quickfix.catalogue.api.BotCatalogueService;
 import com.quickfix.catalogue.api.BotCategoryDto;
 import com.quickfix.catalogue.api.BotIssueDto;
 import com.quickfix.catalogue.api.BotServiceDto;
+import com.quickfix.dispatch.api.DispatchOfferActionService;
 import com.quickfix.identity.api.ResolvedWhatsAppSenderDto;
 import com.quickfix.identity.api.WhatsAppSenderLookupService;
 import com.quickfix.identity.api.WhatsAppSenderRole;
@@ -81,11 +82,16 @@ public class WhatsAppConversationEngine {
             "बुकिंग रद्द करा");
     private static final Set<String> RESTART_KEYWORDS =
             Set.of("hi", "hello", "hey", "start", "restart", "menu", "नमस्ते", "नमस्कार", "मेनू", "शुरू", "पुन्हा");
+    private static final Set<String> RETRY_KEYWORDS = Set.of("retry", "दोबारा", "पुन्हा प्रयत्न");
+    private static final Set<String> ACCEPT_KEYWORDS = Set.of("accept", "accept offer", "स्वीकार", "स्वीकारा");
+    private static final Set<String> DECLINE_KEYWORDS =
+            Set.of("decline", "decline offer", "reject", "अस्वीकार", "नाकारा");
 
     private final ConversationRepository conversationRepository;
     private final WhatsAppSenderLookupService senderLookupService;
     private final BotCatalogueService botCatalogueService;
     private final BookingCaptureService bookingCaptureService;
+    private final DispatchOfferActionService dispatchOfferActionService;
     private final WhatsAppProvider provider;
     private final WhatsAppOutboxService outboxService;
     private final WhatsAppMenuBuilder menuBuilder;
@@ -102,6 +108,7 @@ public class WhatsAppConversationEngine {
             WhatsAppSenderLookupService senderLookupService,
             BotCatalogueService botCatalogueService,
             BookingCaptureService bookingCaptureService,
+            DispatchOfferActionService dispatchOfferActionService,
             WhatsAppProvider provider,
             WhatsAppOutboxService outboxService,
             WhatsAppMenuBuilder menuBuilder,
@@ -114,6 +121,7 @@ public class WhatsAppConversationEngine {
         this.senderLookupService = senderLookupService;
         this.botCatalogueService = botCatalogueService;
         this.bookingCaptureService = bookingCaptureService;
+        this.dispatchOfferActionService = dispatchOfferActionService;
         this.provider = provider;
         this.outboxService = outboxService;
         this.menuBuilder = menuBuilder;
@@ -179,8 +187,16 @@ public class WhatsAppConversationEngine {
                 sender.role(),
                 conversation.getState());
 
+        MetaWebhookParser.InboundMessagePayload input = event.message();
+        String interactiveId = normalizeToken(input.interactiveId());
+        String textNormalized = normalizeToken(input.text());
+
         // Enforce server-resolved role strictly; never trust chat text claims
         if (sender.role() == WhatsAppSenderRole.TECHNICIAN) {
+            if (handleTechnicianOfferAction(conversation, sender, interactiveId, textNormalized)) {
+                conversationRepository.save(conversation);
+                return HandlingOutcome.PROCESSED;
+            }
             String msg = prefixTestMode(
                     conversation.getLanguage(),
                     localizer.get(conversation.getLanguage(), "role.technician", safeName(sender.displayName())));
@@ -197,10 +213,13 @@ public class WhatsAppConversationEngine {
             return HandlingOutcome.PROCESSED;
         }
 
-        MetaWebhookParser.InboundMessagePayload input = event.message();
-        String interactiveId = normalizeToken(input.interactiveId());
-        String textNormalized = normalizeToken(input.text());
         ConversationDraftContext ctx = readContext(conversation.getContextJson());
+
+        // 0. Customer "retry" restarts a NO_TECHNICIAN booking cleanly (FD-17)
+        if (RETRY_KEYWORDS.contains(stripTrailingPunctuation(textNormalized))) {
+            handleCustomerRetry(conversation, sender);
+            return HandlingOutcome.PROCESSED;
+        }
 
         // 1. Global cancel path available at EVERY state (including expired drafts and active bookings)
         if (isCancelCommand(interactiveId, textNormalized)) {
@@ -1056,6 +1075,73 @@ public class WhatsAppConversationEngine {
 
     private boolean isCancelCommand(String interactiveId, String textNorm) {
         return BTN_CANCEL.equals(interactiveId) || CANCEL_KEYWORDS.contains(stripTrailingPunctuation(textNorm));
+    }
+
+    private void handleCustomerRetry(ConversationEntity conversation, ResolvedWhatsAppSenderDto sender) {
+        String lang = conversation.getLanguage();
+        Optional<String> retriedCode = dispatchOfferActionService.retryCustomerNoTechnicianBooking(sender.customerId());
+        if (retriedCode.isPresent()) {
+            enqueueText(conversation, localizer.get(lang, "dispatch.retry.started", retriedCode.get()));
+        } else {
+            enqueueText(conversation, localizer.get(lang, "dispatch.retry.none"));
+        }
+        conversationRepository.save(conversation);
+    }
+
+    private boolean handleTechnicianOfferAction(
+            ConversationEntity conversation,
+            ResolvedWhatsAppSenderDto sender,
+            String interactiveId,
+            String textNormalized) {
+        UUID technicianId = sender.userId();
+        if (technicianId == null) {
+            return false;
+        }
+        String lang = conversation.getLanguage();
+        boolean isAccept = interactiveId.startsWith(WhatsAppNotificationServiceImpl.OFFER_ACCEPT_PREFIX)
+                || ACCEPT_KEYWORDS.contains(stripTrailingPunctuation(textNormalized));
+        boolean isDecline = interactiveId.startsWith(WhatsAppNotificationServiceImpl.OFFER_DECLINE_PREFIX)
+                || DECLINE_KEYWORDS.contains(stripTrailingPunctuation(textNormalized));
+        if (!isAccept && !isDecline) {
+            return false;
+        }
+
+        UUID offerId = parseOfferIdFromInteractive(
+                interactiveId,
+                isAccept
+                        ? WhatsAppNotificationServiceImpl.OFFER_ACCEPT_PREFIX
+                        : WhatsAppNotificationServiceImpl.OFFER_DECLINE_PREFIX);
+        if (offerId == null) {
+            offerId = dispatchOfferActionService
+                    .findLatestPendingOfferIdForTechnician(technicianId)
+                    .orElse(null);
+        }
+        if (offerId == null) {
+            enqueueText(conversation, localizer.get(lang, "offer.unavailable.reply"));
+            return true;
+        }
+
+        DispatchOfferActionService.OfferActionOutcomeDto outcome = isAccept
+                ? dispatchOfferActionService.acceptOfferFromWhatsApp(offerId, technicianId)
+                : dispatchOfferActionService.declineOfferFromWhatsApp(offerId, technicianId, "Declined via WhatsApp");
+        if (outcome.succeeded()) {
+            String key = isAccept ? "offer.accepted.reply" : "offer.declined.reply";
+            enqueueText(conversation, localizer.get(lang, key, outcome.bookingCode()));
+        } else {
+            enqueueText(conversation, localizer.get(lang, "offer.unavailable.reply"));
+        }
+        return true;
+    }
+
+    private UUID parseOfferIdFromInteractive(String interactiveId, String prefix) {
+        if (interactiveId == null || !interactiveId.startsWith(prefix)) {
+            return null;
+        }
+        try {
+            return UUID.fromString(interactiveId.substring(prefix.length()));
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
     }
 
     private boolean isRestartCommand(String interactiveId, String textNorm) {
