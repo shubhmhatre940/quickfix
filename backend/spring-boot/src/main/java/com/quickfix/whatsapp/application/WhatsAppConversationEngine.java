@@ -20,7 +20,6 @@ import com.quickfix.shared.application.RuntimeStatusService;
 import com.quickfix.whatsapp.domain.ConversationDraftContext;
 import com.quickfix.whatsapp.domain.ConversationEntity;
 import com.quickfix.whatsapp.domain.ConversationState;
-import com.quickfix.whatsapp.domain.MetaSignatureVerifier;
 import com.quickfix.whatsapp.domain.WhatsAppLogMasker;
 import com.quickfix.whatsapp.repository.ConversationRepository;
 import java.time.Clock;
@@ -49,7 +48,9 @@ public class WhatsAppConversationEngine {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(WhatsAppConversationEngine.class);
     private static final int CATALOGUE_FETCH_PAGE_SIZE = 50;
+    private static final long OUT_OF_ORDER_TOLERANCE_SECONDS = 15L;
     private static final Pattern PINCODE_PATTERN = Pattern.compile("\\b([1-9][0-9]{5})\\b");
+    private static final Pattern TRAILING_PUNCTUATION = Pattern.compile("[!?.]+$");
     private static final DateTimeFormatter SLOT_FORMATTER = DateTimeFormatter.ofPattern(
                     "dd MMM yyyy, hh:mm a z", Locale.ENGLISH)
             .withZone(ZoneId.of("Asia/Kolkata"));
@@ -132,7 +133,7 @@ public class WhatsAppConversationEngine {
         Instant now = clock.instant();
         ResolvedWhatsAppSenderDto sender =
                 senderLookupService.resolveOrRegisterSender(event.senderPhoneE164(), event.profileName());
-        String senderHash = shortHash(sender.phoneE164());
+        String maskedSender = WhatsAppLogMasker.maskPhone(sender.phoneE164());
 
         ConversationEntity conversation = conversationRepository
                 .findByPhoneE164(sender.phoneE164())
@@ -146,11 +147,17 @@ public class WhatsAppConversationEngine {
                         now,
                         nextExpiry(now))));
 
-        // Tolerate out-of-order inbound provider deliveries cleanly
-        if (event.eventTimestamp() != null
-                && conversation.getLastInboundEventTs() != null
-                && event.eventTimestamp().isBefore(conversation.getLastInboundEventTs())) {
-            LOGGER.info("Ignoring out-of-order WhatsApp event {} for sender {}", event.providerEventId(), senderHash);
+        // Compare Meta's per-sender message timestamp safely with clock-skew tolerance so a
+        // genuine new customer message is never dropped due to small edge-server clock differences.
+        if (isGenuinelyOutOfOrder(event.eventTimestamp(), conversation.getLastInboundEventTs())) {
+            LOGGER.warn(
+                    "WhatsApp inbound message ignored (no reply): eventId={}, sender={}, reason=OUT_OF_ORDER_TIMESTAMP"
+                            + " (eventTs={}, lastInboundEventTs={}, toleranceSeconds={})",
+                    event.providerEventId(),
+                    maskedSender,
+                    event.eventTimestamp(),
+                    conversation.getLastInboundEventTs(),
+                    OUT_OF_ORDER_TOLERANCE_SECONDS);
             return HandlingOutcome.IGNORED_OUT_OF_ORDER;
         }
 
@@ -158,7 +165,7 @@ public class WhatsAppConversationEngine {
         conversation.touchInbound(now, event.eventTimestamp());
         LOGGER.info(
                 "WhatsApp sender resolved: sender={}, role={}, state={}",
-                WhatsAppLogMasker.maskPhone(sender.phoneE164()),
+                maskedSender,
                 sender.role(),
                 conversation.getState());
 
@@ -191,9 +198,21 @@ public class WhatsAppConversationEngine {
         String textNormalized = normalizeToken(input.text());
         ConversationDraftContext ctx = readContext(conversation.getContextJson());
 
-        // Session timeout check on in-progress booking draft
+        // 1. Global cancel path available at EVERY state (including expired drafts and active bookings)
+        if (isCancelCommand(interactiveId, textNormalized)) {
+            handleCancel(conversation, sender, ctx, now);
+            return HandlingOutcome.PROCESSED;
+        }
+
+        // 2. Global restart keywords ("hi", "hello", "restart", "menu", "start", etc.) reset from ANY state
+        if (isRestartCommand(interactiveId, textNormalized)) {
+            startFreshFlow(conversation, now);
+            return HandlingOutcome.PROCESSED;
+        }
+
+        // 3. Session timeout check on in-progress booking draft for non-restart/non-cancel messages
         if (isDraftState(conversation.getState()) && conversation.isExpired(now)) {
-            LOGGER.info("Conversation expired for sender {}; resetting to language selection", senderHash);
+            LOGGER.info("Conversation expired for sender {}; resetting to language selection", maskedSender);
             ConversationDraftContext fresh = new ConversationDraftContext();
             conversation.transition(ConversationState.AWAITING_LANGUAGE, writeContext(fresh), now, nextExpiry(now));
             conversationRepository.save(conversation);
@@ -204,15 +223,9 @@ public class WhatsAppConversationEngine {
             return HandlingOutcome.PROCESSED;
         }
 
-        // Global cancel path available at EVERY step
-        if (isCancelCommand(interactiveId, textNormalized)) {
-            handleCancel(conversation, sender, ctx, now);
-            return HandlingOutcome.PROCESSED;
-        }
-
-        // Global restart path available at EVERY step
-        if (isRestartCommand(interactiveId, textNormalized)
-                || conversation.getState() == ConversationState.IDLE
+        // 4. Finished/cancelled/idle conversations always start fresh on the next customer message
+        if (conversation.getState() == ConversationState.IDLE
+                || conversation.getState() == ConversationState.BOOKING_CREATED
                 || conversation.getState() == ConversationState.CANCELLED) {
             startFreshFlow(conversation, now);
             return HandlingOutcome.PROCESSED;
@@ -233,10 +246,16 @@ public class WhatsAppConversationEngine {
                     conversation, ctx, interactiveId, textNormalized, now);
             case AWAITING_CONFIRMATION -> handleConfirmation(
                     conversation, sender, ctx, interactiveId, textNormalized, now);
-            case BOOKING_CREATED -> handlePostBookingState(conversation, ctx, now);
             default -> startFreshFlow(conversation, now);
         }
         return HandlingOutcome.PROCESSED;
+    }
+
+    static boolean isGenuinelyOutOfOrder(Instant eventTimestamp, Instant lastInboundEventTs) {
+        if (eventTimestamp == null || lastInboundEventTs == null) {
+            return false;
+        }
+        return eventTimestamp.isBefore(lastInboundEventTs.minusSeconds(OUT_OF_ORDER_TOLERANCE_SECONDS));
     }
 
     private void startFreshFlow(ConversationEntity conversation, Instant now) {
@@ -633,9 +652,12 @@ public class WhatsAppConversationEngine {
                 ctx.isOutsideOperatingHours(),
                 ctx.getMedia()));
 
-        ctx.setActiveBookingId(created.id());
-        ctx.setActiveBookingCode(created.bookingCode());
-        conversation.transition(ConversationState.BOOKING_CREATED, writeContext(ctx), now, nextExpiry(now));
+        // Finished booking returns conversation to IDLE so the next message starts fresh,
+        // while keeping activeBookingId so an immediate "Cancel booking" tap still cancels it.
+        ConversationDraftContext idleCtx = new ConversationDraftContext();
+        idleCtx.setActiveBookingId(created.id());
+        idleCtx.setActiveBookingCode(created.bookingCode());
+        conversation.transition(ConversationState.IDLE, writeContext(idleCtx), now, nextExpiry(now));
         conversationRepository.save(conversation);
 
         String lang = conversation.getLanguage();
@@ -662,45 +684,26 @@ public class WhatsAppConversationEngine {
         outboxService.enqueueSessionMessage(conversation.getId(), conversation.getPhoneE164(), msg);
     }
 
-    private void handlePostBookingState(ConversationEntity conversation, ConversationDraftContext ctx, Instant now) {
-        String lang = conversation.getLanguage();
-        String code = ctx.getActiveBookingCode() != null ? ctx.getActiveBookingCode() : "";
-        String body = localizer.get(lang, "booking.active.reminder", code);
-        OutboundWhatsAppPayload msg = menuBuilder.buildMenu(
-                prefixTestMode(lang, body),
-                localizer.get(lang, "list.select.button"),
-                localizer.get(lang, "list.categories.title"),
-                List.of(
-                        new WhatsAppMenuBuilder.MenuChoice(BTN_CANCEL, localizer.get(lang, "btn.cancel.booking"), null),
-                        new WhatsAppMenuBuilder.MenuChoice(BTN_RESTART, localizer.get(lang, "btn.new.booking"), null)),
-                0,
-                localizer.get(lang, "btn.prev.page"),
-                localizer.get(lang, "btn.next.page"),
-                lang);
-        conversation.transition(ConversationState.BOOKING_CREATED, writeContext(ctx), now, nextExpiry(now));
-        conversationRepository.save(conversation);
-        outboxService.enqueueSessionMessage(conversation.getId(), conversation.getPhoneE164(), msg);
-    }
-
     private void handleCancel(
             ConversationEntity conversation,
             ResolvedWhatsAppSenderDto sender,
             ConversationDraftContext ctx,
             Instant now) {
         String lang = conversation.getLanguage();
-        UUID bookingToCancel = ctx.getActiveBookingId();
-        if (bookingToCancel == null && conversation.getState() == ConversationState.BOOKING_CREATED) {
+        boolean cancellingDraft = isDraftState(conversation.getState());
+        UUID bookingToCancel = cancellingDraft ? null : ctx.getActiveBookingId();
+        if (!cancellingDraft && bookingToCancel == null) {
             bookingToCancel = bookingCaptureService
                     .findLatestCancellableRequestForCustomer(sender.customerId())
                     .map(BookingRequestDto::id)
                     .orElse(null);
         }
 
-        if (bookingToCancel != null && conversation.getState() == ConversationState.BOOKING_CREATED) {
+        if (bookingToCancel != null) {
             BookingRequestDto cancelled = bookingCaptureService.cancelBeforeAssignment(
                     bookingToCancel, sender.customerId(), "Customer cancelled via WhatsApp before assignment");
             conversation.transition(
-                    ConversationState.CANCELLED, writeContext(new ConversationDraftContext()), now, nextExpiry(now));
+                    ConversationState.IDLE, writeContext(new ConversationDraftContext()), now, nextExpiry(now));
             conversationRepository.save(conversation);
             enqueueText(conversation, localizer.get(lang, "booking.cancelled", cancelled.bookingCode()));
             return;
@@ -977,11 +980,18 @@ public class WhatsAppConversationEngine {
     }
 
     private boolean isCancelCommand(String interactiveId, String textNorm) {
-        return BTN_CANCEL.equals(interactiveId) || CANCEL_KEYWORDS.contains(textNorm);
+        return BTN_CANCEL.equals(interactiveId) || CANCEL_KEYWORDS.contains(stripTrailingPunctuation(textNorm));
     }
 
     private boolean isRestartCommand(String interactiveId, String textNorm) {
-        return BTN_RESTART.equals(interactiveId) || RESTART_KEYWORDS.contains(textNorm);
+        return BTN_RESTART.equals(interactiveId) || RESTART_KEYWORDS.contains(stripTrailingPunctuation(textNorm));
+    }
+
+    private String stripTrailingPunctuation(String token) {
+        if (token == null || token.isEmpty()) {
+            return "";
+        }
+        return TRAILING_PUNCTUATION.matcher(token).replaceAll("").trim();
     }
 
     private boolean isDraftState(ConversationState state) {
@@ -1043,11 +1053,6 @@ public class WhatsAppConversationEngine {
 
     private String safeName(String displayName) {
         return displayName != null && !displayName.isBlank() ? displayName : "User";
-    }
-
-    private String shortHash(String value) {
-        String hex = MetaSignatureVerifier.sha256Hex(value);
-        return hex.length() >= 12 ? hex.substring(0, 12) : hex;
     }
 
     private ConversationDraftContext readContext(String json) {
