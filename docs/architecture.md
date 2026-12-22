@@ -222,7 +222,26 @@ Per `FD-15`, `FD-16`, and [`docs/go-live-blockers.md`](go-live-blockers.md):
   - Expose `GET`/`POST /api/webhooks/whatsapp` through an **HTTPS development tunnel** (preserving constant-time `WHATSAPP_WEBHOOK_VERIFY_TOKEN` and HMAC-SHA256 `X-Hub-Signature-256` verification via `WHATSAPP_APP_SECRET`).
   - Supply **all Meta tokens, secrets, and IDs exclusively via environment variables** (failing fast on startup in `staging`/`production` or `meta` mode; never committed or logged). See [`docs/whatsapp-setup.md`](whatsapp-setup.md), [`docs/whatsapp-templates.md`](whatsapp-templates.md), and [`docs/adr/0009-whatsapp-webhook-outbox-and-conversation-engine.md`](adr/0009-whatsapp-webhook-outbox-and-conversation-engine.md).
 - **Mandatory `TEST MODE` / `PLACEHOLDER` labelling**:
-  - Company bank account & official UPI ID (`GB-01`), production domain (`GB-02`), CA/lawyer-reviewed legal agreements (`GB-03`), and Meta Business verification (`GB-04`) are currently **`NOT YET AVAILABLE`**.
+  - Company bank account & official UPI ID (`GB-01`), production domain (`GB-02`), CA/lawyer-reviewed legal agreements (`GB-03`), Meta Business verification (`GB-04`), live WhatsApp delivery verification (`GB-05`), and production map tile provider (`GB-06`) are currently **`NOT YET AVAILABLE`**.
   - Until each blocker is formally resolved in [`docs/go-live-blockers.md`](go-live-blockers.md):
     - Never process real money, real customer personal data, or real KYC documents.
     - Every UI screen, weekly statement, agreement prompt, tracking link banner, and outbound WhatsApp message depending on a blocked item **MUST** display a clear **`TEST MODE`** or **`PLACEHOLDER`** label.
+
+---
+
+## 8. Phase 5 Dispatch Engine, STOMP Real-Time & Signed Customer Tracking Architecture
+
+Recorded in [`docs/adr/0010-dispatch-engine-atomic-acceptance-and-live-tracking.md`](adr/0010-dispatch-engine-atomic-acceptance-and-live-tracking.md) and benchmarked in [`docs/performance.md`](performance.md):
+
+- **Dispatch lifecycle & worker safety**:
+  - Confirmed `CREATED` bookings publish `BookingCreatedEvent`; `DispatchScheduler` triggers Wave 1 asynchronously after commit (<= 5s) when inside the admin-configured operating window (`09:00–21:00 IST`) and runs a multi-instance safe 2-second poll (`SELECT ... FOR UPDATE SKIP LOCKED` on `service_requests` and `dispatch_rounds`) so server restarts never lose pending requests or elapsed waves.
+  - Eligibility (`TechnicianEligibilityEvaluator`) enforces all 9 Section 6.1 checks + `FD-18` (`allow_offers_without_fresh_gps` default `false`). Ranking (`TechnicianRankingStrategy`) uses PostGIS `ST_DWithin` / `ST_Distance` on `technician_presence_location_gix`, low-confidence `base_location` tie-breaking only when allowed, and reliability + fair-rotation tie-breakers.
+  - Atomic single-winner acceptance (`DispatchEngineService.acceptOffer`) enforces strict parent->child lock ordering: a single conditional SQL `UPDATE service_requests ... WHERE assigned_technician_id IS NULL` wins the booking before updating `technician_offers` (eliminating concurrent PostgreSQL deadlocks), setting the winner `BUSY`, closing competing offers `LOST`, and issuing a single-booking tracking link.
+  - Technician post-acceptance cancellation moves the booking to `REASSIGNING`, permanently excludes declined/expired/cancelled technicians, revokes prior tracking tokens, and opens an admin reliability review at `>= 3` cancellations in 7 days.
+  - Exhausting all waves sets status to `NO_TECHNICIAN` (`FD-17`, no infinite loop), notifies the customer (who may reply `"retry"`), queues an admin alert, and supports audited manual assignment with a mandatory reason.
+- **Real-time STOMP WebSockets & booking-scoped tracking tokens**:
+  - Native STOMP over WebSocket at `/ws` exposes `/topic/admin/live-operations` (restricted to `SUPER_ADMIN` / `OPERATIONS_ADMIN`) and `/topic/booking/{id}/technician-location` (restricted to a valid, non-expired, non-revoked HMAC-SHA256 tracking token matching that exact booking ID). Unauthorised `SUBSCRIBE` attempts are rejected and persisted to `audit_logs` (`SECURITY_WEBSOCKET_ACCESS_DENIED`).
+  - Tracking links (`TRACKING_BASE_URL/track/{signedToken}`) store only the SHA-256 hash in `customer_tracking_tokens` (revoked automatically on booking cancel/reassign/completion, excluded from `quickfix_readonly`), show only the assigned technician's first name and honest `LIVE`/`DEGRADED`/`STALE (NOT LIVE)`/`OFFLINE`/`UNAVAILABLE` wording (`FD-19`), and compute a conservative ETA range **only** when strictly `LIVE`.
+  - Configurable Leaflet map tiles (`VITE_MAP_TILE_URL`, `VITE_MAP_ATTRIBUTION`, `VITE_MAP_TILE_API_KEY`) default to OpenStreetMap development tiles with required attribution until a production provider is selected (`GB-06`).
+- **Local/test-only development tools (`@Profile({"local", "test"})`)**:
+  - `POST /api/admin/dev/seed-pilot-technicians` (6 approved online synthetic technicians around Azad Nagar `19.1330, 72.8295`), `GET /api/admin/dev/outbox` (masked customer outbox viewer), and `scripts/simulate-technician-movement.ps1` (simulated GPS track poster reading credentials from environment variables). Bean registration is prohibited in `staging` and `production` (`DevToolsProfileIsolationTest`).

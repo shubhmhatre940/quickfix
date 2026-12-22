@@ -78,3 +78,32 @@ Use this checklist on **real low-cost Android phones** and commonly used mobile 
 - [ ] Attempt to upload a disallowed file type (e.g., `.txt` or `.exe` renamed to `.jpg`) or oversized file (> 5 MB) → confirm backend rejects with clear `400` validation error.
 - [ ] In Admin Dashboard `/technicians`, download/view the uploaded document as `OPERATIONS_ADMIN` → confirm file downloads cleanly AND an `ADMIN_DOCUMENT_ACCESSED` entry appears in `audit_logs`.
 - [ ] Suspend the online technician from Admin Dashboard → confirm their presence immediately becomes **`SUSPENDED` / `STOPPED`** and subsequent location updates are rejected.
+
+---
+
+## 8. Phase 5 — End-to-End Dispatch, Live Operations Map & Customer Tracking
+
+> **Pending Manual Real-Device Verification**: Real-phone HTTPS browser GPS testing on Android/iOS has not yet been performed (no live production HTTPS domain or physical multi-device pilot run yet). Complete Sections 1–8 on real phones over HTTPS prior to pilot launch.
+
+### 8.1 Progressive Dispatch & Offer Countdown (Technician Portal)
+- [ ] Confirm a booking inside configured operating hours (`09:00–21:00 IST`) starts Wave 1 (`0–1 km`) within **5 seconds**; outside operating hours, booking stays `CREATED` and never dispatches early.
+- [ ] Confirm the Technician Portal `/offers` screen displays the incoming offer with a **live 15-second countdown**, service name, issue description, **locality only** (no full street address or customer phone), and placeholder visit fee.
+- [ ] Confirm **Decline** immediately closes the offer and advances dispatch without re-notifying the declining technician.
+- [ ] Confirm **Accept** atomically assigns the technician (`BUSY`), closes competing offers (`LOST`), unlocks the full customer address + phone + **Navigate with Google Maps** link, and switches the technician's location cadence to **`EN_ROUTE` (`10s`)**.
+- [ ] Tap **Start Travel (`EN_ROUTE`)** and then **Mark Arrived (`ARRIVED`)** on mobile → confirm status updates propagate to Admin Live Operations Map and Customer Tracking page in real time.
+- [ ] Cancel an assigned job with a mandatory reason → confirm booking transitions to **`REASSIGNING`**, previous tracking link returns **revoked (`410`)**, technician is never re-offered that booking, and **3 cancellations in 7 days** flags `reliability_review_required = true` for admin review.
+
+### 8.2 Admin Live Operations Map & Alert Queue (`frontend/admin-dashboard` `/live-map`)
+- [ ] Open `/live-map` as `OPERATIONS_ADMIN` or `SUPER_ADMIN` → confirm Leaflet map loads with configured tile attribution (`© OpenStreetMap contributors` in dev; configured provider in prod), online technicians appear with honest **`LIVE`**, **`DEGRADED`**, and **`STALE (NOT LIVE)`** badges + timestamps, and `ADMIN_LIVE_MAP_VIEWED` is written to `audit_logs`.
+- [ ] Confirm `FINANCE_ADMIN` / `SUPPORT_AGENT` cannot call `/api/admin/live-map` or `/api/admin/requests/{id}/assign` (`403` + `SECURITY_ACCESS_DENIED` audit log).
+- [ ] Let all waves expire without acceptance → confirm booking moves to **`NO_TECHNICIAN`**, appears in the **NO_TECHNICIAN Alert Queue**, does **not** loop infinitely, supports customer `"retry"` via WhatsApp, and supports audited **Manual Assignment** (mandatory reason required).
+- [ ] Temporarily disconnect laptop Wi-Fi for 10 seconds → confirm STOMP indicator switches to **Reconnecting** and automatically recovers on reconnect.
+
+### 8.3 Customer Live Tracking Page (`frontend/customer-tracking` `/track/:token`)
+- [ ] Open the booking-scoped signed tracking URL from the customer outbox on a mobile browser (incognito / no login) → confirm:
+  - [ ] Only the assigned technician's **first name**, service, and marker are shown (no other technicians, no technician phone number).
+  - [ ] While GPS is fresh (`<= 45s`) and `LIVE`, displays **"Your technician is on the way. Live location."** and a conservative ETA range (never an exact arrival time).
+  - [ ] Pause technician GPS updates for `> 45s` → confirm badge switches to **`STALE (NOT LIVE)`**, wording updates to **"Location not live. Last updated {n} minutes ago."**, and ETA range disappears immediately.
+  - [ ] Switch language to **Hindi (`hi`)** and **Marathi (`mr`)** → confirm localized wording renders with `NEEDS_REVIEW` banner until native-speaker sign-off.
+  - [ ] Cancel the booking → confirm tracking page immediately switches to **Tracking closed** and reloading the link returns HTTP `410`.
+  - [ ] Attempt to subscribe to another booking's STOMP topic using this token → confirm server rejects and writes `SECURITY_WEBSOCKET_ACCESS_DENIED` to `audit_logs`.
