@@ -38,6 +38,13 @@ public class WhatsAppMenuBuilder {
 
     public record MenuChoice(String id, String title, String description) {}
 
+    public OutboundWhatsAppPayload buildText(String text, String languageCode) {
+        String safeBody = shortenBodyPreservingNewlines(nonBlankOrDefault(text, "Message"), limits.maxListBodyLength());
+        OutboundWhatsAppPayload payload = OutboundWhatsAppPayload.text(safeBody, languageCode);
+        validateMetaCompliance(payload);
+        return payload;
+    }
+
     public OutboundWhatsAppPayload buildMenu(
             String bodyPrompt,
             String listButtonLabel,
@@ -48,8 +55,7 @@ public class WhatsAppMenuBuilder {
             String nextLabel,
             String languageCode) {
         if (allChoices == null || allChoices.isEmpty()) {
-            return OutboundWhatsAppPayload.text(
-                    shortenSafely(nonBlankOrDefault(bodyPrompt, "Options"), limits.maxListBodyLength()), languageCode);
+            return buildText(nonBlankOrDefault(bodyPrompt, "Options"), languageCode);
         }
 
         if (allChoices.size() <= limits.maxReplyButtons()) {
@@ -61,8 +67,8 @@ public class WhatsAppMenuBuilder {
                     .toList();
             List<OutboundWhatsAppPayload.InteractiveOption> uniqueButtons =
                     ensureUniqueTitles(rawButtons, limits.maxButtonTitleLength());
-            String safeBody =
-                    shortenSafely(nonBlankOrDefault(bodyPrompt, "Choose an option"), limits.maxReplyButtonBodyLength());
+            String safeBody = shortenBodyPreservingNewlines(
+                    nonBlankOrDefault(bodyPrompt, "Choose an option"), limits.maxReplyButtonBodyLength());
             OutboundWhatsAppPayload payload =
                     OutboundWhatsAppPayload.replyButtons(safeBody, uniqueButtons, languageCode);
             validateMetaCompliance(payload);
@@ -78,8 +84,8 @@ public class WhatsAppMenuBuilder {
         if (allChoices.size() <= maxRows) {
             List<OutboundWhatsAppPayload.InteractiveOption> rows =
                     allChoices.stream().map(this::buildListRow).toList();
-            String safeBody =
-                    shortenSafely(nonBlankOrDefault(bodyPrompt, "Choose an option"), limits.maxListBodyLength());
+            String safeBody = shortenBodyPreservingNewlines(
+                    nonBlankOrDefault(bodyPrompt, "Choose an option"), limits.maxListBodyLength());
             OutboundWhatsAppPayload payload =
                     OutboundWhatsAppPayload.list(safeBody, safeListButton, safeSectionTitle, rows, languageCode);
             validateMetaCompliance(payload);
@@ -111,7 +117,7 @@ public class WhatsAppMenuBuilder {
         }
 
         String pageSuffix = " (" + (safePage + 1) + "/" + totalPages + ")";
-        String safePromptBase = shortenSafely(
+        String safePromptBase = shortenBodyPreservingNewlines(
                 nonBlankOrDefault(bodyPrompt, "Choose an option"),
                 Math.max(1, limits.maxListBodyLength() - pageSuffix.length()));
         OutboundWhatsAppPayload payload = OutboundWhatsAppPayload.list(
@@ -121,7 +127,8 @@ public class WhatsAppMenuBuilder {
     }
 
     /**
-     * Enforces all official Meta WhatsApp Cloud API interactive limits before any message is queued or sent.
+     * Enforces all official Meta WhatsApp Cloud API interactive and text message limits before any
+     * message is queued or sent.
      */
     public void validateMetaCompliance(OutboundWhatsAppPayload payload) {
         if (payload == null) {
@@ -131,6 +138,13 @@ public class WhatsAppMenuBuilder {
             validateReplyButtons(payload);
         } else if (payload.kind() == OutboxMessageKind.LIST) {
             validateList(payload);
+        } else if (payload.kind() == OutboxMessageKind.TEXT) {
+            if (payload.bodyText() == null
+                    || payload.bodyText().isBlank()
+                    || payload.bodyText().length() > limits.maxListBodyLength()) {
+                throw new IllegalArgumentException(
+                        "Text message body violates Meta limit (1.." + limits.maxListBodyLength() + ")");
+            }
         }
     }
 
@@ -258,6 +272,42 @@ public class WhatsAppMenuBuilder {
             result.add(new OutboundWhatsAppPayload.InteractiveOption(opt.id(), candidate, opt.description()));
         }
         return result;
+    }
+
+    /**
+     * Shortens body text to at most {@code maxLen} characters while preserving intentional line
+     * breaks ({@code \n}) for structured prompts such as booking confirmations.
+     */
+    static String shortenBodyPreservingNewlines(String raw, int maxLen) {
+        if (maxLen <= 0 || raw == null) {
+            return "";
+        }
+        String normalized = raw.replace("\r\n", "\n").replace('\r', '\n').trim();
+        if (normalized.length() <= maxLen) {
+            return normalized;
+        }
+        if (maxLen == 1) {
+            return ELLIPSIS;
+        }
+        int budget = maxLen - ELLIPSIS.length();
+        String candidate;
+        if (isWordBoundary(normalized.charAt(budget))) {
+            candidate = normalized.substring(0, budget);
+        } else {
+            int lastSpace = normalized.lastIndexOf(' ', budget - 1);
+            int lastNewline = normalized.lastIndexOf('\n', budget - 1);
+            int cut = Math.max(lastSpace, lastNewline);
+            if (cut > 0) {
+                candidate = normalized.substring(0, cut);
+            } else {
+                candidate = safeUnicodePrefix(normalized, budget);
+            }
+        }
+        candidate = cleanTrailingFragments(candidate);
+        if (candidate.isEmpty()) {
+            candidate = safeUnicodePrefix(normalized, budget);
+        }
+        return candidate + ELLIPSIS;
     }
 
     /**

@@ -37,8 +37,10 @@ public class WhatsAppOutboxService {
     private final WhatsAppProvider provider;
     private final WhatsAppTemplateResolver templateResolver;
     private final WhatsAppMenuLimitsProperties limits;
+    private final WhatsAppMenuBuilder menuBuilder;
     private final ObjectMapper objectMapper;
 
+    @SuppressWarnings("checkstyle:ParameterNumber")
     public WhatsAppOutboxService(
             WhatsAppOutboxRepository outboxRepository,
             WhatsAppOutboxClaimStore claimStore,
@@ -46,6 +48,7 @@ public class WhatsAppOutboxService {
             WhatsAppProvider provider,
             WhatsAppTemplateResolver templateResolver,
             WhatsAppMenuLimitsProperties limits,
+            WhatsAppMenuBuilder menuBuilder,
             ObjectMapper objectMapper) {
         this.outboxRepository = outboxRepository;
         this.claimStore = claimStore;
@@ -53,6 +56,7 @@ public class WhatsAppOutboxService {
         this.provider = provider;
         this.templateResolver = templateResolver;
         this.limits = limits;
+        this.menuBuilder = menuBuilder;
         this.objectMapper = objectMapper;
     }
 
@@ -69,6 +73,7 @@ public class WhatsAppOutboxService {
             OutboundWhatsAppPayload payload,
             String sourceEventId,
             int replySeq) {
+        menuBuilder.validateMetaCompliance(payload);
         if (sourceEventId != null && !sourceEventId.isBlank()) {
             Optional<WhatsAppOutboxMessageEntity> existing =
                     outboxRepository.findBySourceEventIdAndReplySeq(sourceEventId, replySeq);
@@ -179,6 +184,7 @@ public class WhatsAppOutboxService {
         }
         try {
             OutboundWhatsAppPayload payload = deserialize(message.getPayloadJson());
+            menuBuilder.validateMetaCompliance(payload);
             WhatsAppProvider.ProviderSendResult result = provider.sendMessage(message.getRecipientPhoneE164(), payload);
             claimStore.markSent(message.getId(), result.providerMessageId(), now);
         } catch (RuntimeException ex) {
